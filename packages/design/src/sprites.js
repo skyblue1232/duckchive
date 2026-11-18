@@ -197,6 +197,15 @@ export const SPRITES = {
   globe: S(['..cccc..', '.c.cc.c.', 'c..cc..c', 'cccccccc', 'c..cc..c', '.c.cc.c.', '..cccc..']),
   sun: S(['c..c..c.', '..cccc..', '.cccccc.', 'cccccccc', '.cccccc.', '..cccc..', 'c..c..c.']),
   moon: S(['..cccc..', '.cc.....', 'cc......', 'cc......', 'cc....c.', '.cc..cc.', '..cccc..']),
+  mail: S(['cccccccc', 'cc....cc', 'c.c..c.c', 'c..cc..c', 'c......c', 'c......c', 'cccccccc']),
+  crown: S(['c..cc..c', 'cc.cc.cc', 'cccccccc', 'cccccccc', 'c.cccc.c', 'cccccccc', '........']),
+  users: S(['.cc..cc.', 'c..cc..c', '.cc..cc.', '........', 'cccccccc', 'cc.cc.cc', 'cc.cc.cc']),
+  bell: S(['...cc...', '..cccc..', '.cccccc.', '.cccccc.', '.cccccc.', 'cccccccc', '...cc...']),
+  bookmark: S(['cccccccc', 'c......c', 'c......c', 'c......c', 'c..cc..c', 'c.c..c.c', 'cc....cc']),
+  eye: S(['........', '..cccc..', '.c....c.', 'c..cc..c', '.c....c.', '..cccc..', '........']),
+  reply: S(['..c.....', '.cc.....', 'cccccc..', '.cc...c.', '..c....c', '.......c', '.......c']),
+  mountain: S(['...c....', '..ccc...', '..ccc.c.', '.ccccccc', '.ccccccc', 'cccccccc', 'cccccccc']),
+  fire: S(['...c....', '..cc..c.', '..ccc.c.', '.cccccc.', 'ccc..ccc', 'cc....cc', '.cccccc.']),
   list: S(['cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc']),
 }
 

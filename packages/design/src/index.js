@@ -5,8 +5,10 @@
  *   import { PxButton, PxCard, installDesign } from '@duckchive/design'
  */
 import PxAppShell from './components/PxAppShell.vue'
+import PxAvatar from './components/PxAvatar.vue'
 import PxButton from './components/PxButton.vue'
 import PxCard from './components/PxCard.vue'
+import PxCheck from './components/PxCheck.vue'
 import PxChip from './components/PxChip.vue'
 import PxEmpty from './components/PxEmpty.vue'
 import PxField from './components/PxField.vue'
@@ -28,7 +30,7 @@ export { theme, isDark, setTheme, toggleTheme, initTheme } from './theme.js'
 export { SPRITES } from './sprites.js'
 
 export const components = {
-  PxAppShell, PxButton, PxCard, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
+  PxAppShell, PxAvatar, PxButton, PxCard, PxCheck, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
   PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxThemeToggle, PxToggle,
 }
 
@@ -37,6 +39,6 @@ export function installDesign(app) {
 }
 
 export {
-  PxAppShell, PxButton, PxCard, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
+  PxAppShell, PxAvatar, PxButton, PxCard, PxCheck, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
   PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxThemeToggle, PxToggle,
 }

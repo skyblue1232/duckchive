@@ -194,3 +194,17 @@ button.dk-row-item:active { background: var(--dk-cream-dot); }
 .dk-ticker { display: inline-flex; gap: 4px; }
 .dk-ticker i { width: 6px; height: 6px; background: var(--dk-ink); animation: dk-blink 1s steps(2) infinite; }
 .dk-ticker i:nth-child(2) { animation-delay: .2s; } .dk-ticker i:nth-child(3) { animation-delay: .4s; }
+
+/* ───────── 아바타 · 체크 · 카운트 배지 (커뮤니티) */
+.dk-avatar { position: relative; display: inline-grid; place-items: center; flex: none; border: 2px solid var(--dk-line); image-rendering: pixelated; }
+.dk-avatar svg { display: block; }
+.dk-avatar__q { color: var(--dk-ink-soft); font-size: 60%; }
+.dk-avatar__dot { position: absolute; right: -4px; bottom: -4px; width: 10px; height: 10px; border: 2px solid var(--dk-line); background: var(--dk-ink-mute); }
+.dk-avatar__dot.on { background: var(--dk-leaf); }
+.dk-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+.dk-check__box { width: 24px; height: 24px; display: grid; place-items: center; flex: none; background: var(--dk-paper); border: 3px solid var(--dk-line); color: var(--dk-paper); transition: background 80ms var(--dk-step); }
+.dk-check[aria-checked='true'] .dk-check__box { background: var(--dk-tomato); color: #fff; }
+.dk-check__box svg { width: 12px; height: 11px; }
+.dk-count { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; background: var(--dk-tomato); color: #fff; font-size: 11px; line-height: 14px; text-align: center; border: 2px solid var(--dk-line); font-family: var(--dk-font-pixel); }
+.dk-rail .dk-tab { position: relative; }
+.dk-rail .dk-tab__badge { top: 2px; }
