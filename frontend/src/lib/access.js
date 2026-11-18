@@ -12,14 +12,14 @@ import { useAppStore } from '../stores/app'
 import { useAuthStore } from '../stores/auth'
 
 export const FEATURES = {
-  chat: { title: '토마 AI 대화', icon: 'chat', why: 'AI(LLM)와 공연·장소·이동 API를 호출해서 비용이 들어요.' },
+  chat: { title: '토마 AI 대화', icon: 'chat', why: '토마가 공연·장소·이동 정보를 그때그때 찾아보는 기능이라 회원만 쓸 수 있어요.' },
   community: { title: '커뮤니티', icon: 'users', why: '회원끼리 코스·챌린지·덕꾸를 나누는 공간이에요.' },
   logs: { title: '실행 로그', icon: 'list', why: '대화 원문이 담겨 있어 회원만 볼 수 있어요.' },
-  calendar: { title: '캘린더 연동', icon: 'calendar', why: '외부 캘린더 API를 사용해요.' },
+  calendar: { title: '캘린더 연동', icon: 'calendar', why: '내 캘린더와 연결하는 기능이에요.' },
 }
 
 export const GUEST_CAN = ['홈 · 도감 둘러보기', '코스 보기 · 직접 만들기', '내 일정 담기 (이 기기에 저장)', '성덕 카드 · 공유 · 보여주기 카드']
-export const MEMBER_CAN = ['토마 AI 대화 (공연 전 동선 · 공지 확인)', '캘린더 연동 · 실행 로그', '커뮤니티 글 · 댓글 · 랭킹', '코스 담기 보관함 · 쪽지']
+export const MEMBER_CAN = ['토마 AI 대화 (공연 전 동선 · 공지 확인)', '캘린더 연동', '커뮤니티 글 · 댓글 · 랭킹', '코스 담기 보관함 · 쪽지']
 
 export function useAccess() {
   const app = useAppStore()

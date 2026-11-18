@@ -49,7 +49,7 @@ async function request(method, path, body, opts = {}) {
     })
   } catch (e) {
     if (e?.name === 'AbortError') throw e
-    throw new ApiError('서버에 연결하지 못했어요. 백엔드가 켜져 있는지 확인해 주세요.')
+    throw new ApiError('연결이 불안정해요. 잠시 후 다시 시도해 주세요.')
   }
   if (res.status === 204) return null
   let data = null

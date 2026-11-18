@@ -46,8 +46,8 @@ export const useChatStore = defineStore('chat', () => {
     sending.value = true
     controller = new AbortController()
     try {
-      const { label, ...ctx } = context.value
-      const r = await api.chat({ session_id: sessionId.value, message: msg, context: ctx, mode: app.settings.mode, worker_llm: app.settings.workerLlm }, { signal: controller.signal })
+      const { label, mode, ...ctx } = context.value   // mode: 커뮤니티에서 온 대화는 basic(빠른 답변)
+      const r = await api.chat({ session_id: sessionId.value, message: msg, context: ctx, mode: mode || app.settings.mode, worker_llm: app.settings.workerLlm }, { signal: controller.signal })
       const m = { id: r.meta?.run_id || String(Math.random()), role: 'ai', text: r.reply, data: r, steps: r.steps }
       messages.value.push(m)
       activeRun.value = m

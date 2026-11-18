@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { devMode } from '../lib/devmode'
 
 const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean })
 const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry'])
@@ -10,6 +11,12 @@ const followups = computed(() => {
   if (!props.latest || !d.value.proposal) return []
   return ['한 곳만 더 줄여 줘', '포토존은 꼭 가고 한 곳만 줄여 줘', '이 코스 다음 주에도 할 수 있어?']
 })
+/** 근거 출처를 사용자 말로 */
+const SOURCE = { kopis_get_performance_detail: '공연 정보', kopis_search_performances: '공연 정보', tmap_walk_route: '길찾기',
+  kakao_search_places: '장소 정보', calendar_list_events: '내 캘린더', notice_search: '주최 공지', estimate: '거리로 계산' }
+const src = (s) => (devMode.value ? s : SOURCE[s] || s)
+const JUDGE_LABEL = { ok: '가능', registered: '등록됨', checked: '확인함', hold: '확인 필요', limit: '시간 부족', blocked: '시간 부족',
+  no_session: '공연 없음', conflict: '확인 필요', deny: '안 돼요', allow: '돼요' }
 const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'lavender', hold: 'yellow', limit: 'coral', blocked: 'coral', no_session: 'yellow', conflict: 'yellow', deny: 'coral', allow: 'mint' })[d.value.judgement] || 'white')
 </script>
 
@@ -23,8 +30,7 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
       </div>
 
       <template v-if="msg.role === 'ai' && !msg.error">
-        <div v-if="d.setup_hint" class="dk-banner dk-banner--info dk-small"><PxIcon name="gear" :size="14" /><span class="dk-ko">API 키가 없어서 이 기능을 쓸 수 없어요. <span class="dk-kbd">backend/.env</span> 를 확인해 주세요.</span></div>
-        <div v-if="d.demo" class="dk-small dk-muted"><span class="sample-tag">예시 데이터</span> 공연·장소·이동 시간이 예시/추정값이에요.</div>
+        <div v-if="d.setup_hint" class="dk-banner dk-banner--info dk-small"><PxIcon name="warn" :size="14" /><span class="dk-ko">지금 일부 정보를 불러올 수 없어서, 확인된 내용만 알려 드렸어요.</span></div>
 
         <!-- 되묻기 -->
         <div v-if="d.needs_clarification && d.clarification" class="meta-row">
@@ -35,8 +41,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         </div>
 
         <!-- 시각표 -->
-        <PxCard v-if="d.feasible?.length && d.feasible[0].arrive" :tone="judgeTone" small class="blk">
-          <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳</b><span v-if="d.criteria" class="dk-small">출발 한계 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
+        <PxCard v-if="d.feasible?.length && d.feasible[0].arrive" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳 <PxChip v-if="JUDGE_LABEL[d.judgement]" small :tone="judgeTone">{{ JUDGE_LABEL[d.judgement] }}</PxChip></b><span v-if="d.criteria" class="dk-small">출발 한계 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
           <ol class="route">
             <li v-for="r in d.feasible" :key="r.mission_id">
               <span class="route__time dk-mono">{{ r.arrive }}</span>
@@ -48,8 +54,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         </PxCard>
 
         <!-- 줄이기 비교 -->
-        <PxCard v-if="d.compare" tone="lavender" small class="blk">
-          <div class="blk__head"><b class="dk-pixel">줄이기 전후</b><span class="dk-small">{{ d.compare.saved_min }}분 절약</span></div>
+        <PxCard v-if="d.compare" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">줄이기 전후 <PxChip small tone="lavender">비교</PxChip></b><span class="dk-small">{{ d.compare.saved_min }}분 절약</span></div>
           <div class="cmp">
             <div><div class="dk-label">전 {{ d.compare.before.timeline.length }}곳</div><div class="dk-small">이동 {{ d.compare.before.move_min }}분 · 체류 {{ d.compare.before.stay_min }}분</div></div>
             <PxIcon name="next" :size="14" />
@@ -58,15 +64,15 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         </PxCard>
 
         <!-- 빠진/제외/보류 -->
-        <PxCard v-if="d.dropped?.length || d.excluded?.length || d.held?.length" tone="coral" small class="blk">
-          <div v-for="x in d.dropped" :key="'d' + x.mission_id" class="why dk-ko"><b>뺌</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
-          <div v-for="x in d.excluded" :key="'e' + x.mission_id" class="why dk-ko"><b>제외</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
-          <div v-for="x in d.held" :key="'h' + x.mission_id" class="why dk-ko"><b>확인 필요</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason || x.note }}</span></div>
+        <PxCard v-if="d.dropped?.length || d.excluded?.length || d.held?.length" tone="white" small class="blk">
+          <div v-for="x in d.dropped" :key="'d' + x.mission_id" class="why dk-ko"><PxChip small tone="coral">뺌</PxChip> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
+          <div v-for="x in d.excluded" :key="'e' + x.mission_id" class="why dk-ko"><PxChip small tone="coral">제외</PxChip> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
+          <div v-for="x in d.held" :key="'h' + x.mission_id" class="why dk-ko"><PxChip small tone="yellow">확인 필요</PxChip> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason || x.note }}</span></div>
         </PxCard>
 
         <!-- 공지 근거 -->
-        <PxCard v-if="d.evidence?.length" :tone="judgeTone" small class="blk">
-          <div class="blk__head"><b class="dk-pixel">근거 공지</b><PxChip v-if="d.notice_verdict === 'conflict'" small tone="yellow">확인 필요</PxChip></div>
+        <PxCard v-if="d.evidence?.length" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">근거 공지</b><PxChip v-if="JUDGE_LABEL[d.notice_verdict]" small :tone="judgeTone">{{ JUDGE_LABEL[d.notice_verdict] }}</PxChip></div>
           <blockquote v-for="e in d.evidence" :key="e.notice_id + e.text" class="quote dk-ko">“{{ e.text }}”<footer class="dk-small dk-muted">{{ e.source }} · {{ e.date }}</footer></blockquote>
           <PxButton v-if="d.show_card" size="sm" tone="mint" icon="globe" @click="emit('showcard', d.show_card)">보여주기 카드로 물어보기</PxButton>
         </PxCard>
@@ -75,7 +81,7 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         <div v-if="d.basis?.length" class="blk">
           <button class="dk-chip dk-chip--sm" @click="openBasis = !openBasis"><PxIcon :name="openBasis ? 'up' : 'down'" :size="10" />판단 근거 {{ d.basis.length }}</button>
           <dl v-if="openBasis" class="kv dk-card dk-card--sm dk-card--pad" style="margin-top: 6px">
-            <template v-for="b in d.basis" :key="b.label + b.value"><dt>{{ b.label }}</dt><dd class="dk-ko">{{ b.value }}<span v-if="b.estimated" class="sample-tag" style="margin-left: 4px">추정/예시</span><div class="dk-small dk-muted">{{ b.source }}</div></dd></template>
+            <template v-for="b in d.basis" :key="b.label + b.value"><dt>{{ b.label }}</dt><dd class="dk-ko">{{ b.value }}<span v-if="b.estimated" class="dk-small dk-muted"> (예상)</span><div class="dk-small dk-muted">{{ src(b.source) }}</div></dd></template>
           </dl>
         </div>
 
@@ -84,14 +90,14 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           <PxButton tone="tomato" size="sm" icon="check" @click="emit('confirm', d.proposal)">이 코스로 확정</PxButton>
           <PxChip v-for="f in followups" :key="f" clickable dashed small @click="emit('send', f)">{{ f }}</PxChip>
         </div>
-        <PxCard v-if="d.saved_plan" tone="mint" small class="blk">
-          <div class="blk__head"><b class="dk-pixel">저장됨</b><router-link :to="`/plans/${d.saved_plan.plan.id}`" class="dk-small">내 일정 보기 ›</router-link></div>
+        <PxCard v-if="d.saved_plan" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">저장됨 <PxChip small tone="mint">내 일정</PxChip></b><router-link :to="`/plans/${d.saved_plan.plan.id}`" class="dk-small">내 일정 보기 ›</router-link></div>
           <div v-for="c in d.saved_plan.conflicts" :key="c.id" class="dk-small dk-ko">⚠ 겹치는 일정: {{ c.title }} ({{ c.start_time }}~{{ c.end_time }})</div>
         </PxCard>
 
         <button v-if="msg.steps?.length" class="run-link dk-small" @click="emit('run', msg)">
-          <PxIcon name="bolt" :size="11" /> 실행 과정 보기 · Tool {{ d.meta?.tool_calls ?? 0 }}회<template v-if="d.replans"> · 재계획 {{ d.replans }}회</template>
-          <PxChip v-if="d.verdict?.verdict?.status === 'anomaly'" small tone="coral">이상 징후</PxChip>
+          <PxIcon name="list" :size="11" /> 토마가 한 일 보기<template v-if="d.replans"> · 코스 {{ d.replans }}번 다시 짬</template>
+          <PxChip v-if="devMode && d.verdict?.verdict?.status === 'anomaly'" small tone="coral">이상 징후</PxChip>
         </button>
       </template>
     </div>

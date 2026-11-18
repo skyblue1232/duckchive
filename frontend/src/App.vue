@@ -58,7 +58,7 @@ onMounted(() => {
     <template #rail-foot><PxThemeToggle /></template>
     <div v-if="!app.online" class="offline dk-banner dk-banner--danger" role="status">
       <PxIcon name="warn" :size="16" />
-      <span class="dk-ko">서버에 연결하지 못했어요. 백엔드(8000 포트)가 켜져 있는지 확인해 주세요.</span>
+      <span class="dk-ko">연결이 불안정해요. 인터넷 연결을 확인하고 다시 시도해 주세요.</span>
       <PxButton size="sm" @click="app.loadMeta()">다시 연결</PxButton>
     </div>
     <RouterView v-slot="{ Component, route: r }">
