@@ -3,15 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "description": "덕카이브 - 덕질을 기록하고 자랑하고 퍼뜨리는 곳",
-  "workspaces": [
-    "packages/*",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "npm run dev -w frontend",
-    "build": "npm run build -w frontend",
-    "preview": "npm run preview -w frontend",
-    "dev:api": "cd backend && .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000",
-    "test:api": "cd backend && .venv/Scripts/python -m pytest -q"
+    "dev": "pnpm --filter @duckchive/web dev",
+    "build": "pnpm --filter @duckchive/web build",
+    "preview": "pnpm --filter @duckchive/web preview",
+    "dev:api": "node scripts/py.mjs -m uvicorn app.main:app --reload --port 8000",
+    "test:api": "node scripts/py.mjs -m pytest -q",
+    "check:api": "node scripts/py.mjs scripts/check_connections.py",
+    "compare:api": "node scripts/py.mjs scripts/compare_modes.py"
+  },
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
   }
 }

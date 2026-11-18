@@ -1,0 +1,7 @@
+packages:
+  - frontend
+  - packages/*
+
+# pnpm 10은 의존성의 설치 스크립트를 기본 차단한다. Vite가 쓰는 esbuild만 허용.
+onlyBuiltDependencies:
+  - esbuild
