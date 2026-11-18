@@ -5,11 +5,15 @@ import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import SungdeokCard from '../components/SungdeokCard.vue'
 import { useAppStore } from '../stores/app'
+import { useAuthStore } from '../stores/auth'
+import { useInboxStore } from '../stores/inbox'
 import { useLibraryStore } from '../stores/library'
 
 const router = useRouter()
 const lib = useLibraryStore()
 const app = useAppStore()
+const auth = useAuthStore()
+const inbox = useInboxStore()
 onMounted(() => {
   lib.loadPlans()
   app.loadMeta()
@@ -28,6 +32,20 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
 <template>
   <PxNavBar title="내 덕카이브" subtitle="해낸 덕질이 한곳에 쌓여요. 여기가 자랑하는 곳이에요." />
   <div class="page page--wide">
+    <PxCard v-if="auth.loggedIn" tone="lavender" class="me-account">
+      <PxAvatar :name="auth.user.nickname" :size="48" />
+      <div style="flex: 1; min-width: 0">
+        <b class="dk-pixel" style="font-size: 18px">{{ auth.user.nickname }}</b>
+        <div class="dk-small dk-muted">@{{ auth.user.username }}</div>
+      </div>
+      <PxButton size="sm" @click="router.push(`/community/u/${auth.user.id}`)">내 프로필</PxButton>
+      <PxButton size="sm" tone="ghost" @click="auth.logout(); inbox.reset()">로그아웃</PxButton>
+    </PxCard>
+    <PxCard v-else dashed class="me-account">
+      <PxIcon name="user" :size="28" />
+      <div class="dk-ko" style="flex: 1"><b class="dk-pixel">로그인하고 커뮤니티 참여하기</b><div class="dk-small dk-muted">코스 자랑 · 댓글 · 코스 담기 · 쪽지</div></div>
+      <PxButton tone="tomato" size="sm" @click="router.push({ path: '/login', query: { redirect: '/me' } })">로그인</PxButton>
+    </PxCard>
     <div class="me-grid">
       <section>
         <div class="section__head"><h2 class="dk-subtitle">성덕 카드</h2><span class="dk-small dk-muted">{{ lib.completedPlans.length }}장</span></div>
@@ -54,6 +72,8 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
             <div class="dk-small dk-muted dk-ko" style="margin-top: 6px">{{ app.meta?.setup_hint || (app.online ? '모든 키가 설정돼 있어요.' : '서버에 연결되지 않았어요.') }}</div></div></div>
         </div>
         <div class="dk-rows" style="margin-top: 16px">
+          <PxListRow clickable chevron icon="bookmark" title="코스 담기 보관함" sub="커뮤니티에서 담은 코스 · 여러 개 골라 담기/빼기" @click="router.push('/community/saved')" />
+          <PxListRow clickable chevron icon="mail" title="쪽지함" :sub="inbox.unread ? `안 읽은 쪽지 ${inbox.unread}개` : '실시간 1:1 쪽지'" @click="router.push(auth.loggedIn ? '/messages' : { path: '/login', query: { redirect: '/messages' } })" />
           <PxListRow clickable chevron icon="globe" title="보여주기 카드" sub="큰 한국어 문장 + 내 언어" @click="router.push('/show')" />
           <PxListRow clickable chevron icon="list" title="실행 로그" sub="Agent가 한 일을 순서대로 확인" @click="router.push('/logs')" />
           <PxListRow clickable chevron icon="gear" title="Tool·Agent 구조" sub="등록된 Tool 명세와 실행 그래프" @click="router.push('/dev')" />
@@ -66,4 +86,5 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
 <style scoped>
 .me-grid { display: grid; gap: var(--dk-6); }
 @media (min-width: 860px) { .me-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.me-account { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 </style>

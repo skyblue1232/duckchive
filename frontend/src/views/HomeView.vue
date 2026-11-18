@@ -4,6 +4,8 @@ import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import CourseCard from '../components/CourseCard.vue'
 import KeyBanner from '../components/KeyBanner.vue'
+import InboxButton from '../components/community/InboxButton.vue'
+import { useAuthStore } from '../stores/auth'
 import { fmtDate, fmtRange } from '../lib/format'
 import { useChatStore } from '../stores/chat'
 import { useLibraryStore } from '../stores/library'
@@ -11,6 +13,7 @@ import { useLibraryStore } from '../stores/library'
 const router = useRouter()
 const lib = useLibraryStore()
 const chat = useChatStore()
+const auth = useAuthStore()
 
 onMounted(() => {
   lib.loadCourses()
@@ -30,7 +33,13 @@ function ask(q) {
   <div class="page" style="padding-top: calc(var(--dk-safe-top) + 20px)">
     <header class="hero">
       <div class="dk-label hero__top">K-CULTURE DEOKJIL ARCHIVE</div>
-      <div class="hero__theme"><PxThemeToggle /></div>
+      <div class="hero__theme">
+        <InboxButton />
+        <button class="hero__me" :aria-label="auth.loggedIn ? '내 덕카이브' : '로그인'" @click="router.push(auth.loggedIn ? '/me' : '/login')">
+          <PxAvatar v-if="auth.loggedIn" :name="auth.user.nickname" :size="38" /><PxIcon v-else name="user" :size="20" />
+        </button>
+        <PxThemeToggle />
+      </div>
       <h1 class="logo">{{ BRAND.name }}</h1>
       <p class="dk-pixel" style="font-size: 17px; margin: 10px 0 2px">{{ BRAND.tagline }}</p>
       <p class="dk-muted dk-small dk-ko" style="margin: 0">{{ BRAND.sub }}</p>
@@ -77,9 +86,11 @@ function ask(q) {
 
 <style scoped>
 .hero { position: relative; padding: 4px 0 8px; min-height: 230px; }
-.hero__mascot { position: absolute; right: -4px; top: 48px; }
-.hero__theme { position: absolute; right: 0; top: -6px; }
-.hero__top { max-width: calc(100% - 52px); }
+.hero__mascot { position: absolute; right: -4px; top: 56px; }
+.hero__theme { position: absolute; right: 0; top: -6px; display: flex; gap: 8px; align-items: center; }
+.hero__top { max-width: calc(100% - 160px); }
+.hero__me { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--dk-paper); border: 3px solid var(--dk-line); box-shadow: var(--dk-shadow-sm); cursor: pointer; color: var(--dk-ink); }
+.hero__me .dk-avatar { border: 0; }
 @media (max-width: 420px) { .logo { font-size: 38px; } .hero__mascot { transform: scale(.85); transform-origin: top right; } }
 @media (min-width: 900px) { .hero { min-height: 260px; } .hero__mascot { right: 20px; } }
 </style>

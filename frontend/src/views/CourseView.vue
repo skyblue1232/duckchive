@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api/client'
 import AddPlanSheet from '../components/AddPlanSheet.vue'
+import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
 
 const route = useRoute()
@@ -13,7 +14,10 @@ const toast = usePxToast()
 const chat = useChatStore()
 const course = ref(null)
 const error = ref('')
-const sheet = ref(false)
+const sheet = ref(route.query.add === '1')
+const auth = useAuthStore()
+const saved = ref(false)
+const saving = ref(false)
 const cat = computed(() => CATEGORIES.find((c) => c.id === course.value?.category) || CATEGORIES[0])
 const total = computed(() => course.value?.missions.reduce((s, m) => s + m.dwell_min, 0) || 0)
 
@@ -24,7 +28,28 @@ async function load() {
     error.value = e.message
   }
 }
-onMounted(load)
+onMounted(async () => {
+  await load()
+  if (auth.loggedIn) {
+    try { saved.value = (await api.savedCourses()).courses.some((c) => c.id === route.params.id) } catch { /* 표시만 생략 */ }
+  }
+})
+
+/** 커뮤니티 '코스 담기' 보관함과 연동 */
+async function toggleSave() {
+  if (!auth.loggedIn) return router.push({ path: '/login', query: { redirect: route.fullPath } })
+  saving.value = true
+  try {
+    if (saved.value) await api.removeSaved([route.params.id])
+    else await api.addSaved([route.params.id])
+    saved.value = !saved.value
+    toast.ok(saved.value ? '코스 보관함에 담았어요' : '보관함에서 뺐어요')
+  } catch (e) {
+    toast.err(e.message)
+  } finally {
+    saving.value = false
+  }
+}
 
 async function react(kind) {
   try {
@@ -89,6 +114,7 @@ function ask() {
       </section>
 
       <div class="sticky-cta">
+        <PxButton :tone="saved ? 'ink' : 'white'" icon="bookmark" icon-only :label="saved ? '담기 취소' : '코스 담기'" :loading="saving" @click="toggleSave" />
         <PxButton tone="white" icon="chat" @click="ask">토마에게 묻기</PxButton>
         <PxButton class="dk-grow" tone="tomato" size="lg" @click="sheet = true">나도 도전</PxButton>
       </div>
