@@ -54,3 +54,16 @@
 ## 4. 기획 검증 메모 (2.7)
 - 실제 API 호출 확인은 키 발급 후 `scripts/check_connections.py` 로 수행한다(이 저장소 작성 시점에는 키 없이 예시 모드로 검증).
 - 이동 시간 API 키가 없으면 실제 운영 모드에서는 도착 가능 판단을 **보류**한다(지어내지 않음).
+
+## 5. 커뮤니티 (추가 요구) ↔ 구현
+| 요구 | 백엔드 | 프론트 | 검증 |
+|---|---|---|---|
+| 로그인·회원가입 | `community/auth.py`, `routers/auth.py` | `AuthView`, `stores/auth.js`, 라우터 가드 | `test_signup_login_me_and_errors`, `test_write_requires_login` |
+| 코스·자랑 공유, 점수 높은 순 랭킹 | `posts.ranking_posts/ranking_users` (AGG_CTE 집계) | `CommunityView`, `RankingView` | `test_like_challenge_and_ranking_order` |
+| 글 종류별 요약 박스(코스·챌린지·성지/촬영지) | `posts._clean_payload`, `course_mini` | `PostSummaryBox`·`CourseMiniBox`·`ChallengeBox`·`PlaceBox` | `test_boards_and_typed_summary_boxes`, `test_course_post_requires_course_and_challenge_requires_goal` |
+| 코스 담기 연동 | `posts.toggle_save`, `library.*` (`saved_courses.source_post_id`) | `PostView`, `CourseView` 북마크, `SavedCoursesView` | `test_save_course_post_links_saved_courses_and_bulk_add_remove` |
+| 코스만 보는 담기 화면 · 다중 선택 담기/빼기 | `GET /community/courses`, `POST /saved-courses(/remove)` | `SavedCoursesView` | 위 테스트 + 스크린샷 |
+| 에타식 게시판·댓글 | `posts.list_comments` (익명 번호·답글·삭제 자리) | `BoardView`, `CommentThread` | `test_eta_style_anonymous_comments_and_replies` |
+| 상단 쪽지 | `community/messages.py` | `InboxButton`, `InboxView`, `ThreadView` | `test_messages_threads_unread_and_read` |
+| WebSocket 실시간 | `community/realtime.py`, `routers/ws.py` | `lib/realtime.js`, `stores/inbox.js` | `test_websocket_dm_comment_and_notify`, `test_hub_slow_socket_does_not_block_others`, 브라우저 2개 E2E(입력 중·쪽지·읽음·새 댓글 확인) |
+| 성능 전후 기록 | `scripts/bench_troubleshooting.py` | 라우트 분할 측정 | `docs/bench-result.md`, 각 README |

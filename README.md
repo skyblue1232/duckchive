@@ -2,15 +2,15 @@
 
 > 덕질을 잘하면, 성덕이 된다. — 나의 덕질을 기록하고 · 자랑하고 · 퍼뜨리는 곳
 
-덕질을 **코스(미션 묶음)** 로 만들어 담고, 해내고, 성덕 카드로 자랑하고, 링크로 다음 팬의 입덕 경로가 되게 하는 모바일 우선 웹앱입니다. 현장에서는 **토마(AI 도우미)** 가 "공연 전에 어디까지 갈 수 있어?" 같은 질문에 Tool 결과와 제약을 비교해 답합니다. (AI 코어 프로젝트 3회차 요구사항 F3001–F3023, NF3001–NF3007 구현)
+덕질을 **코스(미션 묶음)** 로 만들어 담고, 해내고, 성덕 카드로 자랑하고, 커뮤니티에서 코스·챌린지·성지를 나누며 점수로 랭킹을 겨루는 모바일 우선 웹앱입니다. 현장에서는 **토마(AI 도우미)** 가 "공연 전에 어디까지 갈 수 있어?" 같은 질문에 Tool 결과와 제약을 비교해 답합니다. (AI 코어 프로젝트 3회차 요구사항 F3001–F3023, NF3001–NF3007 구현)
 
 ## 구성
 | 경로 | 내용 |
 |---|---|
-| `frontend/` | Vue 3 + Vite + Pinia 앱 (PWA, 반응형: 모바일 탭바 ↔ 데스크톱 레일·2단) |
+| `frontend/` | Vue 3 + Vite + Pinia 앱 (PWA, 반응형: 모바일 탭바 ↔ 데스크톱 레일·2단) — [frontend/README.md](frontend/README.md) |
 | `packages/design` | `@duckchive/design` — 토큰·픽셀 스프라이트·컴포넌트·테마 (앱은 `@duckchive/design`으로만 가져옴) |
 | `packages/config` | `@duckchive/config` — 브랜드·카테고리·상수·Vite 프리셋 |
-| `backend/` | FastAPI + LangGraph Agent, Tool, 로깅 Agent, SQLite |
+| `backend/` | FastAPI + LangGraph Agent, Tool, 로깅 Agent, 커뮤니티·WebSocket, SQLite — [backend/README.md](backend/README.md) (ERD·아키텍처·트러블슈팅) |
 | `docs/` | 요구사항 대응, Agent/Tool 설계, API 명세, 외부 API 출처 |
 | `*/CLAUDE.md`, `*/.claude/agents` | 프론트·백엔드 루트 에이전트 하네스 + 도메인별 서브 에이전트 |
 
@@ -23,7 +23,8 @@ python -m venv .venv
 cp .env.example .env                           # 키 입력 (없어도 예시 모드로 동작)
 cd .. && pnpm dev:api                          # http://127.0.0.1:8000  (Swagger /docs)
 pnpm dev                                        # http://localhost:5173
-pnpm test:api                                  # 백엔드 테스트 (46개)
+pnpm test:api                                  # 백엔드 테스트 (59개)
+pnpm bench:api                                 # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
 
 ### API 키 발급·설정 (`backend/.env`)
@@ -32,7 +33,8 @@ pnpm test:api                                  # 백엔드 테스트 (46개)
 | `KOPIS_API_KEY` | [KOPIS Open API](https://www.kopis.or.kr) 서비스키 | 공연 후보·회차·공연장 좌표 |
 | `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com/docs/ko/local/dev-guide) REST 키 | 장소 검색 |
 | `TMAP_APP_KEY` | [TMAP API](https://tmapapi.sktelecom.com) appKey | 보행 시간 |
-| `OPENAI_API_KEY` (+`OPENAI_BASE_URL`) | OpenAI 호환(SSAFY GMS 가능) | 의도 분석·Tool 선택·Worker 판단·진단 |
+| `OPENAI_API_KEY` + `OPENAI_BASE_URL` | **SSAFY GMS** 키 (`https://gms.ssafy.io/gmsapi/api.openai.com/v1`) 또는 OpenAI | 의도 분석·Tool 선택·Worker 판단·진단 |
+| `SECRET_KEY` | 임의의 긴 문자열 | 로그인 토큰 서명 (운영 시 필수 변경) |
 
 - 키가 없고 `DEMO_MODE=true`(기본)이면 **예시 데이터와 직선거리 추정**으로 동작하며 화면에 '예시/추정'으로 표시됩니다. `DEMO_MODE=false`면 키 없는 Tool은 `KEY_MISSING`을 반환하고 화면이 설정 안내를 보여 줍니다.
 - LLM 키가 없으면 조건 추출·Tool 선택은 규칙 경로로, Worker 판단은 규칙 대체, 진단은 건너뜁니다.
@@ -49,10 +51,12 @@ pnpm test:api                                  # 백엔드 테스트 (46개)
 - ◆ F3021 Planner·Worker 구조(Worker는 재시도 가능한 실패에서만 LLM), 로깅 Agent 검증→Planner 재구성, 전후 비교 스크립트
 - ◆ F3022 공지 근거 검색 Tool(Chroma + 해시 임베딩; 근거·출처·공지일, `NO_INDEX`/`NO_EVIDENCE`/충돌 시 '확인 필요')
 - ◆ F3023 캘린더 Tool(로컬 저장소 → Google Calendar 구현체 교체, `plan_id` 하나만 입력)
+- ● 커뮤니티: 회원가입/로그인, 게시판 4종(코스 자랑·챌린지·성지·촬영지·자유), 글 타입별 요약 박스, 에타식 익명 댓글·답글, 공감·담기·챌린지 참여, 점수 랭킹(글/성덕 × 주간/월간/전체), 코스만 모아 여러 개 담기/빼기, 쪽지, WebSocket 실시간(새 댓글·쪽지·입력 중·읽음·접속 상태·알림). 예시 계정 `tomaduck` / `duckduck`
 - 기획서 기능: 도감(코스 피드·반응·직접 추가), 내 일정으로 담기(원본/내 기록 분리), 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크→나도 도전, 도착 카드, 보여주기 카드(EN/JA/ZH)
 
 ## 알려진 한계
 - 시드(코스·공연·공지)는 시연용 **예시 데이터**입니다. 실제 행사 정보가 아닙니다.
 - 공연 회차·공지는 외부 API로 확인 불가한 값(대기 시간, 운영 여부)을 단정하지 않고 '조건부 가능/확인 필요'로 안내합니다.
 - 2회차 Vector DB 자체는 저장소에 없어, 공지 색인을 이 프로젝트에서 새로 구축했습니다(`NoticeIndex` 교체로 이식 가능).
-- 단일 사용자(기기 ID) 기준이며 로그인은 없습니다.
+- 내 일정(계획)·코스 반응은 아직 기기 ID 기준이고, 커뮤니티·코스 담기·쪽지는 로그인 계정 기준입니다.
+- WebSocket 허브는 단일 프로세스 메모리에 있습니다. 서버를 여러 대로 늘리면 Redis pub/sub 같은 브로커가 필요합니다.

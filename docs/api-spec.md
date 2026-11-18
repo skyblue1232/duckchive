@@ -1,6 +1,6 @@
 # API 명세 (FastAPI, `/docs` 에서도 확인)
 
-헤더 `X-Device-Id`(선택): 반응 중복 방지용 기기 식별자.
+헤더 `X-Device-Id`(선택): 반응 중복 방지용 기기 식별자. `Authorization: Bearer <token>`: 로그인 사용자(커뮤니티 쓰기·담기·쪽지).
 
 ## 대화
 `POST /api/chat`
@@ -34,3 +34,40 @@
 
 ## 메타
 `GET /api/meta`(키 존재 여부만) · `GET /api/meta/tools` · `GET /api/meta/graph` · `GET /api/calendar/events?date=` · `GET /api/health`
+
+## 인증
+| 메서드·경로 | 설명 |
+|---|---|
+| `POST /api/auth/signup` | `{username(영소문자·숫자·_ 4~20), password(8+), nickname(1~12)}` → 201 `{token, user}` · 중복 409 |
+| `POST /api/auth/login` | `{username, password}` → `{token, user}` · 실패 401(아이디 존재 여부 비공개) |
+| `GET /api/auth/me` | `{user, unread_messages}` |
+| `PATCH /api/auth/me` | `{nickname?, bio?}` |
+
+## 커뮤니티 (읽기는 비로그인 가능, 쓰기·반응은 로그인)
+| 메서드·경로 | 설명 |
+|---|---|
+| `GET /api/community/boards` | 게시판 4개 + 최신 글 2개 + 글 수 |
+| `GET /api/community/posts?board=&sort=latest\|popular&q=&author=&hot=&before=&offset=&limit=` | 목록. `next: {before}`(최신순 키셋) 또는 `{offset}`(점수순) |
+| `POST /api/community/posts` | `{board_id, title, body, payload?, course_ids?(≤5), anonymous}` — course 게시판은 코스 1개 이상, challenge 는 `payload.goal`, pilgrim 은 `payload.work·place_name` 필수 |
+| `GET /api/community/posts/{id}` | `{post(+participants), comments}` (조회 수 +1, 본인 제외) |
+| `PATCH / DELETE /api/community/posts/{id}` | 작성자만 (403) |
+| `POST /api/community/posts/{id}/like` | 공감 토글 |
+| `POST /api/community/posts/{id}/save` | 담기 토글 — 첨부 코스를 `saved-courses`에 같이 넣고/뺌 |
+| `POST /api/community/posts/{id}/challenge` | `{status: joined\|done\|null}` |
+| `GET·POST /api/community/posts/{id}/comments` | `{body, parent_id?, anonymous=true}` · 답글 1단계 |
+| `DELETE /api/community/comments/{id}` | 작성자만, 답글이 있으면 '삭제된 댓글'로 남음 |
+| `GET /api/community/ranking?scope=posts\|users&period=week\|month\|all&board=` | 점수 높은 순 |
+| `GET /api/community/users/{id}` | 프로필·점수·순위·쓴 글 |
+| `GET /api/community/courses?q=&sort=popular\|latest` | 커뮤니티 글에 붙은 코스만 |
+| `GET /api/community/saved-courses` | 내가 담은 코스 |
+| `POST /api/community/saved-courses` | `{course_ids[], source_post_id?}` 여러 개 담기 → `{added, skipped, courses}` |
+| `POST /api/community/saved-courses/remove` | `{course_ids[]}` 여러 개 빼기 → `{removed, courses}` |
+
+글 객체: `id, board_id, type(course|challenge|place|free), title, body, payload, author{id|null, nickname, anonymous, is_me}, counts{likes,saves,comments,joins,done}, score, hot, me{liked,saved,joined}, courses[{id,title,category_label,mission_count,places[],place_count,total_min,creator,saved}]`
+
+## 쪽지
+`GET /api/messages`(대화방 목록·안 읽은 수·접속 상태) · `GET /api/messages/unread` · `GET /api/messages/{peer}?before=`(열면 읽음 처리) · `POST /api/messages {to, body}` · `POST /api/messages/{peer}/read`
+
+## WebSocket `ws://<host>/api/ws?token=<토큰>`
+- 서버 → 클라: `hello{user_id, unread}` · `dm:new{message, from, unread?}` · `dm:read{peer_id}` · `dm:unread` · `dm:typing{from}` · `presence{user_id, online}` · `comment:new{post_id, comment}` · `comment:deleted` · `post:counts{post_id, counts, score}` · `notify{kind: comment|reply|like|challenge, post_id, post_title, text}` · `pong`
+- 클라 → 서버: `sub{post_id}` · `unsub{post_id}` · `typing{to}` · `ping`
