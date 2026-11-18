@@ -77,7 +77,10 @@ class MissionIn(BaseModel):
 
 class CourseCreate(BaseModel):
     title: str = Field(min_length=1, max_length=80)
-    category: Literal["saengka", "sungji", "daily", "sonminsu", "combo", "trip"]
+    category: Literal["tour", "challenge", "course", "dukku",
+                      "saengka", "sungji", "daily", "sonminsu", "combo", "trip"]   # 아래 6개는 예전 값(자동 변환)
+    subcategory: str | None = Field(default=None, max_length=20)
+    duration_label: str | None = Field(default=None, max_length=20)   # 챌린지 기간 표시: '100일', '1년' 등
     artist: str | None = None
     summary: str | None = Field(default=None, max_length=200)
     creator: str | None = None

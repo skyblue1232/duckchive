@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 
 from ..community.auth import get_user, optional_user
 
+from ..domain import categories as cats
 from ..domain import courses as repo
 from ..schemas import CourseCreate, ReactionIn
 
@@ -9,9 +10,10 @@ router = APIRouter(prefix="/api", tags=["courses"])
 
 
 @router.get("/courses")
-def list_courses(category: str | None = None, q: str | None = None, x_device_id: str | None = Header(default=None)):
-    return {"courses": repo.list_courses(category, q, x_device_id),
-            "categories": [{"id": k, "label": v} for k, v in repo.CATEGORY_LABELS.items()]}
+def list_courses(category: str | None = None, sub: str | None = None, q: str | None = None,
+                 x_device_id: str | None = Header(default=None)):
+    """category: 대분류(tour|challenge|course|dukku, 예전 값도 허용) · sub: 소분류"""
+    return {"courses": repo.list_courses(category, q, x_device_id, sub), "categories": cats.tree()}
 
 
 @router.get("/courses/{course_id}")

@@ -157,7 +157,7 @@ class Run:
         if intent in NEEDS_COURSE and not course:
             return {"missing": ["course"], "question": "어떤 코스로 도와드릴까요?",
                     "choices": [{"label": c["title"], "value": c["id"]} for c in course_repo.list_courses()
-                                if c["category"] in ("saengka", "sungji")][:4]}
+                                if c.get("performance_id") or c["category"] == "tour"][:4]}
         if intent == "confirm_plan" and not mem.get("proposal"):
             return {"missing": ["proposal"], "question": "확정할 코스 제안이 아직 없어요. 먼저 '공연 전에 어디까지 갈 수 있어?'처럼 물어봐 주세요.", "choices": []}
         if intent == "register_calendar" and not (plan or mem.get("plan_id")):
