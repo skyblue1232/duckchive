@@ -9,13 +9,12 @@ from .posts import CommunityError, now
 
 THREADS_SQL = """
 WITH mine AS (
-  SELECT id, receiver_id AS peer FROM messages WHERE sender_id = :me
+  SELECT receiver_id AS peer, id, 0 AS unread FROM messages WHERE sender_id = :me
   UNION ALL
-  SELECT id, sender_id AS peer FROM messages WHERE receiver_id = :me
-), last AS (SELECT peer, MAX(id) AS mid FROM mine GROUP BY peer)
-SELECT last.peer, u.nickname, m.id, m.sender_id, m.body, m.created_at,
-  (SELECT COUNT(*) FROM messages x WHERE x.receiver_id = :me AND x.sender_id = last.peer AND x.read_at IS NULL) AS unread
-FROM last JOIN messages m ON m.id = last.mid JOIN users u ON u.id = last.peer
+  SELECT sender_id AS peer, id, (read_at IS NULL) AS unread FROM messages WHERE receiver_id = :me
+), agg AS (SELECT peer, MAX(id) AS mid, SUM(unread) AS unread FROM mine GROUP BY peer)
+SELECT agg.peer, agg.unread, u.nickname, m.id, m.sender_id, m.body, m.created_at
+FROM agg JOIN messages m ON m.id = agg.mid JOIN users u ON u.id = agg.peer
 ORDER BY m.id DESC
 """
 
