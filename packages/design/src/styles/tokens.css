@@ -76,9 +76,9 @@
   --dk-lavender: #403670;
   --dk-coral: #623532;
   --dk-white: #2a2344;
-  --dk-shadow: 5px 5px 0 #0c0919;
-  --dk-shadow-sm: 3px 3px 0 #0c0919;
-  --dk-shadow-press: 1px 1px 0 #0c0919;
+  --dk-shadow: 5px 5px 0 #4a3f7e;
+  --dk-shadow-sm: 3px 3px 0 #4a3f7e;
+  --dk-shadow-press: 1px 1px 0 #4a3f7e;
   color-scheme: dark;
 }
 
@@ -97,9 +97,9 @@
     --dk-lavender: #403670;
     --dk-coral: #623532;
     --dk-white: #2a2344;
-    --dk-shadow: 5px 5px 0 #0c0919;
-    --dk-shadow-sm: 3px 3px 0 #0c0919;
-    --dk-shadow-press: 1px 1px 0 #0c0919;
+    --dk-shadow: 5px 5px 0 #4a3f7e;
+    --dk-shadow-sm: 3px 3px 0 #4a3f7e;
+    --dk-shadow-press: 1px 1px 0 #4a3f7e;
     color-scheme: dark;
   }
 }
