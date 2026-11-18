@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from ..db import loads, tx
-from .posts import POST_SELECT, CommunityError, course_mini, now
+from .posts import AGG_CTE, AGG_JOIN, AGG_SCORE, CommunityError, course_mini, now
 
 
 def saved_courses(me: str) -> list[dict]:
@@ -24,10 +24,10 @@ def saved_courses(me: str) -> list[dict]:
 
 def community_courses(me: str | None, q: str | None = None, sort: str = "popular", limit: int = 40) -> list[dict]:
     """커뮤니티 글에 첨부된 코스만. 같은 코스가 여러 글에 붙었으면 가장 점수 높은 글 기준."""
-    inner = POST_SELECT.format(where="", outer="")
     order = "best_score DESC" if sort == "popular" else "last_post DESC"
     sql = f"""
-    WITH ps AS ({inner})
+    WITH {AGG_CTE},
+    ps AS (SELECT p.id, {AGG_SCORE} AS score {AGG_JOIN})
     SELECT pc.course_id, co.data, MAX(ps.score) AS best_score, MAX(ps.id) AS last_post, COUNT(*) AS post_count,
            (SELECT ps2.id FROM ps ps2 JOIN post_courses pc2 ON pc2.post_id = ps2.id
              WHERE pc2.course_id = pc.course_id ORDER BY ps2.score DESC LIMIT 1) AS best_post_id,
@@ -35,7 +35,7 @@ def community_courses(me: str | None, q: str | None = None, sort: str = "popular
     FROM post_courses pc JOIN ps ON ps.id = pc.post_id JOIN courses co ON co.id = pc.course_id
     GROUP BY pc.course_id ORDER BY {order} LIMIT :limit"""
     with tx() as c:
-        rows = list(c.execute(sql, {"me": me or "", "limit": max(1, min(limit, 100))}))
+        rows = list(c.execute(sql, {"limit": max(1, min(limit, 100))}))
         mine = {r[0] for r in c.execute("SELECT course_id FROM saved_courses WHERE user_id=?", (me or "",))}
         titles = {r["id"]: r["title"] for r in c.execute(
             f"SELECT id, title FROM posts WHERE id IN ({','.join('?' * len(rows)) or 'NULL'})", [r["best_post_id"] for r in rows])}

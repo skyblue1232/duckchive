@@ -422,6 +422,22 @@ def _since(period: str) -> str | None:
     return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat() if days else None
 
 
+# 랭킹은 2단계: ① 테이블별 GROUP BY 집계로 모든 글 점수를 한 번에 계산 → ② 상위 N개만 상세 조회.
+# (POST_SELECT 의 글별 상관 서브쿼리를 전체 글에 돌리면 글 수 × 7번 인덱스 탐색이 생긴다 — 트러블슈팅 #2)
+AGG_CTE = """
+     l AS (SELECT post_id, COUNT(*) AS n FROM post_likes GROUP BY post_id),
+     s AS (SELECT post_id, COUNT(*) AS n FROM post_saves GROUP BY post_id),
+     c AS (SELECT post_id, COUNT(*) AS n FROM comments WHERE deleted = 0 GROUP BY post_id),
+     j AS (SELECT post_id, COUNT(*) AS n, SUM(status = 'done') AS d FROM challenge_joins GROUP BY post_id)"""
+AGG_JOIN = """FROM posts p LEFT JOIN l ON l.post_id = p.id LEFT JOIN s ON s.post_id = p.id
+             LEFT JOIN c ON c.post_id = p.id LEFT JOIN j ON j.post_id = p.id"""
+AGG_SCORE = "COALESCE(l.n,0)*3 + COALESCE(s.n,0)*4 + COALESCE(c.n,0)*2 + COALESCE(j.n,0)*3 + COALESCE(j.d,0)*5 + p.views/10"
+RANK_SQL = f"""WITH {AGG_CTE}
+SELECT p.id, {AGG_SCORE} AS score {AGG_JOIN}
+{{where}}
+ORDER BY score DESC, p.id DESC LIMIT :limit"""
+
+
 def ranking_posts(me: str | None, period: str = "week", board: str | None = None, limit: int = 20) -> list[dict]:
     conds, params = [], {"limit": max(1, min(limit, 50))}
     since = _since(period)
@@ -431,7 +447,13 @@ def ranking_posts(me: str | None, period: str = "week", board: str | None = None
         conds.append("p.board_id = :board"); params["board"] = board
     where = ("WHERE " + " AND ".join(conds)) if conds else ""
     with tx() as c:
-        rows = _query(c, me, where, params, "ORDER BY score DESC, id DESC LIMIT :limit")
+        ids = [r["id"] for r in c.execute(RANK_SQL.format(where=where), params)]
+        if not ids:
+            return []
+        marks = ",".join(f":i{k}" for k in range(len(ids)))
+        rows = _query(c, me, f"WHERE p.id IN ({marks})", {f"i{k}": v for k, v in enumerate(ids)})
+        order = {pid: k for k, pid in enumerate(ids)}
+        rows.sort(key=lambda r: order[r["id"]])
         posts = _render(c, rows, me)
     for i, p in enumerate(posts, start=1):
         p["rank"] = i
@@ -441,9 +463,11 @@ def ranking_posts(me: str | None, period: str = "week", board: str | None = None
 def ranking_users(me: str | None, period: str = "week", limit: int = 20) -> list[dict]:
     """성덕 점수 = 익명 아닌 내 글 점수 합 + 챌린지 완료 × 5. 하나의 집계 쿼리로 계산한다."""
     since = _since(period)
-    params = {"me": "", "limit": max(1, min(limit, 50)), "since": since or ""}
+    params = {"limit": max(1, min(limit, 50)), "since": since or ""}
     sql = f"""
-    WITH ps AS ({POST_SELECT.format(where="WHERE p.anonymous = 0 AND (:since = '' OR p.created_at >= :since)", outer="")}),
+    WITH {AGG_CTE},
+    ps AS (SELECT p.user_id, COALESCE(l.n,0) AS likes, {AGG_SCORE} AS score {AGG_JOIN}
+           WHERE p.anonymous = 0 AND (:since = '' OR p.created_at >= :since)),
     agg AS (SELECT user_id, SUM(score) AS post_score, COUNT(*) AS post_count, SUM(likes) AS likes FROM ps GROUP BY user_id),
     ch AS (SELECT user_id, COUNT(*) AS done FROM challenge_joins
            WHERE status = 'done' AND (:since = '' OR created_at >= :since) GROUP BY user_id)
