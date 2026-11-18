@@ -133,6 +133,7 @@ button.dk-chip { min-height: 36px; cursor: pointer; }
 @media (min-width: 900px) {
   .dk-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; width: var(--dk-rail-w); flex: none; position: sticky; top: 0; height: 100dvh; padding: 18px 8px; background: var(--dk-paper); border-right: var(--dk-border) solid var(--dk-line); }
   .dk-rail__brand { margin-bottom: 14px; }
+  .dk-rail__foot { margin-top: auto; }
   .dk-rail .dk-tab { width: 100%; padding: 10px 0; flex-direction: column; border: 3px solid transparent; }
   .dk-rail .dk-tab--active { background: var(--dk-yellow); border-color: var(--dk-line); box-shadow: var(--dk-shadow-sm); }
   .dk-rail .dk-tab--active::before { display: none; }

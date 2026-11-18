@@ -20,15 +20,16 @@ import PxSegmented from './components/PxSegmented.vue'
 import PxSheet from './components/PxSheet.vue'
 import PxSkeleton from './components/PxSkeleton.vue'
 import PxStamp from './components/PxStamp.vue'
+import PxThemeToggle from './components/PxThemeToggle.vue'
 import PxToggle from './components/PxToggle.vue'
 
 export { feedback, usePxConfirm, usePxToast } from './feedback.js'
-export { theme, setTheme, initTheme } from './theme.js'
+export { theme, isDark, setTheme, toggleTheme, initTheme } from './theme.js'
 export { SPRITES } from './sprites.js'
 
 export const components = {
   PxAppShell, PxButton, PxCard, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
-  PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxToggle,
+  PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxThemeToggle, PxToggle,
 }
 
 export function installDesign(app) {
@@ -37,5 +38,5 @@ export function installDesign(app) {
 
 export {
   PxAppShell, PxButton, PxCard, PxChip, PxEmpty, PxField, PxHost, PxIcon, PxListRow, PxMascot,
-  PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxToggle,
+  PxNavBar, PxProgress, PxSegmented, PxSheet, PxSkeleton, PxStamp, PxThemeToggle, PxToggle,
 }

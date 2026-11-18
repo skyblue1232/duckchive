@@ -30,6 +30,7 @@ const emit = defineEmits(['select'])
         <PxIcon v-else :name="it.icon" :size="22" />
         <span class="dk-tab__label">{{ it.label }}</span>
       </button>
+      <div class="dk-rail__foot"><slot name="rail-foot" /></div>
     </aside>
 
     <main class="dk-shell__main"><slot /></main>

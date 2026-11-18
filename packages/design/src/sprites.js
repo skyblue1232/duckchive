@@ -195,6 +195,8 @@ export const SPRITES = {
   warn: S(['...cc...', '...cc...', '..c..c..', '..c..c..', '.c.cc.c.', '.c.cc.c.', 'cccccccc']),
   lock: S(['..cccc..', '.c....c.', '.c....c.', 'cccccccc', 'ccc..ccc', 'ccc..ccc', 'cccccccc']),
   globe: S(['..cccc..', '.c.cc.c.', 'c..cc..c', 'cccccccc', 'c..cc..c', '.c.cc.c.', '..cccc..']),
+  sun: S(['c..c..c.', '..cccc..', '.cccccc.', 'cccccccc', '.cccccc.', '..cccc..', 'c..c..c.']),
+  moon: S(['..cccc..', '.cc.....', 'cc......', 'cc......', 'cc....c.', '.cc..cc.', '..cccc..']),
   list: S(['cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc']),
 }
 
