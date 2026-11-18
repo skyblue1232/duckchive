@@ -10,15 +10,34 @@ export const BRAND = {
   inkColor: '#2a2340',
 }
 
-/** 덕질 하는 6가지 방법(코스 카테고리). 백엔드 course.category 와 같은 id 를 쓴다. */
+/**
+ * 덕질 카테고리: 대분류 4개 → 소분류. 백엔드 app/domain/categories.py 와 같은 id 를 쓴다.
+ *   투어   장소를 도는 것        · 챌린지 목표를 해내는 것(기간: 당일~몇 년)
+ *   코스   하루~며칠 동선을 짠 것 · 덕꾸   최애를 따라·꾸미는 것(최애 조합·손민수·꾸미기)
+ */
 export const CATEGORIES = [
-  { id: 'saengka', label: '생카 투어', icon: 'cup', tone: 'yellow', desc: '생일카페 여러 곳을 하루 동선으로' },
-  { id: 'sungji', label: '성지순례', icon: 'pin', tone: 'pink', desc: '뮤비·드라마·영화 속 그 장소' },
-  { id: 'daily', label: '당일 챌린지', icon: 'star', tone: 'mint', desc: '오늘 안에 끝내는 미션 묶음' },
-  { id: 'sonminsu', label: '손민수', icon: 'heart', tone: 'lavender', desc: '최애가 쓴 아이템·간 가게 따라 하기' },
-  { id: 'combo', label: '최애 조합', icon: 'apple', tone: 'coral', desc: '최애가 해 먹은 조합 그대로' },
-  { id: 'trip', label: '덕질 여행', icon: 'film', tone: 'white', desc: '며칠짜리 원정, 코스 이어 붙이기' },
+  { id: 'tour', label: '투어', icon: 'pin', tone: 'pink', desc: '생카·성지순례·촬영지, 장소를 돌아요',
+    subs: [{ id: 'saengka', label: '생카 투어', icon: 'cup' }, { id: 'sungji', label: '성지순례', icon: 'pin' },
+      { id: 'filming', label: '촬영지', icon: 'film' }, { id: 'popup', label: '팝업·전시', icon: 'sparkle' }] },
+  { id: 'challenge', label: '챌린지', icon: 'mountain', tone: 'mint', desc: '당일부터 몇 달·몇 년까지, 목표를 해내요',
+    subs: [{ id: 'day', label: '당일', icon: 'clock' }, { id: 'week', label: '한 주', icon: 'calendar' },
+      { id: 'month', label: '한 달', icon: 'calendar' }, { id: 'long', label: '장기', icon: 'flag' }] },
+  { id: 'course', label: '코스', icon: 'list', tone: 'yellow', desc: '공연 날 동선·하루 코스·덕질 여행',
+    subs: [{ id: 'concert', label: '공연 날 동선', icon: 'note' }, { id: 'oneday', label: '하루 코스', icon: 'clock' },
+      { id: 'trip', label: '덕질 여행', icon: 'globe' }] },
+  { id: 'dukku', label: '덕꾸', icon: 'heart', tone: 'coral', desc: '최애 조합 만들어 먹기·손민수·굿즈 꾸미기',
+    subs: [{ id: 'combo', label: '최애 조합', icon: 'apple' }, { id: 'sonminsu', label: '손민수', icon: 'heart' },
+      { id: 'deco', label: '굿즈 꾸미기', icon: 'sparkle' }] },
 ]
+
+/** 코스 문서(category, subcategory)로 표시 정보 찾기 */
+export function categoryOf(category) {
+  return CATEGORIES.find((c) => c.id === category) || CATEGORIES[2]
+}
+export function subOf(category, sub) {
+  const c = categoryOf(category)
+  return c.subs.find((s) => s.id === sub) || c.subs[0]
+}
 
 export const MISSION_KINDS = {
   photo: { label: '사진', icon: 'camera' },
@@ -46,10 +65,11 @@ export const QUICK_PROMPTS = [
 
 /** 커뮤니티 게시판 표시 정보 (백엔드 boards 와 같은 id). */
 export const BOARDS = {
-  course: { label: '코스 자랑', icon: 'pin', tone: 'yellow', box: '코스' },
-  challenge: { label: '챌린지', icon: 'mountain', tone: 'mint', box: '챌린지' },
-  pilgrim: { label: '성지·촬영지', icon: 'film', tone: 'pink', box: '장면' },
-  free: { label: '자유', icon: 'chat', tone: 'lavender', box: '' },
+  course: { label: '코스', icon: 'list', tone: 'yellow', type: 'course' },
+  tour: { label: '투어', icon: 'pin', tone: 'pink', type: 'place' },
+  challenge: { label: '챌린지', icon: 'mountain', tone: 'mint', type: 'challenge' },
+  dukku: { label: '덕꾸', icon: 'heart', tone: 'coral', type: 'dukku' },
+  free: { label: '자유', icon: 'chat', tone: 'lavender', type: 'free' },
 }
 
 export const WORK_TYPES = [
