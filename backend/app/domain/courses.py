@@ -55,7 +55,7 @@ def get_course(course_id: str, device_id: str | None = None) -> dict | None:
     return _with_reactions(loads(row["data"]), device_id) if row else None
 
 
-def create_course(payload: dict) -> dict:
+def create_course(payload: dict, author_id: str | None = None) -> dict:
     cid = "course-" + uuid.uuid4().hex[:8]
     missions = []
     for i, m in enumerate(payload["missions"], start=1):
@@ -72,7 +72,8 @@ def create_course(payload: dict) -> dict:
               "summary": payload.get("summary") or "", "event_id": None, "performance_id": None, "event_period": None,
               "sample": False, "created_at": datetime.now(timezone.utc).isoformat(), "missions": missions}
     with tx() as c:
-        c.execute("INSERT INTO courses(id,data,created_at) VALUES(?,?,?)", (cid, dumps(course), course["created_at"]))
+        c.execute("INSERT INTO courses(id,data,created_at,author_id) VALUES(?,?,?,?)",
+                  (cid, dumps(course), course["created_at"], author_id))
     return _with_reactions(course)
 
 

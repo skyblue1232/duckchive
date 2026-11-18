@@ -86,3 +86,57 @@ class CourseCreate(BaseModel):
 
 class ReactionIn(BaseModel):
     kind: Literal["want", "helpful"]
+
+
+# ---- 커뮤니티 -------------------------------------------------------------
+
+class SignupIn(BaseModel):
+    username: str = Field(min_length=4, max_length=20)
+    password: str = Field(min_length=8, max_length=72)
+    nickname: str = Field(min_length=1, max_length=12)
+
+
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=20)
+    password: str = Field(min_length=1, max_length=72)
+
+
+class ProfilePatch(BaseModel):
+    nickname: str | None = Field(default=None, max_length=12)
+    bio: str | None = Field(default=None, max_length=80)
+
+
+class PostCreate(BaseModel):
+    board_id: str
+    title: str = Field(min_length=1, max_length=60)
+    body: str = Field(min_length=1, max_length=3000)
+    payload: dict | None = None
+    course_ids: list[str] | None = Field(default=None, max_length=5)
+    anonymous: bool = False
+
+
+class PostPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=60)
+    body: str | None = Field(default=None, min_length=1, max_length=3000)
+    payload: dict | None = None
+    course_ids: list[str] | None = Field(default=None, max_length=5)
+
+
+class CommentIn(BaseModel):
+    body: str = Field(min_length=1, max_length=500)
+    parent_id: int | None = None
+    anonymous: bool = True
+
+
+class ChallengeIn(BaseModel):
+    status: Literal["joined", "done"] | None = "joined"
+
+
+class SavedCoursesIn(BaseModel):
+    course_ids: list[str] = Field(min_length=1, max_length=50)
+    source_post_id: int | None = None
+
+
+class MessageIn(BaseModel):
+    to: str
+    body: str = Field(min_length=1, max_length=500)

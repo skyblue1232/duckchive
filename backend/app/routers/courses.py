@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
+
+from ..community.auth import get_user, optional_user
 
 from ..domain import courses as repo
 from ..schemas import CourseCreate, ReactionIn
@@ -21,8 +23,12 @@ def get_course(course_id: str, x_device_id: str | None = Header(default=None)):
 
 
 @router.post("/courses", status_code=201)
-def create_course(body: CourseCreate):
-    return repo.create_course(body.model_dump())
+def create_course(body: CourseCreate, me: str | None = Depends(optional_user)):
+    """로그인 상태면 작성자로 기록하고 닉네임을 만든 사람으로 쓴다 (커뮤니티 코스 자랑에 바로 붙일 수 있게)."""
+    data = body.model_dump()
+    if me:
+        data["creator"] = get_user(me)["nickname"]
+    return repo.create_course(data, author_id=me)
 
 
 @router.post("/courses/{course_id}/reactions")

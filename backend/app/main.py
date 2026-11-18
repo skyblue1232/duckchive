@@ -12,7 +12,10 @@ from . import tools  # noqa: F401  Tool 등록
 from .agents.logging_agent import logging_agent
 from .config import settings
 from .domain import courses
-from .routers import chat, logs, meta, plans
+from .community.auth import AuthError
+from .community.posts import CommunityError
+from .community.seed import seed_community_if_empty
+from .routers import auth, chat, community, logs, messages, meta, plans, ws
 from .routers import courses as courses_router
 from .tools import notices
 
@@ -20,6 +23,11 @@ from .tools import notices
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     courses.seed_if_empty()
+    if settings.seed_community:
+        seed_community_if_empty()
+    else:
+        from .community.posts import ensure_boards
+        ensure_boards()
     notices.ensure_index()
     logging_agent.attach()      # 로깅 Agent는 이벤트 구독자로 붙는다 (없어도 메인 Agent는 동작)
     yield
@@ -27,10 +35,18 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="덕카이브 API", version="1.0.0", lifespan=lifespan,
-              description="덕질 코스 도우미 Agent 백엔드 — 대화·계획·실행 로그·코스 피드")
+              description="덕질 코스 도우미 Agent 백엔드 — 대화·계획·실행 로그·코스 피드·커뮤니티·쪽지(WebSocket)")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
-for r in (chat.router, plans.router, courses_router.router, logs.router, meta.router):
+for r in (chat.router, plans.router, courses_router.router, logs.router, meta.router,
+          auth.router, community.router, messages.router, ws.router):
     app.include_router(r)
+
+
+@app.exception_handler(AuthError)
+@app.exception_handler(CommunityError)
+async def domain_error(_: Request, exc: AuthError | CommunityError):
+    """도메인 오류는 사용자에게 보여 줄 문장 그대로 돌려준다."""
+    return JSONResponse({"detail": str(exc)}, status_code=exc.status)
 
 
 @app.exception_handler(Exception)
