@@ -1,5 +1,6 @@
 <script setup>
 import { BOARDS, CATEGORIES, WORK_TYPES } from '@duckchive/config'
+import CategoryChip from '../../components/CategoryChip.vue'
 import { usePxToast } from '@duckchive/design'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -13,30 +14,37 @@ const toast = usePxToast()
 const editId = route.query.edit ? Number(route.query.edit) : null
 
 const form = reactive({ board_id: route.query.board && BOARDS[route.query.board] ? route.query.board : 'course', title: '', body: '', anonymous: false, course_ids: [] })
-const challenge = reactive({ goal: '', place: '', rules: ['', '', ''], difficulty: 2, period: '', reward: '' })
-const place = reactive({ work: '', work_type: 'drama', scene: '', place_name: '', address: '', tip: '' })
+const challenge = reactive({ goal: '', duration: 'day', duration_label: '', place: '', rules: ['', '', ''], difficulty: 2, period: '', reward: '' })
+const place = reactive({ tour_type: 'sungji', work: '', work_type: 'mv', scene: '', place_name: '', address: '', tip: '' })
+const dukku = reactive({ kind: 'combo', target: '', source: '', items: ['', '', ''], tip: '' })
+const sub = (id) => CATEGORIES.find((c) => c.id === id).subs.map((s) => ({ value: s.id, label: s.label }))
+const needsWork = computed(() => ['sungji', 'filming'].includes(place.tour_type))
 const allCourses = ref([])
 const picker = ref(false)
 const pickQ = ref('')
 const saving = ref(false)
 const error = ref('')
 
-const type = computed(() => ({ course: 'course', challenge: 'challenge', pilgrim: 'place', free: 'free' })[form.board_id])
+const type = computed(() => BOARDS[form.board_id]?.type || 'free')
 const picked = computed(() => form.course_ids.map((id) => allCourses.value.find((c) => c.id === id)).filter(Boolean))
 const filtered = computed(() => {
   const q = pickQ.value.trim().toLowerCase()
   return q ? allCourses.value.filter((c) => (c.title + c.artist).toLowerCase().includes(q)) : allCourses.value
 })
-const payload = computed(() => (type.value === 'challenge' ? { ...challenge, rules: challenge.rules.filter((r) => r.trim()) } : type.value === 'place' ? { ...place } : {}))
+const payload = computed(() => (type.value === 'challenge' ? { ...challenge, rules: challenge.rules.filter((r) => r.trim()) }
+  : type.value === 'place' ? { ...place } : type.value === 'dukku' ? { ...dukku, items: dukku.items.filter((i) => i.trim()) } : {}))
 /** 미리보기: 서버와 같은 모양으로 만들어 PostSummaryBox 에 그대로 넣는다 */
 const preview = computed(() => ({
   type: type.value,
-  payload: type.value === 'place' ? { ...place, work_type_label: WORK_TYPES.find((w) => w.value === place.work_type)?.label } : payload.value,
+  payload: type.value === 'place' ? { ...place, tour_type_label: sub('tour').find((s) => s.value === place.tour_type)?.label, work_type_label: place.work ? WORK_TYPES.find((w) => w.value === place.work_type)?.label : '' }
+    : type.value === 'dukku' ? { ...payload.value, kind_label: sub('dukku').find((s) => s.value === dukku.kind)?.label }
+    : type.value === 'challenge' ? { ...payload.value, duration_kind_label: sub('challenge').find((s) => s.value === challenge.duration)?.label } : payload.value,
   counts: { likes: 0, saves: 0, comments: 0, joins: 0, done: 0 }, me: { joined: null },
   courses: picked.value.map((c) => ({ ...toMini(c), saved: false })),
 }))
 const valid = computed(() => form.title.trim() && form.body.trim() && (type.value !== 'course' || form.course_ids.length)
-  && (type.value !== 'challenge' || challenge.goal.trim()) && (type.value !== 'place' || (place.work.trim() && place.place_name.trim())))
+  && (type.value !== 'challenge' || challenge.goal.trim()) && (type.value !== 'place' || (place.place_name.trim() && (!needsWork.value || place.work.trim())))
+  && (type.value !== 'dukku' || dukku.target.trim()))
 
 onMounted(async () => {
   try {
@@ -47,6 +55,7 @@ onMounted(async () => {
       Object.assign(form, { board_id: post.board_id, title: post.title, body: post.body, anonymous: post.author.anonymous, course_ids: post.courses.map((c) => c.id) })
       if (post.type === 'challenge') Object.assign(challenge, { ...post.payload, rules: [...post.payload.rules, '', '', ''].slice(0, Math.max(3, post.payload.rules.length)) })
       if (post.type === 'place') Object.assign(place, post.payload)
+      if (post.type === 'dukku') Object.assign(dukku, { ...post.payload, items: [...post.payload.items, '', ''].slice(0, Math.max(3, post.payload.items.length)) })
     }
   } catch (e) {
     error.value = e.message
@@ -97,7 +106,13 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
       <!-- 타입별 요약 박스 입력 -->
       <fieldset v-if="type === 'challenge'" class="box-form dk-card dk-card--flat dk-tone-mint">
         <legend class="dk-pixel"><PxIcon name="mountain" :size="13" /> 챌린지 박스</legend>
-        <PxField v-model="challenge.goal" label="목표" maxlength="60" placeholder="예: 정상 가서 라면 먹기" />
+        <PxField v-model="challenge.goal" label="목표" maxlength="60" placeholder="예: 정상 가서 라면 먹기, 1년 동안 매달 생카" />
+        <div class="dk-field">
+          <span class="dk-field__label dk-pixel">기간</span>
+          <PxSegmented v-model="challenge.duration" block :options="sub('challenge')" />
+          <input v-model="challenge.duration_label" class="dk-input" maxlength="20" aria-label="기간 직접 적기"
+            :placeholder="{ day: '예: 오늘 하루', week: '예: 7일 연속', month: '예: 30일', long: '예: 100일, 6개월, 1년' }[challenge.duration]" />
+        </div>
         <div class="grid-2"><PxField v-model="challenge.place" label="장소" placeholder="예: 북한산 백운대" /><PxField v-model="challenge.period" label="기간" placeholder="예: 11.20 ~ 11.30" /></div>
         <div class="dk-field">
           <span class="dk-field__label dk-pixel">난이도</span>
@@ -112,15 +127,32 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
       </fieldset>
 
       <fieldset v-if="type === 'place'" class="box-form dk-card dk-card--flat dk-tone-pink">
-        <legend class="dk-pixel"><PxIcon name="film" :size="13" /> 장면 박스</legend>
-        <div class="dk-field"><span class="dk-field__label dk-pixel">작품 종류</span><PxSegmented v-model="place.work_type" :options="WORK_TYPES" /></div>
-        <PxField v-model="place.work" label="작품 이름" placeholder="예: 여름의 끝" />
-        <PxField v-model="place.scene" label="장면" placeholder="예: 2화 계단 고백 장면" />
+        <legend class="dk-pixel"><PxIcon name="pin" :size="13" /> 투어 박스</legend>
+        <div class="dk-field"><span class="dk-field__label dk-pixel">투어 종류</span><PxSegmented v-model="place.tour_type" block :options="sub('tour')" /></div>
+        <template v-if="needsWork || place.work">
+          <div class="dk-field"><span class="dk-field__label dk-pixel">작품 종류</span><PxSegmented v-model="place.work_type" :options="WORK_TYPES" /></div>
+          <PxField v-model="place.work" :label="needsWork ? '작품 이름' : '작품 이름(선택)'" placeholder="예: 여름의 끝" />
+          <PxField v-model="place.scene" label="장면" placeholder="예: 2화 계단 고백 장면" />
+        </template>
         <div class="grid-2"><PxField v-model="place.place_name" label="장소 이름" /><PxField v-model="place.address" label="주소(선택)" /></div>
         <PxField v-model="place.tip" label="방문 팁" placeholder="예: 오전 10시 전이 한산" />
       </fieldset>
 
-      <!-- 코스 첨부 (코스 자랑은 필수, 나머지는 선택) -->
+      <fieldset v-if="type === 'dukku'" class="box-form dk-card dk-card--flat dk-tone-coral">
+        <legend class="dk-pixel"><PxIcon name="heart" :size="13" /> 덕꾸 박스</legend>
+        <div class="dk-field"><span class="dk-field__label dk-pixel">종류</span><PxSegmented v-model="dukku.kind" block :options="sub('dukku')" /></div>
+        <PxField v-model="dukku.target" :label="{ combo: '조합 이름', sonminsu: '따라 한 것', deco: '꾸민 굿즈' }[dukku.kind]" maxlength="60"
+          :placeholder="{ combo: '예: 불닭 들기름 막국수', sonminsu: '예: 출국길 공항 패션', deco: '예: 포카 탑로더 꾸미기' }[dukku.kind]" />
+        <PxField v-model="dukku.source" label="출처(최애가 언제·어디서)" placeholder="예: 11월 3일 라이브 방송" />
+        <div class="dk-field">
+          <span class="dk-field__label dk-pixel">{{ dukku.kind === 'combo' ? '재료' : '아이템' }} (최대 8개)</span>
+          <input v-for="(_, i) in dukku.items" :key="i" v-model="dukku.items[i]" class="dk-input" maxlength="30" :aria-label="`항목 ${i + 1}`" :placeholder="`항목 ${i + 1}`" />
+          <PxButton v-if="dukku.items.length < 8" size="sm" icon="plus" @click="dukku.items.push('')">추가</PxButton>
+        </div>
+        <PxField v-model="dukku.tip" label="팁" placeholder="예: 면은 찬물에 두 번 헹구기" />
+      </fieldset>
+
+      <!-- 코스 첨부 (코스 게시판은 필수, 나머지는 선택) -->
       <section class="box-form dk-card dk-card--flat dk-tone-yellow">
         <div class="section__head" style="margin: 0">
           <b class="dk-pixel"><PxIcon name="pin" :size="13" /> 코스 붙이기 {{ type === 'course' ? '(필수)' : '(선택)' }}</b>
@@ -145,7 +177,7 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
         <li v-for="c in filtered" :key="c.id">
           <PxCheck :model-value="form.course_ids.includes(c.id)" :label="c.title" @update:model-value="toggle(c.id)">
             <span class="pick-item">
-              <PxChip small :tone="catOf(c).tone">{{ c.category_label }}</PxChip>
+              <CategoryChip :course="c" :tone="catOf(c).tone" />
               <span class="dk-ko">{{ c.title }}</span>
               <span class="dk-small dk-muted">미션 {{ c.missions.length }} · {{ c.creator.name }}</span>
             </span>

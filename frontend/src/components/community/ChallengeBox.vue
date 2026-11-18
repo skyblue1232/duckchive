@@ -13,7 +13,10 @@ const level = computed(() => ['', '쉬움', '보통', '어려움'][props.payload
 
 <template>
   <div class="chbox" :class="{ 'chbox--compact': compact }">
-    <div class="chbox__ribbon dk-pixel"><PxIcon name="mountain" :size="12" />CHALLENGE</div>
+    <div class="chbox__top">
+      <span class="chbox__ribbon dk-pixel"><PxIcon name="mountain" :size="12" />CHALLENGE</span>
+      <span class="chbox__dur dk-pixel" :class="`chbox__dur--${payload.duration || 'day'}`"><PxIcon name="clock" :size="11" />{{ payload.duration_label || payload.duration_kind_label || '당일' }}</span>
+    </div>
     <div class="chbox__goal dk-pixel">{{ payload.goal }}</div>
     <div class="chbox__meta dk-small">
       <span v-if="payload.place"><PxIcon name="pin" :size="11" /> {{ payload.place }}</span>
@@ -38,6 +41,10 @@ const level = computed(() => ['', '쉬움', '보통', '어려움'][props.payload
 
 <style scoped>
 .chbox { position: relative; background: var(--dk-mint); border: 3px solid var(--dk-line); padding: 12px; overflow: hidden; }
+.chbox__top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-right: 64px; }
+.chbox__dur { display: inline-flex; gap: 3px; align-items: center; font-size: 11px; padding: 1px 6px; border: 2px solid var(--dk-line); background: var(--dk-paper); }
+.chbox__dur--month, .chbox__dur--week { background: var(--dk-yellow); }
+.chbox__dur--long { background: var(--dk-lavender); }
 .chbox__ribbon { display: inline-flex; gap: 4px; align-items: center; font-size: 10.5px; letter-spacing: .08em; background: var(--dk-ink); color: var(--dk-paper); padding: 2px 6px; }
 .chbox__goal { font-size: 18px; line-height: 1.3; margin: 8px 0 6px; padding-right: 70px; }
 .chbox--compact .chbox__goal { font-size: 15px; }

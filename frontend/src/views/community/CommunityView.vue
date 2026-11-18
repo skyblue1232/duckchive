@@ -119,6 +119,7 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
 .comm__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .comm__head-acts { display: flex; gap: 10px; align-items: center; }
 .board-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.board-grid > :last-child:nth-child(odd) { grid-column: span 2; }
 .board-tile { padding: 12px !important; min-width: 0; }
 .board-tile__head { display: flex; gap: 6px; align-items: center; }
 .board-tile__latest { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
@@ -137,7 +138,8 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
 .write-fab { position: fixed; right: 16px; bottom: calc(var(--dk-tabbar-h) + var(--dk-safe-bottom) + 16px); z-index: 20; display: inline-flex; gap: 6px; align-items: center; padding: 12px 16px; background: var(--dk-ink); color: var(--dk-paper); border: 3px solid var(--dk-line); box-shadow: var(--dk-shadow-sm); cursor: pointer; }
 .write-fab:active { transform: translate(2px, 2px); box-shadow: var(--dk-shadow-press); }
 @media (min-width: 900px) {
-  .board-grid { grid-template-columns: repeat(4, 1fr); }
+  .board-grid { grid-template-columns: repeat(5, 1fr); }
+  .board-grid > :last-child:nth-child(odd) { grid-column: auto; }
   .comm__cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
   .write-fab { bottom: 28px; right: 28px; }
 }

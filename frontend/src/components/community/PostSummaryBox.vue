@@ -1,9 +1,10 @@
 <script setup>
 import ChallengeBox from './ChallengeBox.vue'
 import CourseMiniBox from './CourseMiniBox.vue'
+import DukkuBox from './DukkuBox.vue'
 import PlaceBox from './PlaceBox.vue'
 
-/** 게시글 타입에 맞는 요약 박스. course·challenge·place 박스 + 첨부 코스 박스 */
+/** 게시글 타입에 맞는 요약 박스. challenge·place(투어)·dukku 박스 + 첨부 코스 박스 */
 defineProps({ post: { type: Object, required: true }, compact: Boolean, busyCourse: { type: String, default: '' } })
 const emit = defineEmits(['open-course', 'toggle-course'])
 </script>
@@ -12,6 +13,7 @@ const emit = defineEmits(['open-course', 'toggle-course'])
   <div v-if="post.type !== 'free' || post.courses.length" class="psbox">
     <ChallengeBox v-if="post.type === 'challenge'" :payload="post.payload" :counts="post.counts" :status="post.me.joined" :compact="compact" />
     <PlaceBox v-else-if="post.type === 'place'" :payload="post.payload" :compact="compact" />
+    <DukkuBox v-else-if="post.type === 'dukku'" :payload="post.payload" :compact="compact" />
     <template v-if="post.courses.length">
       <div v-if="compact" class="psbox__courses">
         <CourseMiniBox :course="post.courses[0]" compact :savable="false" @open="emit('open-course', $event)" />

@@ -1,5 +1,5 @@
 <script setup>
-/** 성지·촬영지 요약 박스: 필름 스트립 + 작품 · 장면 · 장소 · 팁 */
+/** 투어 요약 박스: 필름 스트립 + 투어 종류(생카·성지·촬영지·팝업) · 작품 · 장면 · 장소 · 팁 */
 defineProps({ payload: { type: Object, required: true }, compact: Boolean })
 </script>
 
@@ -8,8 +8,9 @@ defineProps({ payload: { type: Object, required: true }, compact: Boolean })
     <div class="plbox__film" aria-hidden="true" />
     <div class="plbox__body">
       <div class="plbox__head">
-        <PxChip small tone="ink"><PxIcon name="film" :size="11" />{{ payload.work_type_label }}</PxChip>
-        <span class="plbox__work dk-pixel">{{ payload.work }}</span>
+        <PxChip small tone="ink"><PxIcon :name="{ saengka: 'cup', sungji: 'pin', filming: 'film', popup: 'sparkle' }[payload.tour_type] || 'film'" :size="11" />{{ payload.tour_type_label || payload.work_type_label }}</PxChip>
+        <span v-if="payload.work" class="plbox__work dk-pixel"><span v-if="payload.work_type_label" class="dk-muted">{{ payload.work_type_label }} · </span>{{ payload.work }}</span>
+        <span v-else class="plbox__work dk-pixel">{{ payload.place_name }}</span>
       </div>
       <p v-if="payload.scene" class="plbox__scene dk-ko">“{{ payload.scene }}”</p>
       <div class="plbox__place dk-small">
