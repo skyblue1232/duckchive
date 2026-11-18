@@ -7,10 +7,11 @@ const props = defineProps({
   size: { type: [Number, String], default: 24 },   // 긴 변의 px
   color: { type: String, default: '' },
   label: { type: String, default: '' },
+  mono: Boolean,   // 컬러 스프라이트도 글자색 한 가지로 (카드 안 부수 정보용)
 })
 const dims = computed(() => spriteSize(props.name))
 const rects = computed(() => spriteRects(props.name))
-const isColor = computed(() => !rects.value.some((r) => r.fill === 'currentColor') && !!SPRITES[props.name])
+const isColor = computed(() => !props.mono && !rects.value.some((r) => r.fill === 'currentColor') && !!SPRITES[props.name])
 const w = computed(() => {
   const [sw, sh] = dims.value
   const s = Number(props.size)
@@ -36,6 +37,6 @@ const h = computed(() => {
     :aria-hidden="label ? undefined : 'true'"
     shape-rendering="crispEdges"
   >
-    <rect v-for="(r, i) in rects" :key="i" :x="r.x" :y="r.y" :width="r.w" height="1.02" :fill="r.fill" />
+    <rect v-for="(r, i) in rects" :key="i" :x="r.x" :y="r.y" :width="r.w" height="1.02" :fill="mono ? 'currentColor' : r.fill" />
   </svg>
 </template>
