@@ -43,7 +43,7 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
     </PxCard>
     <PxCard v-else dashed class="me-account">
       <PxIcon name="user" :size="28" />
-      <div class="dk-ko" style="flex: 1"><b class="dk-pixel">로그인하고 커뮤니티 참여하기</b><div class="dk-small dk-muted">코스 자랑 · 댓글 · 코스 담기 · 쪽지</div></div>
+      <div class="dk-ko" style="flex: 1"><b class="dk-pixel">지금은 게스트 모드예요</b><div class="dk-small dk-muted">로그인하면 토마 AI 대화 · 커뮤니티 · 코스 담기 · 쪽지</div></div>
       <PxButton tone="tomato" size="sm" @click="router.push({ path: '/login', query: { redirect: '/me' } })">로그인</PxButton>
     </PxCard>
     <div class="me-grid">

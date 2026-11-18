@@ -2,7 +2,8 @@
 import { BRAND } from '@duckchive/config'
 import { computed, onMounted, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
-import { installAuthGuard } from './router'
+import MemberGate from './components/MemberGate.vue'
+import { useAccess } from './lib/access'
 import { useAppStore } from './stores/app'
 import { useAuthStore } from './stores/auth'
 import { useInboxStore } from './stores/inbox'
@@ -12,14 +13,16 @@ const router = useRouter()
 const app = useAppStore()
 const auth = useAuthStore()
 const inbox = useInboxStore()
-installAuthGuard(auth)
+const access = useAccess()
+/** 게스트가 회원 전용 화면에 오면 화면 대신 안내를 띄운다. 저장된 토큰을 확인하는 동안은 띄우지 않는다. */
+const gate = (r) => ((auth.ready || !auth.token) ? access.gateFor(r) : null)
 
 // 모바일 탭은 5칸(가운데 토마 FAB). '내 덕카이브'는 데스크톱 레일에만, 모바일은 홈 상단 아바타로 들어간다.
 const items = computed(() => [
   { id: 'home', label: '홈', icon: 'home' },
   { id: 'dex', label: '도감', icon: 'book' },
-  { id: 'chat', label: '토마', icon: 'chat', fab: true },
-  { id: 'community', label: '커뮤니티', icon: 'users', badge: inbox.unread ? (inbox.unread > 9 ? '9+' : String(inbox.unread)) : '' },
+  { id: 'chat', label: '토마', icon: 'chat', fab: true, locked: access.locked('chat') },
+  { id: 'community', label: '커뮤니티', icon: 'users', locked: access.locked('community'), badge: inbox.unread ? (inbox.unread > 9 ? '9+' : String(inbox.unread)) : '' },
   { id: 'plans', label: '내 일정', icon: 'calendar' },
   { id: 'me', label: '내 덕카이브', icon: 'user', mobile: false },
 ])
@@ -60,7 +63,8 @@ onMounted(() => {
     </div>
     <RouterView v-slot="{ Component, route: r }">
       <Transition :name="transition" mode="out-in">
-        <component :is="Component" :key="r.path" />
+        <MemberGate v-if="gate(r)" :key="'gate:' + r.path" :feature="gate(r)" />
+        <component :is="Component" v-else :key="r.path" />
       </Transition>
     </RouterView>
   </PxAppShell>

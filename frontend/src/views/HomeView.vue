@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import CourseCard from '../components/CourseCard.vue'
 import KeyBanner from '../components/KeyBanner.vue'
 import InboxButton from '../components/community/InboxButton.vue'
+import { useAccess } from '../lib/access'
 import { useAuthStore } from '../stores/auth'
 import { fmtDate, fmtRange } from '../lib/format'
 import { useChatStore } from '../stores/chat'
@@ -14,6 +15,7 @@ const router = useRouter()
 const lib = useLibraryStore()
 const chat = useChatStore()
 const auth = useAuthStore()
+const access = useAccess()
 
 onMounted(() => {
   lib.loadCourses()
@@ -74,7 +76,7 @@ function ask(q) {
     </section>
 
     <section class="section">
-      <div class="section__head"><h2 class="dk-subtitle">토마에게 물어보기</h2></div>
+      <div class="section__head"><h2 class="dk-subtitle">토마에게 물어보기</h2><PxChip v-if="access.locked('chat')" small tone="ink"><PxIcon name="lock" :size="10" />회원 전용</PxChip></div>
       <div class="dk-stack">
         <PxCard v-for="q in QUICK_PROMPTS" :key="q" press small tone="yellow" @click="ask(q)">
           <div class="dk-row"><PxIcon name="chat" :size="16" /><span class="dk-ko">{{ q }}</span></div>

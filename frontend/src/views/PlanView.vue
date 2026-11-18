@@ -3,6 +3,7 @@ import { APP, MISSION_KINDS } from '@duckchive/config'
 import { usePxConfirm, usePxToast } from '@duckchive/design'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAccess } from '../lib/access'
 import { api } from '../api/client'
 import SungdeokCard from '../components/SungdeokCard.vue'
 import { fmtDate, fmtRange, haversineM } from '../lib/format'
@@ -144,7 +145,12 @@ async function remove() {
     toast.err(e.message)
   }
 }
+const access = useAccess()
 async function registerCalendar() {
+  if (access.locked('calendar')) {
+    toast.info('캘린더 연동은 회원 전용이에요. 로그인해 주세요.')
+    return router.push({ path: '/login', query: { redirect: route.fullPath } })
+  }
   try {
     const r = await api.registerCalendar(plan.value.id)
     if (r.ok) toast.ok(`캘린더에 등록했어요 (${r.data.event.start_time}~${r.data.event.end_time})`)
@@ -252,7 +258,7 @@ function ask(m) {
         <SungdeokCard :title="plan.title" :progress="pr" :date="plan.visit_date" :sample="plan.origin.sample" :creator="plan.origin.creator.name" />
         <div class="dk-row" style="margin-top: 12px; flex-wrap: wrap">
           <PxButton tone="tomato" icon="share" @click="share">자랑하고 퍼뜨리기</PxButton>
-          <PxButton icon="calendar" @click="registerCalendar">캘린더에 등록</PxButton>
+          <PxButton :icon="access.locked('calendar') ? 'lock' : 'calendar'" @click="registerCalendar">캘린더에 등록</PxButton>
         </div>
         <p class="dk-small dk-muted dk-ko">공유 링크에는 공개한 인증과 코스만 보여요. 내 일정·비공개 기록은 복사되지 않아요.</p>
       </section>
