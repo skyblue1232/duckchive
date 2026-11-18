@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api/client'
 import AddPlanSheet from '../components/AddPlanSheet.vue'
+import AskTomaButton from '../components/AskTomaButton.vue'
 import CategoryChip from '../components/CategoryChip.vue'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
@@ -71,10 +72,9 @@ function ask() {
     <PxEmpty v-if="error" title="코스를 못 찾았어요" :message="error" />
     <PxSkeleton v-else-if="!course" :height="220" />
     <template v-else>
-      <PxCard :tone="cat.tone">
+      <PxCard tone="white">
         <div class="meta-row">
-          <CategoryChip :course="course" />
-          <span v-if="course.sample" class="sample-tag">예시 데이터</span>
+          <CategoryChip :course="course" :tone="cat.tone" />
         </div>
         <h1 class="dk-title" style="margin: 8px 0 6px">{{ course.title }}</h1>
         <p class="dk-ko" style="margin: 0 0 10px">{{ course.summary }}</p>
@@ -116,7 +116,7 @@ function ask() {
 
       <div class="sticky-cta">
         <PxButton :tone="saved ? 'ink' : 'white'" icon="bookmark" icon-only :label="saved ? '담기 취소' : '코스 담기'" :loading="saving" @click="toggleSave" />
-        <PxButton tone="white" icon="chat" @click="ask">토마에게 묻기</PxButton>
+        <AskTomaButton :course-id="course.id" :label="course.title" text="토마에게 묻기" />
         <PxButton class="dk-grow" tone="tomato" size="lg" @click="sheet = true">나도 도전</PxButton>
       </div>
       <AddPlanSheet v-model="sheet" :course="course" />

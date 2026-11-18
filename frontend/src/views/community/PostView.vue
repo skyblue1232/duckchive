@@ -4,6 +4,7 @@ import { usePxConfirm, usePxToast } from '@duckchive/design'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../../api/client'
+import AskTomaButton from '../../components/AskTomaButton.vue'
 import CommentThread from '../../components/community/CommentThread.vue'
 import PostSummaryBox from '../../components/community/PostSummaryBox.vue'
 import { timeAgo } from '../../lib/format'
@@ -229,6 +230,7 @@ function message(author) {
           <PxButton :tone="post.me.saved ? 'ink' : 'white'" icon="bookmark" :loading="busy === 'save'" @click="act('save')">
             {{ post.courses.length ? (post.me.saved ? '코스 담음' : '코스 담기') : (post.me.saved ? '스크랩됨' : '스크랩') }} {{ post.counts.saves }}
           </PxButton>
+          <AskTomaButton size="sm" mode="basic" :course-id="post.courses[0]?.id || ''" :label="post.title" />
           <span class="post__score dk-pixel" title="공감×3 + 담기×4 + 댓글×2 + 참여×3 + 완료×5 + 조회÷10">{{ post.score }}점</span>
         </footer>
       </article>

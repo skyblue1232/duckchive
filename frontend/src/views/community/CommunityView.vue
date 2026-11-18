@@ -3,6 +3,7 @@ import { BOARDS } from '@duckchive/config'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../../api/client'
+import AskTomaButton from '../../components/AskTomaButton.vue'
 import InboxButton from '../../components/community/InboxButton.vue'
 import PostListItem from '../../components/community/PostListItem.vue'
 import { timeAgo } from '../../lib/format'
@@ -52,6 +53,7 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
         <h1 class="dk-title" style="margin: 2px 0 0">커뮤니티</h1>
       </div>
       <div class="comm__head-acts">
+        <AskTomaButton size="sm" mode="basic" label="커뮤니티" text="토마" />
         <PxButton size="sm" icon="bookmark" @click="router.push('/community/saved')">코스 담기</PxButton>
         <InboxButton />
       </div>
@@ -62,10 +64,9 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
     <!-- 게시판 타일 (에타 메인처럼 최신 글 2개 미리보기) -->
     <section class="board-grid" aria-label="게시판">
       <template v-if="loading && !boards.length"><PxSkeleton v-for="i in 4" :key="i" :height="112" /></template>
-      <PxCard v-for="b in boards" :key="b.id" press small :tone="BOARDS[b.id]?.tone" class="board-tile" @click="router.push(`/community/b/${b.id}`)">
+      <PxCard v-for="b in boards" :key="b.id" press small tone="white" class="board-tile" @click="router.push(`/community/b/${b.id}`)">
         <div class="board-tile__head">
-          <PxIcon :name="BOARDS[b.id]?.icon || 'chat'" :size="18" />
-          <b class="dk-pixel">{{ b.name }}</b>
+          <PxChip small :tone="BOARDS[b.id]?.tone"><PxIcon :name="BOARDS[b.id]?.icon || 'chat'" mono :size="12" /><b>{{ b.name }}</b></PxChip>
           <span class="dk-small dk-muted" style="margin-left: auto">{{ b.total }}</span>
         </div>
         <ul class="board-tile__latest dk-small dk-ko">
