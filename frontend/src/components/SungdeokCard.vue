@@ -28,7 +28,7 @@ defineProps({
       <div><span class="dk-muted">내가 정한 오늘의 미션</span><b class="dk-pixel">{{ progress.personal_done }}/{{ progress.personal_total }}</b></div>
     </div>
     <div class="dk-label" style="text-align: center; margin-top: 8px">
-      {{ fmtDate(date, true) }}<template v-if="sample"> · 예시</template><template v-if="creator"> · 원작 {{ creator }}</template>
+      {{ fmtDate(date, true) }}<template v-if="creator"> · 원작 {{ creator }}</template>
     </div>
   </PxCard>
 </template>

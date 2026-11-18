@@ -190,7 +190,7 @@ function ask(m) {
     <PxSkeleton v-else-if="!plan" :height="200" />
     <template v-else>
       <PxCard :tone="complete ? 'pink' : 'mint'">
-        <div class="meta-row"><PxChip small tone="white">{{ fmtDate(plan.visit_date, true) }}</PxChip><PxChip small tone="yellow"><PxIcon name="clock" :size="10" />{{ fmtRange(plan.start_time, plan.end_time) }}</PxChip><span v-if="plan.origin.sample" class="sample-tag">예시 코스</span></div>
+        <div class="meta-row"><PxChip small tone="white">{{ fmtDate(plan.visit_date, true) }}</PxChip><PxChip small tone="yellow"><PxIcon name="clock" :size="10" />{{ fmtRange(plan.start_time, plan.end_time) }}</PxChip></div>
         <h1 class="dk-title" style="margin: 8px 0 4px">{{ plan.title }}</h1>
         <p v-if="plan.concert" class="dk-small dk-muted dk-ko" style="margin: 0 0 8px">공연 입장 {{ plan.concert.entry_time }} · 내 여유 {{ plan.margin_min }}분</p>
         <div class="dk-stack" style="gap: 8px">

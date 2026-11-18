@@ -10,10 +10,9 @@ const minutes = computed(() => props.course.missions.reduce((s, m) => s + (m.dwe
 </script>
 
 <template>
-  <PxCard press :tone="cat.tone" class="course-card" :style="compact ? { width: '260px' } : undefined" @click="emit('open', course)">
+  <PxCard press tone="white" class="course-card" :style="compact ? { width: '260px' } : undefined" @click="emit('open', course)">
     <div class="meta-row">
-      <CategoryChip :course="course" />
-      <span v-if="course.sample" class="sample-tag">예시</span>
+      <CategoryChip :course="course" :tone="cat.tone" />
     </div>
     <h3 class="course-card__title">{{ course.title }}</h3>
     <p v-if="!compact" class="dk-muted dk-ko dk-small" style="margin: 0 0 8px">{{ course.summary }}</p>
@@ -25,8 +24,12 @@ const minutes = computed(() => props.course.missions.reduce((s, m) => s + (m.dwe
       <span class="dk-ko">by {{ course.creator.name }}</span>
     </div>
     <div class="meta-row dk-small" style="margin-top: 8px">
-      <span><PxIcon name="heart" :size="12" /> {{ course.reactions.want }}</span>
-      <span><PxIcon name="check" :size="11" /> {{ course.reactions.helpful }}</span>
+      <span class="cc-stat"><PxIcon name="heart" mono :size="12" /> {{ course.reactions.want }}</span>
+      <span class="cc-stat"><PxIcon name="check" :size="11" /> {{ course.reactions.helpful }}</span>
     </div>
   </PxCard>
 </template>
+
+<style scoped>
+.cc-stat { display: inline-flex; gap: 3px; align-items: center; color: var(--dk-ink-soft); }
+</style>

@@ -18,7 +18,7 @@ const challenge = reactive({ goal: '', duration: 'day', duration_label: '', plac
 const place = reactive({ tour_type: 'sungji', work: '', work_type: 'mv', scene: '', place_name: '', address: '', tip: '' })
 const dukku = reactive({ kind: 'combo', target: '', source: '', items: ['', '', ''], tip: '' })
 const sub = (id) => CATEGORIES.find((c) => c.id === id).subs.map((s) => ({ value: s.id, label: s.label }))
-const needsWork = computed(() => ['sungji', 'filming'].includes(place.tour_type))
+const needsWork = computed(() => place.tour_type === 'filming')
 const allCourses = ref([])
 const picker = ref(false)
 const pickQ = ref('')

@@ -8,7 +8,7 @@ defineProps({ payload: { type: Object, required: true }, compact: Boolean })
     <div class="plbox__film" aria-hidden="true" />
     <div class="plbox__body">
       <div class="plbox__head">
-        <PxChip small tone="ink"><PxIcon :name="{ saengka: 'cup', sungji: 'pin', filming: 'film', popup: 'sparkle' }[payload.tour_type] || 'film'" :size="11" />{{ payload.tour_type_label || payload.work_type_label }}</PxChip>
+        <PxChip small tone="pink"><PxIcon :name="{ saengka: 'cup', sungji: 'pin', filming: 'film', popup: 'sparkle' }[payload.tour_type] || 'film'" :size="11" />{{ payload.tour_type_label || payload.work_type_label }}</PxChip>
         <span v-if="payload.work" class="plbox__work dk-pixel"><span v-if="payload.work_type_label" class="dk-muted">{{ payload.work_type_label }} · </span>{{ payload.work }}</span>
         <span v-else class="plbox__work dk-pixel">{{ payload.place_name }}</span>
       </div>
@@ -25,7 +25,7 @@ defineProps({ payload: { type: Object, required: true }, compact: Boolean })
 </template>
 
 <style scoped>
-.plbox { display: grid; grid-template-columns: 12px 1fr 12px; background: var(--dk-pink); border: 3px solid var(--dk-line); }
+.plbox { display: grid; grid-template-columns: 12px 1fr 12px; background: var(--dk-paper); border: 3px solid var(--dk-line); }
 .plbox__film { background: var(--dk-ink-fixed, #2a2340) repeating-linear-gradient(transparent 0 5px, var(--dk-paper) 5px 9px, transparent 9px 14px) center / 6px 100% no-repeat; }
 .plbox__body { padding: 10px 12px; min-width: 0; }
 .plbox__head { display: flex; gap: 8px; align-items: center; min-width: 0; }
@@ -33,5 +33,5 @@ defineProps({ payload: { type: Object, required: true }, compact: Boolean })
 .plbox__scene { margin: 6px 0; font-style: italic; font-size: 14px; }
 .plbox--compact .plbox__scene { font-size: 13px; margin: 4px 0; }
 .plbox__place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.plbox__tip { margin-top: 6px; background: var(--dk-paper); border: 2px dashed var(--dk-line); padding: 4px 8px; }
+.plbox__tip { margin-top: 6px; background: var(--dk-cream); border: 2px dashed var(--dk-line); padding: 4px 8px; }
 </style>

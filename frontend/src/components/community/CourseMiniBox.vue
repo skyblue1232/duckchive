@@ -16,9 +16,9 @@ const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10
 </script>
 
 <template>
-  <div class="cbox" :class="[`dk-tone-${cat.tone}`, { 'cbox--compact': compact }]" @click.stop="emit('open', course)">
+  <div class="cbox" :class="{ 'cbox--compact': compact }" @click.stop="emit('open', course)">
     <div class="cbox__head">
-      <CategoryChip :course="course" />
+      <CategoryChip :course="course" :tone="cat.tone" />
       <span class="dk-small dk-pixel cbox__meta">미션 {{ course.mission_count }} · 약 {{ hours }}h</span>
     </div>
     <div class="cbox__title dk-ko">{{ course.title }}</div>
@@ -27,7 +27,7 @@ const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10
       <li v-if="course.place_count > (compact ? 3 : 4)" class="dk-muted">+{{ course.place_count - (compact ? 3 : 4) }}</li>
     </ol>
     <div v-if="!compact" class="cbox__foot">
-      <span class="dk-small dk-muted dk-ko">by {{ course.creator }}<template v-if="course.sample"> · 예시</template></span>
+      <span class="dk-small dk-muted dk-ko">by {{ course.creator }}</span>
       <PxButton v-if="savable" size="sm" :tone="course.saved ? 'ink' : 'white'" :loading="busy" :icon="course.saved ? 'check' : 'bookmark'"
         @click.stop="emit('toggle-save', course)">{{ course.saved ? '담음' : '코스 담기' }}</PxButton>
     </div>
@@ -35,7 +35,7 @@ const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10
 </template>
 
 <style scoped>
-.cbox { background: var(--tone, var(--dk-paper)); border: 3px solid var(--dk-line); padding: 10px 12px; cursor: pointer; position: relative; }
+.cbox { background: var(--dk-paper); border: 3px solid var(--dk-line); padding: 10px 12px; cursor: pointer; position: relative; }
 .cbox::before { content: ''; position: absolute; left: -3px; top: 10px; bottom: 10px; width: 6px; background: repeating-linear-gradient(var(--dk-line) 0 4px, transparent 4px 8px); }
 .cbox__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cbox__meta { white-space: nowrap; }

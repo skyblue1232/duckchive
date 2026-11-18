@@ -7,7 +7,7 @@ const ICON = { combo: 'apple', sonminsu: 'heart', deco: 'sparkle' }
 <template>
   <div class="dkbox" :class="{ 'dkbox--compact': compact }">
     <div class="dkbox__head">
-      <span class="dkbox__kind dk-pixel"><PxIcon :name="ICON[payload.kind] || 'heart'" :size="12" />{{ payload.kind_label }}</span>
+      <span class="dkbox__kind dk-pixel"><PxIcon :name="ICON[payload.kind] || 'heart'" mono :size="12" />{{ payload.kind_label }}</span>
       <span v-if="payload.source" class="dk-small dk-muted dkbox__src">출처 · {{ payload.source }}</span>
     </div>
     <div class="dkbox__target dk-pixel">{{ payload.target }}</div>
@@ -20,13 +20,13 @@ const ICON = { combo: 'apple', sonminsu: 'heart', deco: 'sparkle' }
 </template>
 
 <style scoped>
-.dkbox { background: var(--dk-coral); border: 3px solid var(--dk-line); padding: 12px; background-image: radial-gradient(var(--dk-paper) 1px, transparent 1.5px); background-size: 10px 10px; }
+.dkbox { background: var(--dk-paper); border: 3px solid var(--dk-line); padding: 12px; }
 .dkbox__head { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.dkbox__kind { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; background: var(--dk-ink); color: var(--dk-paper); padding: 2px 7px; }
+.dkbox__kind { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; background: var(--dk-coral); color: var(--dk-ink); border: 2px solid var(--dk-line); padding: 1px 7px; }
 .dkbox__src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
 .dkbox__target { font-size: 18px; margin: 8px 0 8px; line-height: 1.3; }
 .dkbox--compact .dkbox__target { font-size: 15px; margin: 6px 0; }
 .dkbox__items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.dkbox__items li { background: var(--dk-paper); border: 2px solid var(--dk-line); padding: 1px 8px; }
-.dkbox__tip { margin-top: 8px; background: var(--dk-paper); border: 2px dashed var(--dk-line); padding: 4px 8px; }
+.dkbox__items li { background: var(--dk-cream); border: 2px solid var(--dk-line); padding: 1px 8px; }
+.dkbox__tip { margin-top: 8px; background: var(--dk-cream); border: 2px dashed var(--dk-line); padding: 4px 8px; }
 </style>

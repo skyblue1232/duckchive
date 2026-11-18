@@ -24,7 +24,7 @@ const board = computed(() => BOARDS[props.post.board_id] || BOARDS.free)
       <div class="pli__meta dk-small">
         <span class="pli__author"><PxAvatar :name="post.author.nickname" :anonymous="post.author.anonymous" :size="18" />{{ post.author.nickname }}</span>
         <span class="pli__stats">
-          <span :class="{ on: post.me.liked }"><PxIcon name="heart" :size="11" />{{ post.counts.likes }}</span>
+          <span :class="{ on: post.me.liked }"><PxIcon name="heart" mono :size="11" />{{ post.counts.likes }}</span>
           <span><PxIcon name="chat" :size="11" />{{ post.counts.comments }}</span>
           <span :class="{ on: post.me.saved }"><PxIcon name="bookmark" :size="11" />{{ post.counts.saves }}</span>
           <span class="pli__score dk-pixel" title="점수">{{ post.score }}점</span>
@@ -47,7 +47,7 @@ const board = computed(() => BOARDS[props.post.board_id] || BOARDS.free)
 .pli__author { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pli__stats { display: inline-flex; gap: 10px; color: var(--dk-ink-soft); white-space: nowrap; }
 .pli__stats > span { display: inline-flex; gap: 3px; align-items: center; }
-.pli__stats .on { color: var(--dk-tomato); }
+.pli__stats .on { color: var(--dk-ink); font-weight: 700; }
 .pli__score { color: var(--dk-ink); }
 .pli__rank { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 3px solid var(--dk-line); background: var(--dk-paper); font-size: 15px; }
 .pli__rank--1 { background: var(--dk-star); box-shadow: var(--dk-shadow-sm); }
