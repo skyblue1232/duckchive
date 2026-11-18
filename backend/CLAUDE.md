@@ -11,12 +11,13 @@ app/
   agents/            메인 Agent(LangGraph)·Planner·Worker·Memory·LLM → agent-flow-agent
   agents/logging_agent.py + events/   이벤트 발행·구독·판정     → logging-agent
   domain/            코스·계획·일정 계산(순수 로직)          → plans-agent
+  community/         로그인·게시판·댓글·랭킹·담기·쪽지·WS 허브 → community-agent
   routers/ schemas.py  HTTP 경계                            → api-agent
 tests/               pytest                                  → qa-agent
 ```
 
 ## 서브 에이전트 (`.claude/agents/`)
-tools-agent · agent-flow-agent · logging-agent · plans-agent · api-agent · qa-agent
+tools-agent · agent-flow-agent · logging-agent · plans-agent · community-agent · api-agent · qa-agent
 
 ## 불변 규칙 (요구사항 번호)
 1. Tool 은 예외를 던지지 않는다. `ok/data` 또는 `ok=false/error{code,message}` (F3001).
@@ -26,6 +27,7 @@ tools-agent · agent-flow-agent · logging-agent · plans-agent · api-agent · 
 5. 로깅 Agent 수집·저장 경로에서 LLM 을 호출하지 않는다. 진단은 '이상' 판정 시에만, 판정과 분리 저장 (F3013/F3020).
 6. 실행 로그 수정 API 를 만들지 않는다 (F3014).
 7. API 키는 환경변수, 응답·로그에 키/원본 오류 금지 (NF3001/2).
+9. 커뮤니티 쓰기 API 는 로그인 필수, 목록·랭킹은 N+1 금지(집계 쿼리). 성능 변경은 `pnpm bench:api` 로 전후를 남긴다.
 8. 키가 없을 때 `DEMO_MODE=true` 면 예시 데이터(`meta.demo`)로 동작하며 항상 '예시/추정'으로 표시한다. `false` 면 `KEY_MISSING`.
 
 ## 작업 방식

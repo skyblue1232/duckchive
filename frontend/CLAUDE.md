@@ -12,11 +12,16 @@
 ```
 src/views/         화면(라우트)           → chat-ui, plans-ui, community-ui, devtools-ui
 src/components/    앱 전용 컴포넌트        → 해당 도메인 에이전트
-src/stores/        Pinia (app, library, chat)
+src/stores/        Pinia (app, library, chat, auth, inbox)
+src/views/community/ components/community/  커뮤니티 → community-ui
 src/api/ lib/      클라이언트·유틸
 ../packages/design 디자인 시스템          → design-system-agent
 public/            manifest·sw·아이콘     → pwa-agent
 ```
+
+## 실시간·인증
+- WebSocket 은 `lib/realtime.js` 싱글턴만 쓴다(직접 `new WebSocket` 금지). 이벤트 구독은 화면 unmount 때 해제.
+- 토큰은 `api/client.js` 의 `getToken/setToken` 으로만 다루고, 401 이면 `authEvents` 로 로그아웃.
 
 ## 확인
 `pnpm build`(루트) 가 통과해야 한다. 모바일(390px)과 데스크톱(1280px)에서 가로 스크롤이 생기지 않는지 확인.
