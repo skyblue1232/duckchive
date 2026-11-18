@@ -49,3 +49,21 @@ export function haversineM(a, b) {
   const h = Math.sin(dp / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dl / 2) ** 2
   return 2 * R * Math.asin(Math.sqrt(h))
 }
+
+/** '방금', '5분 전', '3시간 전', '2일 전', 그 이상은 '11월 3일' */
+export function timeAgo(iso) {
+  if (!iso) return ''
+  const t = new Date(iso).getTime()
+  const s = Math.max(0, (Date.now() - t) / 1000)
+  if (s < 60) return '방금'
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}일 전`
+  const d = new Date(t)
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`
+}
+
+export function clock(iso) {
+  const d = new Date(iso)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}

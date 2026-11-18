@@ -22,12 +22,25 @@ function deviceId() {
   }
 }
 
+const TOKEN_KEY = 'duckchive:token'
+export function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' }
+}
+export function setToken(t) {
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch { /* noop */ }
+}
+/** 토큰이 만료·위조되어 401 이 오면 앱이 로그아웃 처리하도록 알린다 */
+export const authEvents = new EventTarget()
+
 async function request(method, path, body, opts = {}) {
   let res
+  const token = getToken()
+  const headers = { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() }
+  if (token) headers.Authorization = `Bearer ${token}`
   try {
     res = await fetch(APP.apiBase + path, {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: opts.signal,
     })
@@ -40,12 +53,15 @@ async function request(method, path, body, opts = {}) {
   try {
     data = await res.json()
   } catch { /* 본문 없음 */ }
+  if (res.status === 401 && token) authEvents.dispatchEvent(new Event('expired'))
   if (!res.ok) {
     const msg = res.status === 422 ? '입력값을 다시 확인해 주세요.' : (typeof data?.detail === 'string' ? data.detail : '요청을 처리하지 못했어요.')
     throw new ApiError(msg, res.status, data)
   }
   return data
 }
+
+const qs = (q) => new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false))
 
 export const api = {
   get: (p, o) => request('GET', p, undefined, o),
@@ -75,6 +91,38 @@ export const api = {
 
   chat: (b, o) => api.post('/chat', b, o),
   resetMemory: (sid) => api.del(`/chat/${sid}/memory`),
+
+  // 인증
+  signup: (b) => api.post('/auth/signup', b),
+  login: (b) => api.post('/auth/login', b),
+  me: () => api.get('/auth/me'),
+  patchMe: (b) => api.patch('/auth/me', b),
+
+  // 커뮤니티
+  boards: () => api.get('/community/boards'),
+  posts: (q = {}) => api.get('/community/posts?' + qs(q)),
+  getPost: (id) => api.get(`/community/posts/${id}`),
+  createPost: (b) => api.post('/community/posts', b),
+  patchPost: (id, b) => api.patch(`/community/posts/${id}`, b),
+  deletePost: (id) => api.del(`/community/posts/${id}`),
+  likePost: (id) => api.post(`/community/posts/${id}/like`),
+  savePost: (id) => api.post(`/community/posts/${id}/save`),
+  challenge: (id, status) => api.post(`/community/posts/${id}/challenge`, { status }),
+  comments: (id) => api.get(`/community/posts/${id}/comments`),
+  addComment: (id, b) => api.post(`/community/posts/${id}/comments`, b),
+  deleteComment: (cid) => api.del(`/community/comments/${cid}`),
+  ranking: (q = {}) => api.get('/community/ranking?' + qs(q)),
+  profile: (uid) => api.get(`/community/users/${uid}`),
+  communityCourses: (q = {}) => api.get('/community/courses?' + qs(q)),
+  savedCourses: () => api.get('/community/saved-courses'),
+  addSaved: (course_ids, source_post_id) => api.post('/community/saved-courses', { course_ids, source_post_id }),
+  removeSaved: (course_ids) => api.post('/community/saved-courses/remove', { course_ids }),
+
+  // 쪽지
+  threads: () => api.get('/messages'),
+  thread: (peer, before) => api.get(`/messages/${peer}` + (before ? `?before=${before}` : '')),
+  sendMessage: (to, body) => api.post('/messages', { to, body }),
+  readThread: (peer) => api.post(`/messages/${peer}/read`),
 
   logs: () => api.get('/logs'),
   log: (sid) => api.get(`/logs/${sid}`),
