@@ -68,7 +68,7 @@ def create_plan(course_id: str, visit_date: str, start_time: str | None, end_tim
             "origin": {"creator": course["creator"], "course_id": course_id, "sample": course.get("sample", False)}}
     conflicts = conflicts_for(plan, exclude_id="__new__")
     with tx() as c:
-        c.execute("INSERT INTO plans VALUES(?,?,?,?,?,?,?)", (plan["id"], course_id, dumps(plan), visit_date,
+        c.execute("INSERT INTO plans(id,course_id,data,visit_date,start_time,end_time,created_at) VALUES(?,?,?,?,?,?,?)", (plan["id"], course_id, dumps(plan), visit_date,
                                                               start_time, end_time, plan["created_at"]))
     return {"plan": _out(plan), "conflicts": conflicts}
 

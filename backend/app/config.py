@@ -28,6 +28,10 @@ class Settings:
     worker_retry_limit: int = field(default_factory=lambda: int(os.getenv("WORKER_RETRY_LIMIT", "2")))
     calendar_backend: str = field(default_factory=lambda: os.getenv("CALENDAR_BACKEND", "local"))
     db_path: str = field(default_factory=lambda: os.getenv("DB_PATH", "./data/duckchive.sqlite3"))
+    # 로그인 토큰 서명 키. 운영에서는 반드시 환경변수로 바꾼다.
+    secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY", "dev-only-duckchive-secret"))
+    token_ttl_hours: int = field(default_factory=lambda: int(os.getenv("TOKEN_TTL_HOURS", "336")))
+    seed_community: bool = field(default_factory=lambda: _bool("SEED_COMMUNITY", True))
     cors_origins: list[str] = field(
         default_factory=lambda: [o.strip() for o in os.getenv(
             "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
