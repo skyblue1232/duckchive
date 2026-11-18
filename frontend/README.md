@@ -18,12 +18,19 @@ Vue 3 + Vite + Pinia + vue-router. 디자인 시스템(`@duckchive/design`)과 �
 ```bash
 # 루트에서 (pnpm 10+, 또는 corepack enable)
 pnpm install
+cp frontend/.env.example frontend/.env   # 백엔드 주소 (기본값 그대로 써도 됨)
 pnpm dev:api      # 백엔드 http://127.0.0.1:8000  (backend/README.md 참고)
 pnpm dev          # 프론트 http://localhost:5173  (/api, /api/ws 는 8000으로 프록시)
 pnpm build        # dist/ 생성
 pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 ```
-- 백엔드 주소를 바꾸려면 `VITE_API_TARGET=http://127.0.0.1:8001 pnpm dev`.
+- **백엔드 연결은 `frontend/.env`**
+  | 변수 | 기본값 | 설명 |
+  |---|---|---|
+  | `VITE_API_TARGET` | `http://127.0.0.1:8000` | 개발 서버·preview 가 `/api`, `/api/ws` 를 넘겨줄 백엔드 주소 |
+  | `VITE_API_BASE` | (비움 → 같은 도메인 `/api`) | 프론트·백엔드를 다른 도메인에 배포할 때 API 주소 (`backend/.env` 의 `CORS_ORIGINS` 에 프론트 주소 추가) |
+  | `VITE_PORT` | `5173` | 개발 서버 포트 |
+  셸 환경변수가 있으면 `.env` 보다 우선합니다 (예: `VITE_API_TARGET=http://127.0.0.1:8001 pnpm dev`).
 - 시연용 계정: **`tomaduck` / `duckduck`** (로그인 화면의 '예시 계정으로 로그인' 버튼).
 - 같은 와이파이의 휴대폰에서 `http://<PC IP>:5173` 으로 열고 '홈 화면에 추가' 하면 앱처럼 실행됩니다(PWA).
 
@@ -40,6 +47,7 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | 고정 입력창 | 댓글·쪽지·대화 입력창이 탭바 위에 붙어 있음(에타·메신저 패턴) |
 | 실시간 | 새 댓글이 **민트색으로 반짝이며** 들어오고, 쪽지는 '입력 중…' 점 애니메이션·읽음 표시·접속 상태 점 |
 | 다중 선택 | 코스 담기 화면: 픽셀 체크박스 → 아래에서 **선택 바**가 떠서 담기/빼기/일정 만들기 |
+| 게스트/회원 | 잠긴 탭(토마·커뮤니티)에 자물쇠 배지, 들어가면 `MemberGate` 가 게스트·회원 비교와 로그인/가입 버튼을 보여 줌 (`lib/access.js`, 라우트 `meta.member`) |
 | 테마 | 라이트/다크/자동. 다크에서도 하드 섀도가 보이도록 보라 그림자 |
 | 픽셀 아이덴티콘 | 닉네임으로 5×5 대칭 아바타 생성(익명은 `?` 블록) |
 | PWA | 매니페스트 + 셸 캐시 서비스워커(`/api`는 절대 캐시하지 않음) |
@@ -103,7 +111,7 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | 에타식 게시판·댓글 | `BoardView`(최신/점수순, 검색, 무한 스크롤), `PostView` + `CommentThread`(익명 번호, 글쓴이 표시, 답글, 삭제 자리 유지) |
 | 맨 위 쪽지 | `InboxButton`(안 읽은 수 배지) → `InboxView` → `ThreadView` |
 | WebSocket 실시간 | `lib/realtime.js` (재연결·구독 복구), `stores/inbox.js` (쪽지·알림·입력 중·접속 상태) |
-| 로그인·회원가입 | `AuthView`, `stores/auth.js`, 라우터 가드(`meta.auth`) |
+| 로그인·회원가입, 게스트/회원 구분 | `AuthView`, `stores/auth.js`, `MemberGate`, `lib/access.js` (`meta.member` · `meta.auth`) |
 
 ---
 

@@ -20,12 +20,25 @@ pnpm install                                  # 워크스페이스 설치 (pnpm 
 cd backend
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt  # (macOS/Linux: .venv/bin/pip)
-cp .env.example .env                           # 키 입력 (없어도 예시 모드로 동작)
+cp .env.example .env                           # GMS_KEY 등 키 입력 (없어도 예시 모드로 동작)
+cd ../frontend && cp .env.example .env         # 프론트 ↔ 백엔드 주소 (기본 127.0.0.1:8000)
 cd .. && pnpm dev:api                          # http://127.0.0.1:8000  (Swagger /docs)
 pnpm dev                                        # http://localhost:5173
-pnpm test:api                                  # 백엔드 테스트 (63개)
+pnpm test:api                                  # 백엔드 테스트 (66개)
 pnpm bench:api                                 # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
+
+## 게스트 / 회원
+| | 게스트 (로그인 없이) | 회원 |
+|---|---|---|
+| 홈 · 도감 · 코스 보기/만들기 | ● | ● |
+| 내 일정 담기 (기기에 저장) · 성덕/공유/보여주기 카드 | ● | ● |
+| 토마 AI 대화 (LLM·외부 API **비용**) | 🔒 | ● (1시간 `CHAT_PER_HOUR`회) |
+| 캘린더 연동 · 실행 로그 | 🔒 | ● |
+| 커뮤니티 글·댓글·랭킹 (게스트는 게시판 이름·글 수만) | 🔒 | ● |
+| 글쓰기 · 코스 담기 보관함 · 쪽지 | 🔒 | ● |
+
+서버가 막고(`401`), 화면은 잠긴 탭에 자물쇠를 표시하고 회원 안내 화면을 보여 줍니다. `backend/.env` 의 `MEMBER_ONLY=false` 면 게스트도 AI 대화·커뮤니티 읽기를 쓸 수 있습니다(글쓰기·쪽지는 항상 로그인).
 
 ### API 키 발급·설정 (`backend/.env`)
 | 키 | 발급처 | 용도 |
@@ -33,8 +46,11 @@ pnpm bench:api                                 # 트러블슈팅 전후 측정 �
 | `KOPIS_API_KEY` | [KOPIS Open API](https://www.kopis.or.kr) 서비스키 | 공연 후보·회차·공연장 좌표 |
 | `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com/docs/ko/local/dev-guide) REST 키 | 장소 검색 |
 | `TMAP_APP_KEY` | [TMAP API](https://tmapapi.sktelecom.com) appKey | 보행 시간 |
-| `OPENAI_API_KEY` + `OPENAI_BASE_URL` | **SSAFY GMS** 키 (`https://gms.ssafy.io/gmsapi/api.openai.com/v1`) 또는 OpenAI | 의도 분석·Tool 선택·Worker 판단·진단 |
+| `GMS_KEY` | **SSAFY GMS** 에서 받은 키 하나만 넣으면 됨 (엔드포인트는 GMS 가 기본값) | 의도 분석·Tool 선택·Worker 판단·진단 |
 | `SECRET_KEY` | 임의의 긴 문자열 | 로그인 토큰 서명 (운영 시 필수 변경) |
+| `MEMBER_ONLY` / `CHAT_PER_HOUR` | 기본 `true` / `60` | 게스트·회원 구분, 회원당 시간당 AI 대화 상한 |
+
+프론트 연결(`frontend/.env`): `VITE_API_TARGET`(개발 서버가 넘겨줄 백엔드 주소, 기본 `http://127.0.0.1:8000`) · `VITE_API_BASE`(다른 도메인에 배포할 때 API 주소, 이때 `CORS_ORIGINS` 에 프론트 주소 추가) · `VITE_PORT`.
 
 - 키가 없고 `DEMO_MODE=true`(기본)이면 **예시 데이터와 직선거리 추정**으로 동작하며 화면에 '예시/추정'으로 표시됩니다. `DEMO_MODE=false`면 키 없는 Tool은 `KEY_MISSING`을 반환하고 화면이 설정 안내를 보여 줍니다.
 - LLM 키가 없으면 조건 추출·Tool 선택은 규칙 경로로, Worker 판단은 규칙 대체, 진단은 건너뜁니다.

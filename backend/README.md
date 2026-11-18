@@ -3,7 +3,7 @@
 덕질 코스 도우미 **토마 Agent**(LangGraph)와 **커뮤니티**(로그인·게시판·댓글·코스 담기·랭킹·쪽지·WebSocket)를 제공하는 API 서버입니다.
 
 - 언어/프레임워크: Python 3.12 · FastAPI · LangGraph · Pydantic v2 · SQLite(WAL) · Chroma
-- 테스트: `pytest` 63개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket)
+- 테스트: `pytest` 66개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket)
 - API 문서: 서버 실행 후 <http://127.0.0.1:8000/docs> (Swagger)
 
 ---
@@ -19,23 +19,25 @@ python -m venv .venv
 cp .env.example .env                              # 키가 없어도 예시 모드로 동작
 cd ..
 pnpm dev:api        # http://127.0.0.1:8000
-pnpm test:api       # 테스트 63개
+pnpm test:api       # 테스트 66개
 pnpm bench:api      # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
 
-### LLM — SSAFY GMS 키 사용
-GMS는 OpenAI 호환 엔드포인트라 `.env` 두 줄이면 됩니다. 키 값은 서버 밖으로 나가지 않고 `/api/meta`는 **있는지 여부만** 알려 줍니다.
+### LLM — SSAFY GMS 키만 넣기
+엔드포인트는 GMS(`https://gms.ssafy.io/gmsapi/api.openai.com/v1`)가 기본값이라 **키 한 줄**이면 됩니다. 키 값은 서버 밖으로 나가지 않고 `/api/meta`는 **있는지 여부만** 알려 줍니다.
 ```env
-OPENAI_API_KEY=<GMS에서 받은 키>
-OPENAI_BASE_URL=https://gms.ssafy.io/gmsapi/api.openai.com/v1
+GMS_KEY=<SSAFY에서 받은 키>       # OPENAI_API_KEY 로 적어도 동작
 LLM_MODEL=gpt-4o-mini
 ```
+다른 OpenAI 호환 서버를 쓸 때만 `OPENAI_API_KEY` + `OPENAI_BASE_URL` 을 지정합니다.
 키를 넣으면 조건 추출 보강 · Tool 선택 · Worker 재시도 판단 · 이상 징후 진단이 LLM 경로로 바뀌고, 없으면 규칙 경로로 동작합니다. 연결 확인: `pnpm check:api`.
 
 | 환경 변수 | 기본값 | 설명 |
 |---|---|---|
 | `KOPIS_API_KEY` / `KAKAO_REST_API_KEY` / `TMAP_APP_KEY` | — | 공연·장소·보행 시간 |
 | `DEMO_MODE` | `true` | 키가 없을 때 예시 데이터 사용(화면에 '예시' 표시). `false`면 `KEY_MISSING` 반환 |
+| `MEMBER_ONLY` | `true` | 게스트/회원 구분 — AI 대화·캘린더 연동·실행 로그·커뮤니티 글은 회원만(401). 게스트 WebSocket 은 글 방 구독 불가 |
+| `CHAT_PER_HOUR` | `60` | 회원(또는 기기) 1명당 1시간 AI 대화 상한, 넘으면 429 (0=무제한) |
 | `SECRET_KEY` | 개발용 값 | 로그인 토큰 서명 키 — **운영에서는 꼭 바꾸기** |
 | `TOKEN_TTL_HOURS` | `336` | 토큰 유효 시간(14일) |
 | `SEED_COMMUNITY` | `true` | 시연용 회원·글을 처음 한 번 채움 (예시 계정 `tomaduck` / `duckduck`) |
@@ -103,6 +105,7 @@ flowchart LR
 - **에타식 익명 댓글**: 글 안에서 처음 쓴 순서대로 `익명1, 익명2…`, 글쓴이는 `익명(글쓴이)`. 답글은 1단계로 접고, 답글이 달린 댓글은 '삭제된 댓글'로 자리를 남깁니다.
 - **점수·랭킹**: 글 점수 = 공감×3 + 담기×4 + 댓글×2 + 챌린지 참여×3 + 완료×5 + 조회÷10. 성덕 점수 = 익명 아닌 내 글 점수 합 + 내가 완료한 챌린지×5. 주간/월간/전체.
 - **실시간(WebSocket `/api/ws?token=`)**: `hello`(안 읽은 수) · `dm:new` · `dm:read` · `dm:typing` · `presence` · `comment:new` · `comment:deleted` · `post:counts` · `notify`. 비로그인도 글 방 구독은 가능.
+- **게스트/회원**: `member_user` 의존성(`MEMBER_ONLY`) — 비용이 드는 `POST /api/chat`(+ 시간당 상한 `chat_quota`), `POST /api/plans/{id}/calendar`, `/api/logs/*`, 커뮤니티 읽기 API 에 적용. 게시판 목록은 게스트에게 이름·글 수만(`locked: true`).
 - **인증**: PBKDF2-HMAC-SHA256(12만 회, 사용자별 salt) + `user_id.exp.HMAC` 서명 토큰. 로그인 실패 메시지는 아이디 존재 여부를 구분하지 않습니다.
 
 ---
