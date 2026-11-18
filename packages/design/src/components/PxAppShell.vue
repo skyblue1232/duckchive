@@ -3,7 +3,7 @@ import PxIcon from './PxIcon.vue'
 
 /**
  * 앱 셸: 모바일은 하단 탭바(가운데 FAB), 데스크톱은 좌측 레일.
- * items: [{ id, label, icon, badge?, fab?, mobile? }]  — 이동은 앱이 처리한다(select 이벤트).
+ * items: [{ id, label, icon, badge?, fab?, mobile?, locked? }]  locked: 자물쇠 표시(게스트에게 회원 전용 기능)  — 이동은 앱이 처리한다(select 이벤트).
  * mobile: false 인 항목은 데스크톱 레일에만 보인다(모바일 탭은 5칸 유지).
  */
 defineProps({
@@ -30,6 +30,7 @@ const emit = defineEmits(['select'])
         <span v-if="it.fab" class="dk-fab"><PxIcon :name="it.icon" :size="26" /></span>
         <PxIcon v-else :name="it.icon" :size="22" />
         <span v-if="it.badge" class="dk-tab__badge">{{ it.badge }}</span>
+        <span v-else-if="it.locked" class="dk-tab__lock" aria-label="회원 전용"><PxIcon name="lock" :size="9" /></span>
         <span class="dk-tab__label">{{ it.label }}</span>
       </button>
       <div class="dk-rail__foot"><slot name="rail-foot" /></div>
@@ -49,6 +50,7 @@ const emit = defineEmits(['select'])
         <span v-if="it.fab" class="dk-fab"><PxIcon :name="it.icon" :size="26" /></span>
         <PxIcon v-else :name="it.icon" :size="22" />
         <span v-if="it.badge" class="dk-tab__badge">{{ it.badge }}</span>
+        <span v-else-if="it.locked" class="dk-tab__lock" aria-label="회원 전용"><PxIcon name="lock" :size="9" /></span>
         <span class="dk-tab__label">{{ it.label }}</span>
       </button>
     </nav>

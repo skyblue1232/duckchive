@@ -208,3 +208,6 @@ button.dk-row-item:active { background: var(--dk-cream-dot); }
 .dk-count { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; background: var(--dk-tomato); color: #fff; font-size: 11px; line-height: 14px; text-align: center; border: 2px solid var(--dk-line); font-family: var(--dk-font-pixel); }
 .dk-rail .dk-tab { position: relative; }
 .dk-rail .dk-tab__badge { top: 2px; }
+.dk-tab { position: relative; }
+.dk-tab__lock { position: absolute; top: 6px; left: calc(50% + 8px); width: 16px; height: 16px; display: grid; place-items: center; background: var(--dk-ink); color: var(--dk-paper); border: 2px solid var(--dk-line); }
+.dk-tab--fab .dk-tab__lock { top: -26px; left: calc(50% + 14px); z-index: 1; background: var(--dk-paper); color: var(--dk-ink); }
