@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-for k in ("OPENAI_API_KEY", "KOPIS_API_KEY", "KAKAO_REST_API_KEY", "TMAP_APP_KEY"):
+for k in ("GMS_KEY", "OPENAI_API_KEY", "KOPIS_API_KEY", "KAKAO_REST_API_KEY", "TMAP_APP_KEY"):
     os.environ[k] = ""
 os.environ["DEMO_MODE"] = "true"
 
@@ -23,6 +23,8 @@ def fresh(tmp_path):
     settings.openai_api_key = settings.kopis_key = settings.kakao_key = settings.tmap_key = ""
     settings.demo_mode = True
     settings.replan_limit = 3
+    settings.member_only = True
+    settings.chat_per_hour = 60
     settings.db_path = str(tmp_path / "t.sqlite3")
     courses.seed_if_empty()
     notices.ensure_index()
@@ -35,8 +37,21 @@ def fresh(tmp_path):
 
 @pytest.fixture
 def client():
+    """기본은 '회원' 클라이언트(예시 회원 토큰). 게스트 동작은 guest 픽스처로 확인한다."""
     from fastapi.testclient import TestClient
+    from app.community.auth import issue_token, reset_quota
     from app.main import app
+    reset_quota()
     with TestClient(app) as c:
-        settings.db_path = settings.db_path   # lifespan이 다시 seed/attach 하므로 그대로 둔다
+        c.headers["Authorization"] = "Bearer " + issue_token("u-new")
+        yield c
+
+
+@pytest.fixture
+def guest():
+    from fastapi.testclient import TestClient
+    from app.community.auth import reset_quota
+    from app.main import app
+    reset_quota()
+    with TestClient(app) as c:
         yield c

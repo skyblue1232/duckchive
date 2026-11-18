@@ -25,19 +25,19 @@ def login(client, username="tomaduck"):
 
 # ---- 로그인 ----
 
-def test_signup_login_me_and_errors(client):
+def test_signup_login_me_and_errors(client, guest):
     h, user = signup(client)
     assert "password" not in str(user) and user["nickname"] == "새덕후"
     assert client.get("/api/auth/me", headers=h).json()["user"]["id"] == user["id"]
     assert client.post("/api/auth/signup", json={"username": "newduck", "password": "password123", "nickname": "x"}).status_code == 409
     bad = client.post("/api/auth/login", json={"username": "newduck", "password": "wrongpass"})
     assert bad.status_code == 401 and "아이디 또는 비밀번호" in bad.json()["detail"]
-    assert client.get("/api/auth/me").status_code == 401
-    assert client.get("/api/auth/me", headers={"Authorization": "Bearer u-x.1.forged"}).status_code == 401
+    assert guest.get("/api/auth/me").status_code == 401
+    assert guest.get("/api/auth/me", headers={"Authorization": "Bearer u-x.1.forged"}).status_code == 401
 
 
-def test_write_requires_login(client):
-    r = client.post("/api/community/posts", json={"board_id": "free", "title": "t", "body": "b"})
+def test_write_requires_login(guest):
+    r = guest.post("/api/community/posts", json={"board_id": "free", "title": "t", "body": "b"})
     assert r.status_code == 401
 
 
@@ -197,27 +197,37 @@ def test_messages_threads_unread_and_read(client):
 
 # ---- WebSocket ----
 
+def recv(ws, kind, limit=10):
+    for _ in range(limit):
+        ev = ws.receive_json()
+        if ev["type"] == kind:
+            return ev
+    raise AssertionError(f"{kind} 이벤트가 오지 않음")
+
+
 def test_websocket_dm_comment_and_notify(client):
     h_toma, toma = login(client)
     h_new, new = signup(client)
     token_toma = h_toma["Authorization"].split()[1]
+    h_photo, _ = login(client, "photocard_kim")
+    token_photo = h_photo["Authorization"].split()[1]
     pid = client.get("/api/community/posts?author=" + toma["id"]).json()["posts"][0]["id"]
-    with client.websocket_connect(f"/api/ws?token={token_toma}") as ws, client.websocket_connect("/api/ws") as guest:
+    with client.websocket_connect(f"/api/ws?token={token_toma}") as ws, client.websocket_connect(f"/api/ws?token={token_photo}") as guest:
         hello = ws.receive_json()
         assert hello["type"] == "hello" and hello["user_id"] == toma["id"] and hello["unread"] == 2
-        assert guest.receive_json()["user_id"] is None
+        assert guest.receive_json()["user_id"] == "u-photo"
         guest.send_json({"type": "sub", "post_id": pid})
         guest.send_json({"type": "ping"})
         assert guest.receive_json()["type"] == "pong"       # sub 처리 완료 보장
 
         client.post("/api/messages", headers=h_new, json={"to": toma["id"], "body": "실시간?"})
-        ev = ws.receive_json()
+        ev = recv(ws, "dm:new")       # photocard_kim 접속으로 presence 가 먼저 올 수 있다
         assert ev["type"] == "dm:new" and ev["message"]["body"] == "실시간?" and ev["unread"] == 3
 
         client.post(f"/api/community/posts/{pid}/comments", headers=h_new, json={"body": "실시간 댓글"})
         live = guest.receive_json()
         assert live["type"] == "comment:new" and live["comment"]["body"] == "실시간 댓글"
-        note = ws.receive_json()
+        note = recv(ws, "notify")
         assert note["type"] == "notify" and note["kind"] == "comment" and note["post_id"] == pid
 
 
@@ -310,3 +320,50 @@ def test_dukku_and_tour_and_long_challenge_payloads(client):
     r = post({"board_id": "challenge", "title": "1년", "body": "b",
               "payload": {"goal": "매달 생카", "duration": "long", "duration_label": "12개월"}})
     assert r.json()["payload"]["duration_label"] == "12개월" and r.json()["payload"]["duration_kind_label"] == "장기"
+
+
+
+# ---- 게스트 / 회원 구분 (MEMBER_ONLY) ----
+
+def test_guest_can_browse_free_features_only(guest):
+    # 비용이 들지 않는 기능: 도감·코스·내 일정(기기)·메타
+    assert guest.get("/api/courses").status_code == 200
+    assert guest.get("/api/courses/course-sungji-1").status_code == 200
+    assert guest.get("/api/plans").status_code == 200
+    meta = guest.get("/api/meta").json()
+    assert meta["member_only"] is True
+    # 게시판 이름·글 수만, 글 제목은 숨김
+    b = guest.get("/api/community/boards").json()
+    assert b["locked"] and all(x["latest"] == [] for x in b["boards"]) and b["boards"][0]["total"] > 0
+    # 회원 전용: AI 대화(비용) · 커뮤니티 글 · 랭킹 · 실행 로그 · 캘린더 연동
+    for method, url, body in [("post", "/api/chat", {"message": "공연 전에 어디까지 갈 수 있어?"}),
+                              ("get", "/api/community/posts", None), ("get", "/api/community/posts/1", None),
+                              ("get", "/api/community/ranking", None), ("get", "/api/community/courses", None),
+                              ("get", "/api/logs", None), ("post", "/api/plans/plan-x/calendar", None)]:
+        r = getattr(guest, method)(url, **({"json": body} if body is not None else {}))
+        assert r.status_code == 401, url
+        assert "회원" in r.json()["detail"] or "로그인" in r.json()["detail"]
+
+
+def test_guest_websocket_cannot_subscribe_post_room(guest, client):
+    with guest.websocket_connect("/api/ws") as ws:
+        assert ws.receive_json()["user_id"] is None
+        ws.send_json({"type": "sub", "post_id": 1})
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json()["type"] == "pong"
+        client.post("/api/community/posts/1/comments", json={"body": "게스트에게 가면 안 됨"})
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json()["type"] == "pong"        # comment:new 가 끼어들지 않음
+
+
+def test_member_only_off_opens_guest_and_chat_quota(guest, client):
+    from app.config import settings
+    settings.member_only = False
+    assert guest.get("/api/community/posts").status_code == 200
+    assert guest.post("/api/chat", json={"message": "안녕"}).status_code == 200
+    settings.member_only = True
+    settings.chat_per_hour = 2
+    assert client.post("/api/chat", json={"message": "안녕"}).status_code == 200
+    assert client.post("/api/chat", json={"message": "안녕"}).status_code == 200
+    r = client.post("/api/chat", json={"message": "안녕"})
+    assert r.status_code == 429 and "1시간에 2번" in r.json()["detail"]
