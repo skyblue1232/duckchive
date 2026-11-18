@@ -4,6 +4,7 @@ import { setTheme, theme } from '@duckchive/design'
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import SungdeokCard from '../components/SungdeokCard.vue'
+import { devMode } from '../lib/devmode'
 import { useAppStore } from '../stores/app'
 import { useAuthStore } from '../stores/auth'
 import { useInboxStore } from '../stores/inbox'
@@ -67,17 +68,24 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
         <div class="section__head" style="margin-top: 24px"><h2 class="dk-subtitle">설정</h2></div>
         <div class="dk-rows">
           <div class="dk-row-item"><div class="dk-grow"><div class="dk-row-item__title">화면 테마</div><div class="dk-row-item__sub">자동은 기기 설정을 따라가요</div></div><PxSegmented :model-value="theme" :options="themes" @update:model-value="setTheme" /></div>
-          <div class="dk-row-item" style="align-items: flex-start"><div class="dk-grow"><div class="dk-row-item__title">연결 상태</div>
-            <div class="meta-row" style="margin-top: 6px"><PxChip v-for="(ok, k) in app.meta?.keys || {}" :key="k" small :tone="ok ? 'mint' : 'coral'"><PxIcon :name="ok ? 'check' : 'close'" :size="9" />{{ keyNames[k] }}</PxChip></div>
-            <div class="dk-small dk-muted dk-ko" style="margin-top: 6px">{{ app.meta?.setup_hint || (app.online ? '모든 키가 설정돼 있어요.' : '서버에 연결되지 않았어요.') }}</div></div></div>
         </div>
         <div class="dk-rows" style="margin-top: 16px">
           <PxListRow clickable chevron icon="bookmark" title="코스 담기 보관함" sub="커뮤니티에서 담은 코스 · 여러 개 골라 담기/빼기" @click="router.push('/community/saved')" />
           <PxListRow clickable chevron icon="mail" title="쪽지함" :sub="inbox.unread ? `안 읽은 쪽지 ${inbox.unread}개` : '실시간 1:1 쪽지'" @click="router.push(auth.loggedIn ? '/messages' : { path: '/login', query: { redirect: '/messages' } })" />
           <PxListRow clickable chevron icon="globe" title="보여주기 카드" sub="큰 한국어 문장 + 내 언어" @click="router.push('/show')" />
-          <PxListRow clickable chevron icon="list" title="실행 로그" sub="Agent가 한 일을 순서대로 확인" @click="router.push('/logs')" />
-          <PxListRow clickable chevron icon="gear" title="Tool·Agent 구조" sub="등록된 Tool 명세와 실행 그래프" @click="router.push('/dev')" />
         </div>
+
+        <!-- 개발자 모드(?dev=1 또는 VITE_DEV_TOOLS=true)에서만: 과제 시연·디버깅용 -->
+        <template v-if="devMode">
+          <div class="section__head" style="margin-top: 24px"><h2 class="dk-subtitle">개발자 도구</h2></div>
+          <div class="dk-rows">
+            <div class="dk-row-item" style="align-items: flex-start"><div class="dk-grow"><div class="dk-row-item__title">키 상태</div>
+              <div class="meta-row" style="margin-top: 6px"><PxChip v-for="(ok, k) in app.meta?.keys || {}" :key="k" small :tone="ok ? 'mint' : 'coral'"><PxIcon :name="ok ? 'check' : 'close'" :size="9" />{{ keyNames[k] }}</PxChip></div>
+              <div class="dk-small dk-muted dk-ko" style="margin-top: 6px">{{ app.meta?.setup_hint || (app.online ? '모든 키가 설정돼 있어요.' : '서버에 연결되지 않았어요.') }}</div></div></div>
+            <PxListRow clickable chevron icon="list" title="실행 로그" sub="로깅 Agent 세션별 이벤트·판정" @click="router.push('/logs')" />
+            <PxListRow clickable chevron icon="gear" title="Tool·Agent 구조" sub="등록된 Tool 명세와 실행 그래프" @click="router.push('/dev')" />
+          </div>
+        </template>
       </section>
     </div>
   </div>

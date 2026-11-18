@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { devMode } from './lib/devmode'
 // 첫 화면(홈)은 정적 import: 엔트리와 같이 받아 '엔트리 → 홈 청크' 왕복 1번을 없앤다. 나머지는 화면별 지연 로딩.
 import HomeView from './views/HomeView.vue'
 
@@ -13,9 +14,9 @@ const routes = [
   { path: '/plans/:id', name: 'plan', component: () => import('./views/PlanView.vue'), meta: { tab: 'plans', depth: 1 } },
   { path: '/me', name: 'me', component: () => import('./views/MeView.vue'), meta: { tab: 'me', depth: 0 } },
   { path: '/show', name: 'show', component: () => import('./views/ShowCardView.vue'), meta: { tab: 'me', depth: 1 } },
-  { path: '/logs', name: 'logs', component: () => import('./views/LogsView.vue'), meta: { member: 'logs', tab: 'me', depth: 1 } },
-  { path: '/logs/:id', name: 'log', component: () => import('./views/LogDetailView.vue'), meta: { member: 'logs', tab: 'me', depth: 2 } },
-  { path: '/dev', name: 'dev', component: () => import('./views/DevView.vue'), meta: { tab: 'me', depth: 1 } },
+  { path: '/logs', name: 'logs', component: () => import('./views/LogsView.vue'), meta: { member: 'logs', dev: true, tab: 'me', depth: 1 } },
+  { path: '/logs/:id', name: 'log', component: () => import('./views/LogDetailView.vue'), meta: { member: 'logs', dev: true, tab: 'me', depth: 2 } },
+  { path: '/dev', name: 'dev', component: () => import('./views/DevView.vue'), meta: { dev: true, tab: 'me', depth: 1 } },
   // 커뮤니티
   { path: '/community', name: 'community', component: () => import('./views/community/CommunityView.vue'), meta: { member: 'community', tab: 'community', depth: 0 } },
   { path: '/community/b/:board', name: 'board', component: () => import('./views/community/BoardView.vue'), meta: { member: 'community', tab: 'community', depth: 1 } },
@@ -36,5 +37,8 @@ export const router = createRouter({
   routes,
   scrollBehavior: (_to, _from, saved) => saved || { top: 0 },
 })
+
+// 개발자 화면(meta.dev: 실행 로그·Tool 구조)은 개발자 모드(?dev=1, VITE_DEV_TOOLS=true)에서만
+router.beforeEach((to) => (to.meta.dev && !devMode.value ? { path: '/' } : true))
 
 // 접근 제어: meta.member(게스트면 회원 안내 화면) · meta.auth(항상 로그인 필요) → App.vue 의 <MemberGate> 가 처리 (lib/access.js)

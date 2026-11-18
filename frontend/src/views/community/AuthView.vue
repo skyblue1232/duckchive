@@ -3,6 +3,7 @@ import { BRAND } from '@duckchive/config'
 import { usePxToast } from '@duckchive/design'
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { devMode } from '../../lib/devmode'
 import { useAuthStore } from '../../stores/auth'
 
 const route = useRoute()
@@ -65,9 +66,9 @@ function demo() {
       <p v-if="error" class="dk-banner dk-banner--danger dk-small" role="alert">{{ error }}</p>
       <PxButton type="submit" tone="tomato" block size="lg" :loading="busy" :disabled="!valid">{{ mode === 'login' ? '로그인' : '가입하고 시작하기' }}</PxButton>
     </form>
-    <PxCard dashed small class="auth__demo">
-      <div class="dk-small dk-ko">시연용 예시 계정 · <span class="dk-kbd">tomaduck</span> / <span class="dk-kbd">duckduck</span></div>
-      <PxButton size="sm" @click="demo">예시 계정으로 로그인</PxButton>
+    <PxCard v-if="devMode" dashed small class="auth__demo">
+      <div class="dk-small dk-ko">[개발자] 시연 계정 · <span class="dk-kbd">tomaduck</span> / <span class="dk-kbd">duckduck</span></div>
+      <PxButton size="sm" @click="demo">시연 계정으로 로그인</PxButton>
     </PxCard>
   </div>
 </template>

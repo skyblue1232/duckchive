@@ -1,9 +1,11 @@
 <script setup>
+import { devMode } from '../lib/devmode'
 import { computed } from 'vue'
 import { useAppStore } from '../stores/app'
 
 const app = useAppStore()
-const show = computed(() => app.meta && (app.meta.missing_keys?.length || app.meta.demo_mode))
+// 키·데이터 상태는 개발자 정보라 개발자 모드에서만 보인다
+const show = computed(() => devMode.value && app.meta && (app.meta.missing_keys?.length || app.meta.demo_mode))
 const names = { llm: 'LLM(OpenAI 호환)', kopis: 'KOPIS', kakao: '카카오 로컬', tmap: 'TMAP' }
 </script>
 
