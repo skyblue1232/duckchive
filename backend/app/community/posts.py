@@ -1,10 +1,11 @@
 """게시판·게시글·댓글·공감·담기·챌린지 참여·랭킹.
 
-게시글 type 마다 요약 박스(payload)가 다르다.
-  course    코스 자랑      : 첨부 코스(post_courses) 1~5개 → 코스 미니 박스
-  challenge 챌린지         : goal·place·rules·difficulty·period·reward → 챌린지 박스(참여/완료 수)
-  place     성지·촬영지     : work·work_type·scene·place_name·address·tip → 장면 박스
-  free      자유           : 요약 박스 없음(코스를 붙이면 코스 박스)
+게시판은 덕질 대분류(코스·투어·챌린지·덕꾸)를 따르고, 글 type 마다 요약 박스(payload)가 다르다.
+  course    코스   : 첨부 코스(post_courses) 1~5개 → 코스 미니 박스(장소 흐름)
+  place     투어   : tour_type(생카·성지·촬영지·팝업)·work·scene·place_name·address·tip → 장소/장면 박스
+  challenge 챌린지 : goal·duration(당일~장기)·duration_label·place·rules·difficulty·period·reward → 챌린지 박스
+  dukku     덕꾸   : kind(최애 조합·손민수·꾸미기)·target·source·items·tip → 덕꾸 박스(재료/아이템 목록)
+  free      자유   : 요약 박스 없음(코스를 붙이면 코스 박스)
 
 목록 조회는 '한 번의 SQL + 코스 일괄 조회' 로 끝난다 (트러블슈팅 #1: N+1 제거).
 점수 = 공감×3 + 담기×4 + 댓글×2 + 챌린지 참여×3 + 챌린지 완료×5 + 조회÷10
@@ -14,19 +15,26 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from ..db import dumps, loads, tx
+from ..domain import categories as cats
 
 BOARDS = [
-    {"id": "course", "name": "코스 자랑", "post_type": "course", "icon": "pin", "tone": "yellow",
-     "description": "직접 짠 덕질 코스를 자랑하고 담아 가요", "sort": 1},
-    {"id": "challenge", "name": "챌린지", "post_type": "challenge", "icon": "star", "tone": "mint",
-     "description": "정상 가서 라면 먹기 같은 덕질 챌린지에 도전해요", "sort": 2},
-    {"id": "pilgrim", "name": "성지·촬영지", "post_type": "place", "icon": "film", "tone": "pink",
-     "description": "드라마·영화·뮤비 속 그 장소를 나눠요", "sort": 3},
+    {"id": "course", "name": "코스", "post_type": "course", "icon": "pin", "tone": "yellow",
+     "description": "공연 날 동선·하루 코스·덕질 여행을 자랑하고 담아 가요", "sort": 1},
+    {"id": "tour", "name": "투어", "post_type": "place", "icon": "film", "tone": "pink",
+     "description": "생카·성지순례·촬영지·팝업, 그 장소를 나눠요", "sort": 2},
+    {"id": "challenge", "name": "챌린지", "post_type": "challenge", "icon": "mountain", "tone": "mint",
+     "description": "당일부터 몇 달·몇 년짜리까지, 덕질 챌린지에 도전해요", "sort": 3},
+    {"id": "dukku", "name": "덕꾸", "post_type": "dukku", "icon": "heart", "tone": "coral",
+     "description": "최애 조합 만들어 먹기·손민수·굿즈 꾸미기", "sort": 4},
     {"id": "free", "name": "자유", "post_type": "free", "icon": "chat", "tone": "lavender",
-     "description": "덕질 수다·질문·정보", "sort": 4},
+     "description": "덕질 수다·질문·정보", "sort": 5},
 ]
+LEGACY_BOARDS = {"pilgrim": "tour"}   # 예전 게시판 id → 새 id
 BOARD_BY_ID = {b["id"]: b for b in BOARDS}
 WORK_TYPES = {"drama": "드라마", "movie": "영화", "mv": "뮤비", "variety": "예능", "etc": "기타"}
+TOUR_TYPES = cats.TAXONOMY["tour"]["subs"]
+DURATIONS = cats.TAXONOMY["challenge"]["subs"]
+DUKKU_KINDS = cats.TAXONOMY["dukku"]["subs"]
 HOT_SCORE = 40
 EXCERPT = 90
 
@@ -61,24 +69,31 @@ def now() -> str:
 
 
 def ensure_boards() -> None:
+    """게시판 upsert + 예전 게시판(pilgrim 등)의 글을 새 게시판으로 옮기고 지운다."""
     with tx() as c:
         for b in BOARDS:
             c.execute("""INSERT INTO boards(id,name,post_type,description,sort) VALUES(?,?,?,?,?)
                          ON CONFLICT(id) DO UPDATE SET name=excluded.name, post_type=excluded.post_type,
                          description=excluded.description, sort=excluded.sort""",
                       (b["id"], b["name"], b["post_type"], b["description"], b["sort"]))
+        for old, new in LEGACY_BOARDS.items():
+            c.execute("UPDATE posts SET board_id=? WHERE board_id=?", (new, old))
+            c.execute("DELETE FROM boards WHERE id=?", (old,))
 
 
 # ---- 코스 미니 박스 --------------------------------------------------------
 
 def course_mini(data: dict) -> dict:
+    data = cats.normalize(data)
     ms = data.get("missions", [])
     places = []
     for m in ms:
         if m.get("place_name") and m["place_name"] not in places:
             places.append(m["place_name"])
     return {"id": data["id"], "title": data["title"], "category": data.get("category"),
-            "category_label": data.get("category_label"), "artist": data.get("artist", ""),
+            "category_label": data.get("category_label"), "subcategory": data.get("subcategory"),
+            "subcategory_label": data.get("subcategory_label"), "duration_label": data.get("duration_label") or "",
+            "artist": data.get("artist", ""),
             "mission_count": len(ms), "places": places[:4], "place_count": len(places),
             "total_min": sum(int(m.get("dwell_min") or 0) for m in ms),
             "creator": (data.get("creator") or {}).get("name", ""), "sample": bool(data.get("sample"))}
@@ -155,6 +170,7 @@ def list_posts(me: str | None, board: str | None = None, sort: str = "latest", q
     limit = max(1, min(limit, 50))
     conds, params = [], {}
     if board:
+        board = LEGACY_BOARDS.get(board, board)
         if board not in BOARD_BY_ID:
             raise CommunityError("없는 게시판이에요.", 404)
         conds.append("p.board_id = :board"); params["board"] = board
@@ -214,18 +230,31 @@ def _clean_payload(ptype: str, payload: dict | None) -> dict:
             diff = min(3, max(1, int(p.get("difficulty") or 1)))
         except (TypeError, ValueError):
             diff = 1
-        return {"goal": s("goal"), "place": s("place"), "rules": rules, "difficulty": diff,
-                "period": s("period", 30), "reward": s("reward", 40)}
+        dur = p.get("duration") if p.get("duration") in DURATIONS else "day"
+        return {"goal": s("goal"), "duration": dur, "duration_kind_label": DURATIONS[dur],
+                "duration_label": s("duration_label", 20) or DURATIONS[dur], "place": s("place"), "rules": rules,
+                "difficulty": diff, "period": s("period", 30), "reward": s("reward", 40)}
     if ptype == "place":
-        if not s("work") or not s("place_name"):
-            raise CommunityError("작품 이름과 장소 이름을 적어 주세요.")
+        tt = p.get("tour_type") if p.get("tour_type") in TOUR_TYPES else ("sungji" if s("work") else "saengka")
+        if not s("place_name"):
+            raise CommunityError("장소 이름을 적어 주세요.")
+        if tt in ("sungji", "filming") and not s("work"):
+            raise CommunityError("성지순례·촬영지는 작품(뮤비·드라마·영화) 이름을 적어 주세요.")
         wt = p.get("work_type") if p.get("work_type") in WORK_TYPES else "etc"
-        out = {"work": s("work"), "work_type": wt, "work_type_label": WORK_TYPES[wt], "scene": s("scene", 80),
+        out = {"tour_type": tt, "tour_type_label": TOUR_TYPES[tt], "work": s("work"), "work_type": wt,
+               "work_type_label": WORK_TYPES[wt] if s("work") else "", "scene": s("scene", 80),
                "place_name": s("place_name"), "address": s("address", 80), "tip": s("tip", 80)}
         for k in ("lat", "lng"):
             if isinstance(p.get(k), (int, float)):
                 out[k] = float(p[k])
         return out
+    if ptype == "dukku":
+        kind = p.get("kind") if p.get("kind") in DUKKU_KINDS else "combo"
+        if not s("target"):
+            raise CommunityError("무엇을 따라 했는지 적어 주세요. 예: 불닭 들기름 막국수")
+        items = [str(i).strip()[:30] for i in (p.get("items") or []) if str(i).strip()][:8]
+        return {"kind": kind, "kind_label": DUKKU_KINDS[kind], "target": s("target"), "source": s("source", 80),
+                "items": items, "tip": s("tip", 80)}
     return {}
 
 
@@ -244,6 +273,7 @@ def _set_courses(c, post_id: int, course_ids: list[str]) -> None:
 
 def create_post(me: str, board_id: str, title: str, body: str, payload: dict | None,
                 course_ids: list[str] | None, anonymous: bool) -> dict:
+    board_id = LEGACY_BOARDS.get(board_id, board_id)
     b = BOARD_BY_ID.get(board_id)
     if not b:
         raise CommunityError("없는 게시판이에요.", 404)

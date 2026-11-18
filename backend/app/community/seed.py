@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
 from ..db import dumps, tx
+from ..domain import categories as cats
 from .auth import hash_password
 from .posts import BOARD_BY_ID, _clean_payload, ensure_boards
 
@@ -24,30 +25,42 @@ USERS = [
 ]
 
 EXTRA_COURSES = [
-    {"id": "course-sungji-drama", "title": "드라마 속 골목 · 계단 키스신 성지", "category": "sungji", "category_label": "성지순례",
+    {"id": "course-sungji-drama", "title": "드라마 속 골목 · 계단 키스신 성지", "category": "tour", "subcategory": "filming",
      "artist": "드라마 '여름의 끝' (예시)", "creator": {"name": "촬영지헌터", "badge": "성덕 Lv.2"},
      "summary": "2화 계단 장면부터 마지막 화 버스정류장까지 반나절 코스.",
      "missions": [("계단 장면 같은 구도로 찍기", "이화 벽화마을 계단 (예시)", "photo", 25),
                   ("주인공 단골 분식집 떡볶이", "분식 하나 (예시)", "eat", 30),
                   ("마지막 화 버스정류장 인증", "낙산공원 정류장 (예시)", "photo", 15)]},
-    {"id": "course-movie-busan", "title": "영화 촬영지 원정 · 부산 하루", "category": "trip", "category_label": "덕질 여행",
+    {"id": "course-movie-busan", "title": "영화 촬영지 원정 · 부산 하루", "category": "course", "subcategory": "trip",
      "artist": "영화 '파도 너머' (예시)", "creator": {"name": "원정덕", "badge": "원정러"},
      "summary": "KTX 당일치기. 해변 엔딩 장면과 포스터 속 카페를 한 번에.",
      "missions": [("엔딩 해변에서 같은 포즈", "청사포 해변 (예시)", "photo", 40),
                   ("포스터 카페 창가 자리", "카페 파도 (예시)", "visit", 50),
                   ("극 중 국밥집", "국밥 한 그릇 (예시)", "eat", 40)]},
-    {"id": "course-summit-ramen", "title": "북한산 정상 라면 챌린지 코스", "category": "daily", "category_label": "당일 챌린지",
+    {"id": "course-summit-ramen", "title": "북한산 정상 라면 챌린지 코스", "category": "challenge", "subcategory": "day", "duration_label": "하루",
      "artist": "응원봉 들고 등산", "creator": {"name": "정상라면", "badge": "챌린저"},
      "summary": "응원봉 들고 정상 인증 → 하산 후 최애가 먹은 라면집.",
      "missions": [("등산로 입구 단체 인증", "북한산성 탐방지원센터 (예시)", "photo", 10),
                   ("정상에서 응원봉 인증", "백운대 (예시)", "photo", 20),
                   ("최애 라면집 같은 메뉴", "라면 한 그릇 (예시)", "eat", 30)]},
-    {"id": "course-mv-seongsu", "title": "뮤비 속 성수 골목 3곳", "category": "sungji", "category_label": "성지순례",
+    {"id": "course-mv-seongsu", "title": "뮤비 속 성수 골목 3곳", "category": "tour", "subcategory": "sungji",
      "artist": "리센느 (예시)", "creator": {"name": "한강노을", "badge": "성지러"},
      "summary": "뮤비 1절·2절·후렴 장소를 걸어서 40분 안에.",
      "missions": [("1절 벽돌담 앞", "성수 벽돌골목 (예시)", "photo", 15),
                   ("2절 카페 창가", "카페 성수 (예시)", "visit", 30),
                   ("후렴 옥상 뷰", "옥상 전망대 (예시)", "photo", 15)]},
+    {"id": "course-year-saengka", "title": "1년 동안 매달 최애 생카 한 곳", "category": "challenge", "subcategory": "long",
+     "duration_label": "12개월", "artist": "리센느 (예시)", "creator": {"name": "원정덕", "badge": "원정러"},
+     "summary": "한 달에 한 번, 다른 동네 생카를 찾아 컵홀더 12종 모으기.",
+     "missions": [("1월 · 첫 생카 인증", "카페 모모 (예시)", "goods", 40),
+                  ("6월 · 반년 기념 방명록", "책방 하나 (예시)", "message", 30),
+                  ("12월 · 컵홀더 12종 인증샷", "집", "photo", 10)]},
+    {"id": "course-sonminsu-airport", "title": "최애 공항 패션 손민수", "category": "dukku", "subcategory": "sonminsu",
+     "artist": "예시 최애", "creator": {"name": "포카교환소", "badge": "손민수러"},
+     "summary": "출국길 착장 그대로: 후드·버킷햇·스니커즈 맞추고 같은 카페 음료까지.",
+     "missions": [("같은 버킷햇 찾기", "편집숍 (예시)", "goods", 40),
+                  ("공항 사진 같은 구도", "공항 출국장 (예시)", "photo", 15),
+                  ("최애가 들고 있던 음료", "공항 카페 (예시)", "eat", 20)]},
 ]
 
 
@@ -63,8 +76,9 @@ def _course_doc(spec: dict, created: str) -> dict:
         ms.append({"id": f"m{i}", "order": i, "title": title, "place_name": place, "address": "", "lat": None,
                    "lng": None, "kind": kind, "dwell_min": dwell, "optional": i != 1, "event_bound": False,
                    "relation": {"text": "작성자가 직접 등록 (예시)", "source": "코스 작성자", "checked_at": created[:10]}})
-    return {"id": spec["id"], "title": spec["title"], "category": spec["category"],
-            "category_label": spec["category_label"], "artist": spec["artist"], "creator": spec["creator"],
+    return {"id": spec["id"], "title": spec["title"],
+            **cats.labels(*cats.resolve(spec["category"], spec.get("subcategory"))),
+            "duration_label": spec.get("duration_label", ""), "artist": spec["artist"], "creator": spec["creator"],
             "summary": spec["summary"], "event_id": None, "performance_id": None, "event_period": None,
             "sample": True, "created_at": created, "missions": ms}
 
@@ -84,28 +98,42 @@ def _posts(now: datetime):
          {}, ["course-movie-busan"], False, d(9)),
         ("challenge", "u-ramen", "[챌린지] 정상 가서 라면 먹기 🍜",
          "응원봉 들고 정상 인증 + 하산해서 최애 라면 먹기. 인증샷은 댓글로!",
-         {"goal": "정상 가서 라면 먹기", "place": "북한산 백운대 (예시)", "rules": ["응원봉 들고 정상 인증샷", "쓰레기는 모두 되가져오기", "하산 후 라면 인증"],
+         {"goal": "정상 가서 라면 먹기", "duration": "day", "place": "북한산 백운대 (예시)", "rules": ["응원봉 들고 정상 인증샷", "쓰레기는 모두 되가져오기", "하산 후 라면 인증"],
           "difficulty": 3, "period": "11.15 ~ 11.30", "reward": "정상라면 칭호"}, ["course-summit-ramen"], False, d(1, 3)),
         ("challenge", "u-photo", "[챌린지] 하루에 생카 5곳 돌기", "컵홀더 5종 모으면 성공. 동선 짜는 것도 실력!",
-         {"goal": "하루에 생카 5곳", "place": "서울 어디든", "rules": ["컵홀더 5종 인증", "음료는 최소 2잔만"], "difficulty": 2,
+         {"goal": "하루에 생카 5곳", "duration": "day", "place": "서울 어디든", "rules": ["컵홀더 5종 인증", "음료는 최소 2잔만"], "difficulty": 2,
           "period": "생일 주간", "reward": "생카 마스터 배지"}, [], False, d(3)),
         ("challenge", "u-new", "[챌린지] 최애 노래 들으며 한강 5km 걷기", "입덕 기념으로 만들어 봤어요. 같이 걸어요!",
-         {"goal": "최애 앨범 한 바퀴 들으며 5km", "place": "반포 한강공원 (예시)", "rules": ["앨범 전곡 재생", "인증은 걸음 수 캡처"],
+         {"goal": "최애 앨범 한 바퀴 들으며 5km", "duration": "week", "duration_label": "7일 연속", "place": "반포 한강공원 (예시)", "rules": ["앨범 전곡 재생", "인증은 걸음 수 캡처"],
           "difficulty": 1, "period": "언제든", "reward": ""}, [], False, d(5)),
-        ("pilgrim", "u-dramafan", "'여름의 끝' 2화 계단 장면 그 계단",
+        ("tour", "u-dramafan", "'여름의 끝' 2화 계단 장면 그 계단",
          "구도는 계단 세 번째 칸에서 위로 올려 찍으면 똑같아요. 주민분들 계시니 조용히!",
-         {"work": "여름의 끝 (예시)", "work_type": "drama", "scene": "2화 계단 고백 장면", "place_name": "이화 벽화마을 계단 (예시)",
+         {"tour_type": "filming", "work": "여름의 끝 (예시)", "work_type": "drama", "scene": "2화 계단 고백 장면", "place_name": "이화 벽화마을 계단 (예시)",
           "address": "서울 종로구 (예시)", "tip": "오전 10시 전이 한산"}, ["course-sungji-drama"], False, d(2, 5)),
-        ("pilgrim", "u-trip", "영화 '파도 너머' 엔딩 해변", "엔딩 크레딧 직전 장면. 일출 시간 맞추면 색감 그대로예요.",
-         {"work": "파도 너머 (예시)", "work_type": "movie", "scene": "엔딩 해변 롱테이크", "place_name": "청사포 해변 (예시)",
+        ("tour", "u-trip", "영화 '파도 너머' 엔딩 해변", "엔딩 크레딧 직전 장면. 일출 시간 맞추면 색감 그대로예요.",
+         {"tour_type": "filming", "work": "파도 너머 (예시)", "work_type": "movie", "scene": "엔딩 해변 롱테이크", "place_name": "청사포 해변 (예시)",
           "address": "부산 해운대구 (예시)", "tip": "일출 30분 전 도착"}, ["course-movie-busan"], False, d(6)),
-        ("pilgrim", "u-hangang", "리센느 뮤비 옥상 장소 찾았어요", "후렴 부분 옥상이에요. 입장료 있음(예시).",
-         {"work": "리센느 'Glow' MV (예시)", "work_type": "mv", "scene": "후렴 옥상 군무", "place_name": "옥상 전망대 (예시)",
+        ("tour", "u-hangang", "리센느 뮤비 옥상 장소 찾았어요", "후렴 부분 옥상이에요. 입장료 있음(예시).",
+         {"tour_type": "sungji", "work": "리센느 'Glow' MV (예시)", "work_type": "mv", "scene": "후렴 옥상 군무", "place_name": "옥상 전망대 (예시)",
           "address": "서울 성동구 (예시)", "tip": "주말 노을 시간 인기"}, [], False, d(12)),
         ("free", "u-new", "생카 처음 가는데 준비물 뭐 챙겨요?", "컵홀더 받으려면 음료 꼭 사야 하나요? 현금도 필요한가요?",
          {}, [], True, d(0, 5)),
         ("free", "u-photo", "포카 교환 구해요 (쪽지 주세요)", "리센느 생일 포카 A ↔ B 교환 원해요. 쪽지 주세요!", {}, [], False, d(1, 8)),
         ("free", "u-combo", "덕질 가계부 쓰시는 분?", "이번 달 생카만 7만 원 썼네요…", {}, [], True, d(8)),
+        # 아래는 뒤에 붙인 글 (COMMENTS 의 인덱스가 바뀌지 않게 끝에 추가)
+        ("dukku", "u-combo", "최애 라이브 방송 속 불닭 들기름 막국수 재현",
+         "비율은 불닭소스 1 : 들기름 2. 김가루 듬뿍이 포인트예요. 생각보다 고소함!",
+         {"kind": "combo", "target": "불닭 들기름 막국수", "source": "11월 3일 라이브 방송 (예시)",
+          "items": ["메밀면 1인분", "불닭소스 1큰술", "들기름 2큰술", "김가루", "통깨"], "tip": "면은 찬물에 두 번 헹구기"},
+         ["course-combo-1"], False, d(1, 2)),
+        ("dukku", "u-photo", "공항 패션 손민수 완료 (버킷햇 찾음)", "똑같은 버킷햇 찾느라 편집숍 세 군데 돌았어요. 음료까지 맞춤!",
+         {"kind": "sonminsu", "target": "출국길 공항 패션", "source": "공항 사진 (예시)",
+          "items": ["검정 후드", "베이지 버킷햇", "흰 스니커즈", "아이스 바닐라라떼"], "tip": "버킷햇은 편집숍 온라인 재고 먼저 확인"},
+         ["course-sonminsu-airport"], False, d(2, 6)),
+        ("challenge", "u-trip", "[챌린지] 1년 동안 매달 생카 한 곳 (12개월)", "한 달에 한 번이라 부담 없어요. 같이 1년 채워요!",
+         {"goal": "매달 최애 생카 한 곳", "duration": "long", "duration_label": "12개월", "place": "전국 어디든",
+          "rules": ["달마다 컵홀더 인증", "같은 카페는 한 번만"], "difficulty": 2, "period": "2026.01 ~ 2026.12", "reward": "연간 생카러"},
+         ["course-year-saengka"], False, d(4)),
     ]
 
 
