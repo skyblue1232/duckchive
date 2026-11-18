@@ -1,0 +1,12 @@
+{
+  "name": "@duckchive/config",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "덕카이브 공용 설정 (Vite 프리셋, 앱 상수, 브랜드)",
+  "exports": {
+    ".": "./src/index.js",
+    "./vite": "./src/vite.preset.js"
+  },
+  "peerDependencies": { "@vitejs/plugin-vue": "*", "vite": "*" }
+}
