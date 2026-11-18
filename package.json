@@ -10,7 +10,8 @@
     "dev:api": "node scripts/py.mjs -m uvicorn app.main:app --reload --port 8000",
     "test:api": "node scripts/py.mjs -m pytest -q",
     "check:api": "node scripts/py.mjs scripts/check_connections.py",
-    "compare:api": "node scripts/py.mjs scripts/compare_modes.py"
+    "compare:api": "node scripts/py.mjs scripts/compare_modes.py",
+    "bench:api": "node scripts/py.mjs scripts/bench_troubleshooting.py --out ../docs/bench-result.md"
   },
   "packageManager": "pnpm@10.34.7",
   "engines": {
