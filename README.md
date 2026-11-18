@@ -11,7 +11,7 @@
 | `packages/design` | `@duckchive/design` — 토큰·픽셀 스프라이트·컴포넌트·테마 (앱은 `@duckchive/design`으로만 가져옴) |
 | `packages/config` | `@duckchive/config` — 브랜드·카테고리·상수·Vite 프리셋 |
 | `backend/` | FastAPI + LangGraph Agent, Tool, 로깅 Agent, 커뮤니티·WebSocket, SQLite — [backend/README.md](backend/README.md) (ERD·아키텍처·트러블슈팅) |
-| `docs/` | 요구사항 대응, Agent/Tool 설계, API 명세, 외부 API 출처 |
+| `docs/` | 요구사항 대응, Agent/Tool 설계, API 명세, 외부 API 출처, [개발자 가이드](docs/dev-guide.md)(개발자 모드·내부 용어 대응·시드·테스트) |
 | `*/CLAUDE.md`, `*/.claude/agents` | 프론트·백엔드 루트 에이전트 하네스 + 도메인별 서브 에이전트 |
 
 ## 실행
@@ -79,6 +79,9 @@ pnpm bench:api                                 # 트러블슈팅 전후 측정 �
 - ◆ F3023 캘린더 Tool(로컬 저장소 → Google Calendar 구현체 교체, `plan_id` 하나만 입력)
 - ● 커뮤니티: 회원가입/로그인, 게시판 5종(코스·투어·챌린지·덕꾸·자유 — 덕질 카테고리와 같음), 글 타입별 요약 박스(코스 동선·투어 장소/장면·챌린지 기간/규칙·덕꾸 재료/아이템), 에타식 익명 댓글·답글, 공감·담기·챌린지 참여, 점수 랭킹(글/성덕 × 주간/월간/전체), 코스만 모아 여러 개 담기/빼기, 쪽지, WebSocket 실시간(새 댓글·쪽지·입력 중·읽음·접속 상태·알림). 예시 계정 `tomaduck` / `duckduck`
 - 기획서 기능: 도감(대분류·소분류 필터, 코스 피드·반응·직접 추가), 내 일정으로 담기(원본/내 기록 분리), 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크→나도 도전, 도착 카드, 보여주기 카드(EN/JA/ZH)
+
+## 개발자 모드
+앱 화면에는 개발 용어(Tool·API 키·Agent·로그)를 보이지 않습니다. 실행 로그·Tool 구조·키 상태·상세 실행 이력·시연 계정은 `?dev=1`(또는 `frontend/.env` 의 `VITE_DEV_TOOLS=true`)로 켜는 **개발자 모드**에서만 보입니다. 자세한 내용: [docs/dev-guide.md](docs/dev-guide.md)
 
 ## 알려진 한계
 - 시드(코스·공연·공지)는 시연용 **예시 데이터**입니다. 실제 행사 정보가 아닙니다.

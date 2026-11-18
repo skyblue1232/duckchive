@@ -31,7 +31,7 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
   | `VITE_API_BASE` | (비움 → 같은 도메인 `/api`) | 프론트·백엔드를 다른 도메인에 배포할 때 API 주소 (`backend/.env` 의 `CORS_ORIGINS` 에 프론트 주소 추가) |
   | `VITE_PORT` | `5173` | 개발 서버 포트 |
   셸 환경변수가 있으면 `.env` 보다 우선합니다 (예: `VITE_API_TARGET=http://127.0.0.1:8001 pnpm dev`).
-- 시연용 계정: **`tomaduck` / `duckduck`** (로그인 화면의 '예시 계정으로 로그인' 버튼).
+- 시연용 계정: **`tomaduck` / `duckduck`** (개발자 모드 `?dev=1` 이면 로그인 화면에 시연 계정 버튼이 나와요).
 - 같은 와이파이의 휴대폰에서 `http://<PC IP>:5173` 으로 열고 '홈 화면에 추가' 하면 앱처럼 실행됩니다(PWA).
 
 ---
@@ -77,6 +77,8 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 
 ## 3. 요구사항 명세 ↔ 화면
 
+> 사용자 화면에는 개발 용어(Tool·API 키·Agent·로그)를 쓰지 않습니다. 시연·디버깅용 화면은 **개발자 모드**(`?dev=1` 또는 `VITE_DEV_TOOLS=true`)에서만 열립니다 — [docs/dev-guide.md](../docs/dev-guide.md).
+
 ### AI 코어 프로젝트 3회차 (필수 ● / 심화 ◆)
 | 번호 | 요구사항 | 화면 · 컴포넌트 |
 |---|---|---|
@@ -84,9 +86,9 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | ● F3011 | 답변에 근거·제외 사유·판단 기준 표시 | `ChatMessage` 가능 미션 카드, '판단 근거' 접기 |
 | ● F3015·F3016 | 계획 저장·조회·수정·삭제, 같은 날 겹침 알림 | `AddPlanSheet`, `PlansView`, `PlanView` |
 | ● F3018 | 대화 화면 / 계획 화면 | `ChatView`, `PlansView` |
-| ● F3019 | 실행 단계·Tool 이력·재계획 지점·오류/키 누락 안내 | `StepTimeline`, `KeyBanner`, `LogsView`, `LogDetailView` |
-| ◆ F3020 | 이상 징후 판정 + (이상일 때만) 진단 표시 | `StepTimeline` 판정·진단 블록 (`LogDetailView`·대화 실행 과정) |
-| ◆ F3021 | 단일 흐름 vs Planner·Worker 비교, Worker LLM on/off | `ChatView` 설정 시트, `DevView` 실행 그래프 |
+| ● F3019 | 실행 단계·Tool 이력·재계획 지점·오류/키 누락 안내 | 사용자: '토마가 한 일'(`StepTimeline`, 쉬운 말 단계) · 개발자 모드: 상세 이력, `KeyBanner`, `LogsView` |
+| ◆ F3020 | 이상 징후 판정 + (이상일 때만) 진단 표시 | 개발자 모드: `StepTimeline` 상세·`LogDetailView` |
+| ◆ F3021 | 단일 흐름 vs Planner·Worker 비교, Worker LLM on/off | `ChatView` 답변 방식(빠른 답변 / 꼼꼼하게 분석), 커뮤니티에서 물어보면 빠른 답변 · 개발자 모드: Worker LLM 토글, `DevView` |
 | ◆ F3022 | 공지 근거·출처·공지일, 충돌 시 '확인 필요' | `ChatMessage` 공지 근거 블록 |
 | ◆ F3023 | 계획 확정 → 캘린더 등록 | `PlanView` '캘린더에 등록' |
 | NF3001·3002 | 키 값 미노출(존재 여부만), 친화적 오류 문장 | `api/client.js` (서버 원본 오류 비표시) |
