@@ -1,0 +1,121 @@
+<script setup>
+import { computed, ref } from 'vue'
+
+const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean })
+const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry'])
+const d = computed(() => props.msg.data || {})
+const openBasis = ref(false)
+const tl = computed(() => d.value.timeline)
+const followups = computed(() => {
+  if (!props.latest || !d.value.proposal) return []
+  return ['한 곳만 더 줄여 줘', '포토존은 꼭 가고 한 곳만 줄여 줘', '이 코스 다음 주에도 할 수 있어?']
+})
+const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'lavender', hold: 'yellow', limit: 'coral', blocked: 'coral', no_session: 'yellow', conflict: 'yellow', deny: 'coral', allow: 'mint' })[d.value.judgement] || 'white')
+</script>
+
+<template>
+  <div class="msg" :class="[`msg--${msg.role}`, { 'msg--error': msg.error }]">
+    <PxMascot v-if="msg.role === 'ai'" :size="34" :bob="false" class="msg__avatar" />
+    <div class="msg__col">
+      <div class="msg__bubble dk-selectable dk-ko" :class="msg.role === 'ai' ? 'msg__bubble--ai' : 'msg__bubble--me'">
+        <span style="white-space: pre-line">{{ msg.text }}</span>
+        <PxButton v-if="msg.error" size="sm" style="margin-top: 8px" @click="emit('retry', msg.retry)">다시 시도</PxButton>
+      </div>
+
+      <template v-if="msg.role === 'ai' && !msg.error">
+        <div v-if="d.setup_hint" class="dk-banner dk-banner--info dk-small"><PxIcon name="gear" :size="14" /><span class="dk-ko">API 키가 없어서 이 기능을 쓸 수 없어요. <span class="dk-kbd">backend/.env</span> 를 확인해 주세요.</span></div>
+        <div v-if="d.demo" class="dk-small dk-muted"><span class="sample-tag">예시 데이터</span> 공연·장소·이동 시간이 예시/추정값이에요.</div>
+
+        <!-- 되묻기 -->
+        <div v-if="d.needs_clarification && d.clarification" class="meta-row">
+          <PxChip v-for="c in d.clarification.choices" :key="c.value" clickable tone="yellow" @click="emit('send', c.label)">{{ c.label }}</PxChip>
+          <template v-if="!d.clarification.choices.length && d.clarification.missing.some((m) => ['visit_date','entry_time','start_time'].includes(m))">
+            <PxChip clickable dashed @click="emit('send', '이번 토요일 12시부터 가능하고 17:30 입장이야')">예: 이번 토요일 12시부터, 17:30 입장</PxChip>
+          </template>
+        </div>
+
+        <!-- 시각표 -->
+        <PxCard v-if="d.feasible?.length && d.feasible[0].arrive" :tone="judgeTone" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳</b><span v-if="d.criteria" class="dk-small">출발 한계 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
+          <ol class="route">
+            <li v-for="r in d.feasible" :key="r.mission_id">
+              <span class="route__time dk-mono">{{ r.arrive }}</span>
+              <span class="dk-grow dk-ko">{{ r.title }}<small v-if="r.walk_before" class="dk-muted"> · 도보 {{ r.walk_before }}분</small></span>
+              <span class="dk-small dk-muted">~{{ r.leave }}</span>
+            </li>
+          </ol>
+          <div v-if="d.criteria" class="dk-small dk-ko dk-muted">{{ d.criteria.formula }} · 여유 {{ d.criteria.slack_min }}분</div>
+        </PxCard>
+
+        <!-- 줄이기 비교 -->
+        <PxCard v-if="d.compare" tone="lavender" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">줄이기 전후</b><span class="dk-small">{{ d.compare.saved_min }}분 절약</span></div>
+          <div class="cmp">
+            <div><div class="dk-label">전 {{ d.compare.before.timeline.length }}곳</div><div class="dk-small">이동 {{ d.compare.before.move_min }}분 · 체류 {{ d.compare.before.stay_min }}분</div></div>
+            <PxIcon name="next" :size="14" />
+            <div><div class="dk-label">후 {{ d.compare.after.timeline.length }}곳</div><div class="dk-small">이동 {{ d.compare.after.move_min }}분 · 체류 {{ d.compare.after.stay_min }}분</div></div>
+          </div>
+        </PxCard>
+
+        <!-- 빠진/제외/보류 -->
+        <PxCard v-if="d.dropped?.length || d.excluded?.length || d.held?.length" tone="coral" small class="blk">
+          <div v-for="x in d.dropped" :key="'d' + x.mission_id" class="why dk-ko"><b>뺌</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
+          <div v-for="x in d.excluded" :key="'e' + x.mission_id" class="why dk-ko"><b>제외</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason }}</span></div>
+          <div v-for="x in d.held" :key="'h' + x.mission_id" class="why dk-ko"><b>확인 필요</b> {{ x.title }} <span class="dk-muted dk-small">— {{ x.reason || x.note }}</span></div>
+        </PxCard>
+
+        <!-- 공지 근거 -->
+        <PxCard v-if="d.evidence?.length" :tone="judgeTone" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">근거 공지</b><PxChip v-if="d.notice_verdict === 'conflict'" small tone="yellow">확인 필요</PxChip></div>
+          <blockquote v-for="e in d.evidence" :key="e.notice_id + e.text" class="quote dk-ko">“{{ e.text }}”<footer class="dk-small dk-muted">{{ e.source }} · {{ e.date }}</footer></blockquote>
+          <PxButton v-if="d.show_card" size="sm" tone="mint" icon="globe" @click="emit('showcard', d.show_card)">보여주기 카드로 물어보기</PxButton>
+        </PxCard>
+
+        <!-- 근거/판단 기준 -->
+        <div v-if="d.basis?.length" class="blk">
+          <button class="dk-chip dk-chip--sm" @click="openBasis = !openBasis"><PxIcon :name="openBasis ? 'up' : 'down'" :size="10" />판단 근거 {{ d.basis.length }}</button>
+          <dl v-if="openBasis" class="kv dk-card dk-card--sm dk-card--pad" style="margin-top: 6px">
+            <template v-for="b in d.basis" :key="b.label + b.value"><dt>{{ b.label }}</dt><dd class="dk-ko">{{ b.value }}<span v-if="b.estimated" class="sample-tag" style="margin-left: 4px">추정/예시</span><div class="dk-small dk-muted">{{ b.source }}</div></dd></template>
+          </dl>
+        </div>
+
+        <!-- 제안 확정 -->
+        <div v-if="d.proposal && latest" class="meta-row">
+          <PxButton tone="tomato" size="sm" icon="check" @click="emit('confirm', d.proposal)">이 코스로 확정</PxButton>
+          <PxChip v-for="f in followups" :key="f" clickable dashed small @click="emit('send', f)">{{ f }}</PxChip>
+        </div>
+        <PxCard v-if="d.saved_plan" tone="mint" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">저장됨</b><router-link :to="`/plans/${d.saved_plan.plan.id}`" class="dk-small">내 일정 보기 ›</router-link></div>
+          <div v-for="c in d.saved_plan.conflicts" :key="c.id" class="dk-small dk-ko">⚠ 겹치는 일정: {{ c.title }} ({{ c.start_time }}~{{ c.end_time }})</div>
+        </PxCard>
+
+        <button v-if="msg.steps?.length" class="run-link dk-small" @click="emit('run', msg)">
+          <PxIcon name="bolt" :size="11" /> 실행 과정 보기 · Tool {{ d.meta?.tool_calls ?? 0 }}회<template v-if="d.replans"> · 재계획 {{ d.replans }}회</template>
+          <PxChip v-if="d.verdict?.verdict?.status === 'anomaly'" small tone="coral">이상 징후</PxChip>
+        </button>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.msg { display: flex; gap: 8px; margin: 14px 0; align-items: flex-start; }
+.msg--user { justify-content: flex-end; }
+.msg__col { display: flex; flex-direction: column; gap: 8px; max-width: min(86%, 560px); align-items: flex-start; }
+.msg--user .msg__col { align-items: flex-end; }
+.msg__avatar { flex: none; margin-top: 2px; }
+.msg__bubble { padding: 10px 14px; border: 3px solid var(--dk-line); box-shadow: var(--dk-shadow-sm); font-size: 15px; line-height: 1.6; }
+.msg__bubble--ai { background: var(--dk-paper); }
+.msg__bubble--me { background: var(--dk-ink); color: var(--dk-cream); }
+.msg--error .msg__bubble { background: var(--dk-coral); }
+.blk { width: 100%; }
+.blk__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+.route { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.route li { display: flex; gap: 10px; align-items: baseline; border-bottom: 2px dashed color-mix(in srgb, var(--dk-line) 40%, transparent); padding-bottom: 4px; }
+.route__time { font-weight: 700; min-width: 46px; }
+.cmp { display: flex; align-items: center; gap: 12px; justify-content: space-around; }
+.why { padding: 3px 0; font-size: 14px; }
+.quote { margin: 0 0 6px; padding: 4px 0 4px 10px; border-left: 4px solid var(--dk-line); font-size: 14px; }
+.quote footer { margin-top: 2px; }
+.run-link { display: inline-flex; gap: 6px; align-items: center; color: var(--dk-ink-soft); padding: 2px 0; text-decoration: underline dashed; text-underline-offset: 3px; }
+</style>
