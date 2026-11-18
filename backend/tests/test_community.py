@@ -45,12 +45,14 @@ def test_write_requires_login(client):
 
 def test_boards_and_typed_summary_boxes(client):
     boards = client.get("/api/community/boards").json()["boards"]
-    assert [b["id"] for b in boards] == ["course", "challenge", "pilgrim", "free"]
+    assert [b["id"] for b in boards] == ["course", "tour", "challenge", "dukku", "free"]
     feed = client.get("/api/community/posts").json()["posts"]
     by_type = {p["type"]: p for p in feed}
     assert by_type["course"]["courses"] and {"mission_count", "places", "total_min"} <= set(by_type["course"]["courses"][0])
     assert {"goal", "rules", "difficulty"} <= set(by_type["challenge"]["payload"])
-    assert {"work", "work_type_label", "scene", "place_name"} <= set(by_type["place"]["payload"])
+    assert {"tour_type_label", "work", "scene", "place_name"} <= set(by_type["place"]["payload"])
+    assert {"kind_label", "target", "items"} <= set(by_type["dukku"]["payload"])
+    assert {"duration", "duration_label"} <= set(by_type["challenge"]["payload"])
     anon = next(p for p in feed if p["author"]["anonymous"])
     assert anon["author"]["id"] is None and anon["author"]["nickname"] == "익명"
 
@@ -246,3 +248,65 @@ async def test_hub_slow_socket_does_not_block_others():
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+
+# ---- 카테고리 체계 (투어·챌린지·코스·덕꾸) ----
+
+def test_category_tree_filter_and_legacy_values(client):
+    r = client.get("/api/courses").json()
+    assert [c["id"] for c in r["categories"]] == ["tour", "challenge", "course", "dukku"]
+    assert all({"category", "subcategory", "category_label", "subcategory_label"} <= set(c) for c in r["courses"])
+    tours = client.get("/api/courses?category=tour").json()["courses"]
+    assert tours and all(c["category"] == "tour" for c in tours)
+    sungji = client.get("/api/courses?category=tour&sub=sungji").json()["courses"]
+    assert sungji and all(c["subcategory"] == "sungji" for c in sungji)
+    # 예전 값으로 걸러도 새 체계로 해석된다
+    assert {c["id"] for c in client.get("/api/courses?category=sungji").json()["courses"]} == {c["id"] for c in sungji}
+    longs = client.get("/api/courses?category=challenge&sub=long").json()["courses"]
+    assert longs and longs[0]["duration_label"] == "12개월"
+    dk = client.get("/api/courses?category=dukku").json()["courses"]
+    assert {c["subcategory"] for c in dk} >= {"combo", "sonminsu"}
+
+
+def test_create_course_with_new_and_legacy_category(client):
+    co = client.post("/api/courses", json={"title": "100일 챌린지", "category": "challenge", "subcategory": "long",
+                                           "duration_label": "100일", "missions": [{"title": "하루 한 곡"}]}).json()
+    assert (co["category"], co["subcategory"], co["subcategory_label"], co["duration_label"]) == ("challenge", "long", "장기", "100일")
+    old = client.post("/api/courses", json={"title": "조합", "category": "combo", "missions": [{"title": "먹기"}]}).json()
+    assert (old["category"], old["subcategory"]) == ("dukku", "combo")
+    assert client.post("/api/courses", json={"title": "x", "category": "nope", "missions": [{"title": "a"}]}).status_code == 422
+
+
+def test_legacy_stored_courses_and_boards_are_migrated(client):
+    from app.community import posts as post_repo
+    from app.db import dumps, loads, tx
+    from app.domain import courses as course_repo
+    with tx() as c:
+        doc = loads(c.execute("SELECT data FROM courses WHERE id='course-sungji-1'").fetchone()[0])
+        doc.update(category="sungji", category_label="성지순례")
+        doc.pop("subcategory", None)
+        c.execute("UPDATE courses SET data=? WHERE id='course-sungji-1'", (dumps(doc),))
+        c.execute("INSERT INTO boards VALUES('pilgrim','성지·촬영지','place','',9)")
+        c.execute("UPDATE posts SET board_id='pilgrim' WHERE board_id='tour'")
+    assert course_repo.migrate_categories() >= 1
+    post_repo.ensure_boards()
+    co = client.get("/api/courses/course-sungji-1").json()
+    assert (co["category"], co["subcategory"]) == ("tour", "sungji")
+    assert client.get("/api/community/posts?board=pilgrim").json()["posts"]      # 예전 id 로도 열림
+    assert "pilgrim" not in [b["id"] for b in client.get("/api/community/boards").json()["boards"]]
+
+
+def test_dukku_and_tour_and_long_challenge_payloads(client):
+    h, _ = signup(client)
+    post = lambda b: client.post("/api/community/posts", headers=h, json=b)  # noqa: E731
+    r = post({"board_id": "dukku", "title": "손민수", "body": "b", "payload": {"kind": "sonminsu"}})
+    assert r.status_code == 400
+    r = post({"board_id": "dukku", "title": "손민수", "body": "b",
+              "payload": {"kind": "sonminsu", "target": "공항 패션", "items": ["후드", "", "모자"]}})
+    assert r.status_code == 201 and r.json()["payload"]["items"] == ["후드", "모자"] and r.json()["payload"]["kind_label"] == "손민수"
+    # 투어: 생카는 작품 없이 가능, 성지순례·촬영지는 작품 필수
+    assert post({"board_id": "tour", "title": "생카", "body": "b", "payload": {"tour_type": "saengka", "place_name": "카페"}}).status_code == 201
+    assert post({"board_id": "tour", "title": "성지", "body": "b", "payload": {"tour_type": "sungji", "place_name": "골목"}}).status_code == 400
+    r = post({"board_id": "challenge", "title": "1년", "body": "b",
+              "payload": {"goal": "매달 생카", "duration": "long", "duration_label": "12개월"}})
+    assert r.json()["payload"]["duration_label"] == "12개월" and r.json()["payload"]["duration_kind_label"] == "장기"
