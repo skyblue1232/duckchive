@@ -1,0 +1,63 @@
+/* 베이스: 리셋 · 점 패턴 배경 · 타이포 · 앱 느낌 보정 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; min-height: 100%;
+  font-family: var(--dk-font-body);
+  font-size: 15px; line-height: 1.55; letter-spacing: -0.01em;
+  color: var(--dk-ink);
+  background-color: var(--dk-cream);
+  background-image: radial-gradient(var(--dk-cream-dot) 1.6px, transparent 1.7px);
+  background-size: 18px 18px;
+  -webkit-font-smoothing: antialiased;
+  /* 앱 느낌: 당겨서 새로고침/바운스 방지, 탭 하이라이트 제거 */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+#app { min-height: 100dvh; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 3px solid var(--dk-info); outline-offset: 2px; }
+::selection { background: var(--dk-star); color: #2a2340; }
+
+/* UI 텍스트는 선택 불가(앱처럼), 콘텐츠는 .dk-selectable 로 허용 */
+.dk-app-chrome { user-select: none; -webkit-user-select: none; }
+.dk-selectable { user-select: text; -webkit-user-select: text; }
+
+/* 타이포 */
+.dk-pixel { font-family: var(--dk-font-pixel); font-weight: 400; letter-spacing: 0; word-break: keep-all; }
+.dk-mono { font-family: var(--dk-font-mono); }
+.dk-display { font-family: var(--dk-font-pixel); font-size: 34px; line-height: 1.2; margin: 0; word-break: keep-all; }
+.dk-title { font-family: var(--dk-font-pixel); font-size: 22px; line-height: 1.3; margin: 0; word-break: keep-all; }
+.dk-subtitle { font-family: var(--dk-font-pixel); font-size: 17px; line-height: 1.35; margin: 0; word-break: keep-all; }
+.dk-label { font-family: var(--dk-font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dk-ink-soft); }
+.dk-muted { color: var(--dk-ink-soft); }
+.dk-small { font-size: 12.5px; }
+.dk-ko { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 레이아웃 보조 */
+.dk-stack { display: flex; flex-direction: column; gap: var(--dk-3); }
+.dk-row { display: flex; align-items: center; gap: var(--dk-2); }
+.dk-grow { flex: 1; min-width: 0; }
+.dk-scroll-x { display: flex; gap: var(--dk-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px var(--dk-4) 8px; margin: 0 calc(var(--dk-4) * -1); }
+.dk-scroll-x::-webkit-scrollbar { display: none; }
+.dk-scroll-x > * { scroll-snap-align: start; flex: none; }
+.dk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 반응형 컨테이너 */
+.dk-page { width: 100%; max-width: var(--dk-content-max); margin: 0 auto; padding: 0 var(--dk-4); }
+
+/* 픽셀 렌더링 */
+.dk-crisp { image-rendering: pixelated; shape-rendering: crispEdges; }
+
+/* 모션 */
+@keyframes dk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes dk-pop { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes dk-blink { 0%, 92%, 100% { opacity: 1; } 95% { opacity: .2; } }
+@keyframes dk-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

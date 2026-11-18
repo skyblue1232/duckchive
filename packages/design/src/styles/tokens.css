@@ -1,0 +1,109 @@
+/* 덕카이브 디자인 토큰 — 기획서(크림 배경 · 잉크 테두리 · 하드 섀도 · 픽셀) 기반 */
+:root {
+  /* surface */
+  --dk-cream: #fff4e5;
+  --dk-cream-dot: #f2dfc4;
+  --dk-paper: #ffffff;
+  --dk-ink: #2a2340;
+  --dk-ink-soft: #5b5478;
+  --dk-ink-mute: #8a84a3;
+  --dk-line: #2a2340;
+
+  /* accent */
+  --dk-tomato: #ff5b4a;
+  --dk-leaf: #3dbe7a;
+  --dk-heart: #ff5c8a;
+  --dk-star: #ffd84a;
+  --dk-brown: #a06a3c;
+
+  /* tone cards (기획서 카드 색) */
+  --dk-pink: #ffd3e3;
+  --dk-yellow: #fff0a8;
+  --dk-mint: #cff3de;
+  --dk-lavender: #e1d9ff;
+  --dk-coral: #ffd0ca;
+  --dk-white: #ffffff;
+
+  /* feedback */
+  --dk-ok: #2fa86a;
+  --dk-warn: #f2a900;
+  --dk-danger: #e0364b;
+  --dk-info: #6a58d6;
+
+  /* shape */
+  --dk-border: 3px;
+  --dk-radius: 0px;           /* 픽셀 UI: 각진 모서리 */
+  --dk-radius-pill: 999px;
+  --dk-shadow: 5px 5px 0 var(--dk-ink);
+  --dk-shadow-sm: 3px 3px 0 var(--dk-ink);
+  --dk-shadow-press: 1px 1px 0 var(--dk-ink);
+
+  /* space (4px grid) */
+  --dk-1: 4px; --dk-2: 8px; --dk-3: 12px; --dk-4: 16px; --dk-5: 20px; --dk-6: 24px; --dk-8: 32px; --dk-10: 40px;
+
+  /* type */
+  --dk-font-pixel: 'Galmuri11', 'Galmuri9', 'Pretendard Variable', 'Malgun Gothic', monospace;
+  --dk-font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --dk-font-mono: 'GalmuriMono11', ui-monospace, monospace;
+
+  /* layout */
+  --dk-tabbar-h: 64px;
+  --dk-navbar-h: 52px;
+  --dk-rail-w: 92px;
+  --dk-content-max: 640px;
+  --dk-safe-top: env(safe-area-inset-top, 0px);
+  --dk-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* motion */
+  --dk-ease: cubic-bezier(.2, .8, .2, 1);
+  --dk-step: steps(4, end);   /* 픽셀스러운 끊김 모션 */
+  --dk-z-nav: 20; --dk-z-sheet: 60; --dk-z-toast: 90;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --dk-cream: #1c1730;
+  --dk-cream-dot: #272041;
+  --dk-paper: #2a2344;
+  --dk-ink: #f6eedf;
+  --dk-ink-soft: #cfc6e6;
+  --dk-ink-mute: #9c93bb;
+  --dk-line: #f6eedf;
+  --dk-pink: #5a2f4c;
+  --dk-yellow: #5d5230;
+  --dk-mint: #254b46;
+  --dk-lavender: #403670;
+  --dk-coral: #623532;
+  --dk-white: #2a2344;
+  --dk-shadow: 5px 5px 0 #0c0919;
+  --dk-shadow-sm: 3px 3px 0 #0c0919;
+  --dk-shadow-press: 1px 1px 0 #0c0919;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --dk-cream: #1c1730;
+    --dk-cream-dot: #272041;
+    --dk-paper: #2a2344;
+    --dk-ink: #f6eedf;
+    --dk-ink-soft: #cfc6e6;
+    --dk-ink-mute: #9c93bb;
+    --dk-line: #f6eedf;
+    --dk-pink: #5a2f4c;
+    --dk-yellow: #5d5230;
+    --dk-mint: #254b46;
+    --dk-lavender: #403670;
+    --dk-coral: #623532;
+    --dk-white: #2a2344;
+    --dk-shadow: 5px 5px 0 #0c0919;
+    --dk-shadow-sm: 3px 3px 0 #0c0919;
+    --dk-shadow-press: 1px 1px 0 #0c0919;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dk-step: linear; }
+}
