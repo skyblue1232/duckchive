@@ -7,8 +7,8 @@ export function defineDuckchiveConfig(overrides = {}) {
   return mergeConfig(
     defineConfig({
       plugins: [vue()],
-      server: { host: true, port: 5173, proxy: { '/api': { target: backend, changeOrigin: true } } },
-      preview: { port: 4173, proxy: { '/api': { target: backend, changeOrigin: true } } },
+      server: { host: true, port: 5173, proxy: { '/api': { target: backend, changeOrigin: true, ws: true } } },
+      preview: { port: 4173, proxy: { '/api': { target: backend, changeOrigin: true, ws: true } } },
       build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700 },
     }),
     overrides,

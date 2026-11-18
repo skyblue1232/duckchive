@@ -43,3 +43,19 @@ export const QUICK_PROMPTS = [
   '이 코스 다음 주에도 할 수 있어?',
   '포토존에서 영상도 찍어도 돼?',
 ]
+
+/** 커뮤니티 게시판 표시 정보 (백엔드 boards 와 같은 id). */
+export const BOARDS = {
+  course: { label: '코스 자랑', icon: 'pin', tone: 'yellow', box: '코스' },
+  challenge: { label: '챌린지', icon: 'mountain', tone: 'mint', box: '챌린지' },
+  pilgrim: { label: '성지·촬영지', icon: 'film', tone: 'pink', box: '장면' },
+  free: { label: '자유', icon: 'chat', tone: 'lavender', box: '' },
+}
+
+export const WORK_TYPES = [
+  { value: 'drama', label: '드라마' }, { value: 'movie', label: '영화' }, { value: 'mv', label: '뮤비' },
+  { value: 'variety', label: '예능' }, { value: 'etc', label: '기타' },
+]
+
+/** 커뮤니티 점수 가중치 (백엔드 SCORE_SQL 과 같게 유지) */
+export const SCORE_WEIGHTS = { likes: 3, saves: 4, comments: 2, joins: 3, done: 5, viewsPer: 10 }
