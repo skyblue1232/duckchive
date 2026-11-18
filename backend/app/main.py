@@ -1,0 +1,39 @@
+"""FastAPI 진입점. 실행: uvicorn app.main:app --reload"""
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from . import tools  # noqa: F401  Tool 등록
+from .agents.logging_agent import logging_agent
+from .config import settings
+from .domain import courses
+from .routers import chat, logs, meta, plans
+from .routers import courses as courses_router
+from .tools import notices
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    courses.seed_if_empty()
+    notices.ensure_index()
+    logging_agent.attach()      # 로깅 Agent는 이벤트 구독자로 붙는다 (없어도 메인 Agent는 동작)
+    yield
+    logging_agent.detach()
+
+
+app = FastAPI(title="덕카이브 API", version="1.0.0", lifespan=lifespan,
+              description="덕질 코스 도우미 Agent 백엔드 — 대화·계획·실행 로그·코스 피드")
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
+for r in (chat.router, plans.router, courses_router.router, logs.router, meta.router):
+    app.include_router(r)
+
+
+@app.exception_handler(Exception)
+async def unhandled(_: Request, exc: Exception):
+    logging.getLogger("duckchive").exception("unhandled")
+    return JSONResponse({"detail": "서버에서 문제가 생겼어요. 잠시 후 다시 시도해 주세요."}, status_code=500)
