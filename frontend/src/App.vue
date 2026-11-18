@@ -1,0 +1,70 @@
+<script setup>
+import { BRAND } from '@duckchive/config'
+import { computed, onMounted, ref } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import { useAppStore } from './stores/app'
+
+const route = useRoute()
+const router = useRouter()
+const app = useAppStore()
+
+const items = [
+  { id: 'home', label: '홈', icon: 'home' },
+  { id: 'dex', label: '도감', icon: 'book' },
+  { id: 'chat', label: '토마', icon: 'chat', fab: true },
+  { id: 'plans', label: '내 일정', icon: 'calendar' },
+  { id: 'me', label: '내 덕카이브', icon: 'user' },
+]
+const paths = { home: '/', dex: '/dex', chat: '/chat', plans: '/plans', me: '/me' }
+const tab = computed(() => route.meta.tab || 'home')
+
+const transition = ref('dk-fade')
+router.beforeEach((to, from) => {
+  const a = to.meta.depth ?? 0
+  const b = from.meta.depth ?? 0
+  transition.value = !from.name ? 'dk-fade' : a > b ? 'dk-slide-left' : a < b ? 'dk-slide-right' : 'dk-fade'
+})
+
+function select(id) {
+  if (route.meta.tab === id && route.path === paths[id]) window.scrollTo({ top: 0, behavior: 'smooth' })
+  else router.push(paths[id])
+}
+
+onMounted(() => app.loadMeta())
+</script>
+
+<template>
+  <PxAppShell :items="items" :model-value="tab" @select="select">
+    <template #brand>
+      <div class="brand-mini" @click="router.push('/')">
+        <PxMascot :size="40" :bob="false" />
+        <span class="dk-pixel">{{ BRAND.name }}</span>
+      </div>
+    </template>
+    <div v-if="!app.online" class="offline dk-banner dk-banner--danger" role="status">
+      <PxIcon name="warn" :size="16" />
+      <span class="dk-ko">서버에 연결하지 못했어요. 백엔드(8000 포트)가 켜져 있는지 확인해 주세요.</span>
+      <PxButton size="sm" @click="app.loadMeta()">다시 연결</PxButton>
+    </div>
+    <RouterView v-slot="{ Component, route: r }">
+      <Transition :name="transition" mode="out-in">
+        <component :is="Component" :key="r.path" />
+      </Transition>
+    </RouterView>
+  </PxAppShell>
+  <PxHost />
+</template>
+
+<style>
+.brand-mini { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 12px; }
+.offline { margin: calc(var(--dk-safe-top) + 8px) 12px 0; align-items: center; }
+
+/* 화면 전환: 픽셀 느낌의 steps 이징 */
+.dk-fade-enter-active, .dk-fade-leave-active { transition: opacity 120ms steps(3); }
+.dk-fade-enter-from, .dk-fade-leave-to { opacity: 0; }
+.dk-slide-left-enter-active, .dk-slide-left-leave-active, .dk-slide-right-enter-active, .dk-slide-right-leave-active { transition: transform 200ms var(--dk-ease), opacity 160ms; }
+.dk-slide-left-enter-from { transform: translateX(28px); opacity: 0; }
+.dk-slide-left-leave-to { transform: translateX(-16px); opacity: 0; }
+.dk-slide-right-enter-from { transform: translateX(-28px); opacity: 0; }
+.dk-slide-right-leave-to { transform: translateX(16px); opacity: 0; }
+</style>
