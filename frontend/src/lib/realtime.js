@@ -6,7 +6,7 @@
  * - 글 방 구독(sub)은 재연결 시 자동으로 다시 보낸다.
  */
 import { ref } from 'vue'
-import { APP } from '@duckchive/config'
+import { API_BASE } from '../api/client'
 
 const listeners = new Map()   // type -> Set<fn>
 const rooms = new Map()       // post_id -> 구독 수
@@ -20,7 +20,8 @@ let heartbeat = null
 let closedByUs = false
 
 function url() {
-  const base = APP.apiBase.startsWith('http') ? APP.apiBase.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${APP.apiBase}`
+  // API_BASE 가 http(s)://… 면 ws(s)://… 로, 상대 경로(/api)면 지금 도메인 기준
+  const base = API_BASE.startsWith('http') ? API_BASE.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${API_BASE}`
   return `${base}/ws${token ? `?token=${encodeURIComponent(token)}` : ''}`
 }
 

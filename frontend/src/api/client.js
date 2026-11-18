@@ -1,6 +1,9 @@
 import { APP } from '@duckchive/config'
 
 /** 화면에는 사용자 친화 메시지만 보여 준다. 서버 원본 오류·키 값은 다루지 않는다. */
+/** API 주소: frontend/.env 의 VITE_API_BASE (비우면 같은 도메인 /api → 개발 서버가 VITE_API_TARGET 으로 프록시) */
+export const API_BASE = (import.meta.env.VITE_API_BASE || APP.apiBase).replace(/\/$/, '')
+
 export class ApiError extends Error {
   constructor(message, status = 0, detail = null) {
     super(message)
@@ -38,7 +41,7 @@ async function request(method, path, body, opts = {}) {
   const headers = { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() }
   if (token) headers.Authorization = `Bearer ${token}`
   try {
-    res = await fetch(APP.apiBase + path, {
+    res = await fetch(API_BASE + path, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
