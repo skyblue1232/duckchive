@@ -47,7 +47,7 @@ def walk_route(from_lat: float, from_lng: float, to_lat: float, to_lng: float) -
             return fail(KEY_MISSING, "TMAP_APP_KEY가 설정되지 않았어요. 이동 시간을 확인할 수 없어요.")
         mins, dist = estimate_walk_min(*coords)
         return ok({"minutes": mins, "distance_m": dist, "source": "estimate"}, demo=True,
-                  note="직선거리 기반 추정값(예시 모드)")
+                  note="직선거리로 계산한 예상 시간")
     body = {"startX": coords[1], "startY": coords[0], "endX": coords[3], "endY": coords[2],
             "reqCoordType": "WGS84GEO", "resCoordType": "WGS84GEO",
             "startName": "출발", "endName": "도착"}

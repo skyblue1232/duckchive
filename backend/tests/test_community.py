@@ -273,7 +273,7 @@ def test_category_tree_filter_and_legacy_values(client):
     # 예전 값으로 걸러도 새 체계로 해석된다
     assert {c["id"] for c in client.get("/api/courses?category=sungji").json()["courses"]} == {c["id"] for c in sungji}
     longs = client.get("/api/courses?category=challenge&sub=long").json()["courses"]
-    assert longs and longs[0]["duration_label"] == "12개월"
+    assert {c["duration_label"] for c in longs} >= {"12개월", "매년"}
     dk = client.get("/api/courses?category=dukku").json()["courses"]
     assert {c["subcategory"] for c in dk} >= {"combo", "sonminsu"}
 
@@ -314,9 +314,10 @@ def test_dukku_and_tour_and_long_challenge_payloads(client):
     r = post({"board_id": "dukku", "title": "손민수", "body": "b",
               "payload": {"kind": "sonminsu", "target": "공항 패션", "items": ["후드", "", "모자"]}})
     assert r.status_code == 201 and r.json()["payload"]["items"] == ["후드", "모자"] and r.json()["payload"]["kind_label"] == "손민수"
-    # 투어: 생카는 작품 없이 가능, 성지순례·촬영지는 작품 필수
+    # 투어: 생카·성지순례는 작품 없이 가능, 촬영지는 작품 필수
     assert post({"board_id": "tour", "title": "생카", "body": "b", "payload": {"tour_type": "saengka", "place_name": "카페"}}).status_code == 201
-    assert post({"board_id": "tour", "title": "성지", "body": "b", "payload": {"tour_type": "sungji", "place_name": "골목"}}).status_code == 400
+    assert post({"board_id": "tour", "title": "성지", "body": "b", "payload": {"tour_type": "sungji", "place_name": "골목"}}).status_code == 201
+    assert post({"board_id": "tour", "title": "촬영지", "body": "b", "payload": {"tour_type": "filming", "place_name": "골목"}}).status_code == 400
     r = post({"board_id": "challenge", "title": "1년", "body": "b",
               "payload": {"goal": "매달 생카", "duration": "long", "duration_label": "12개월"}})
     assert r.json()["payload"]["duration_label"] == "12개월" and r.json()["payload"]["duration_kind_label"] == "장기"

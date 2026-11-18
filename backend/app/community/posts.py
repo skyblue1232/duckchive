@@ -238,8 +238,8 @@ def _clean_payload(ptype: str, payload: dict | None) -> dict:
         tt = p.get("tour_type") if p.get("tour_type") in TOUR_TYPES else ("sungji" if s("work") else "saengka")
         if not s("place_name"):
             raise CommunityError("장소 이름을 적어 주세요.")
-        if tt in ("sungji", "filming") and not s("work"):
-            raise CommunityError("성지순례·촬영지는 작품(뮤비·드라마·영화) 이름을 적어 주세요.")
+        if tt == "filming" and not s("work"):
+            raise CommunityError("촬영지는 작품(뮤비·드라마·영화) 이름을 적어 주세요.")
         wt = p.get("work_type") if p.get("work_type") in WORK_TYPES else "etc"
         out = {"tour_type": tt, "tour_type_label": TOUR_TYPES[tt], "work": s("work"), "work_type": wt,
                "work_type_label": WORK_TYPES[wt] if s("work") else "", "scene": s("scene", 80),

@@ -127,7 +127,7 @@ def _plan(run, s, base) -> dict:
         base["criteria"] = {"formula": tl["formula"], "slack_min": tl["slack_min"], "last_departure_limit": tl["last_departure_limit"]}
     sources = (tl or {}).get("sources", [])
     estimated = "estimate" in sources
-    est_txt = " 이동 시간은 직선거리 기반 추정이에요(예시 모드)." if estimated else ""
+    est_txt = " 이동 시간은 직선거리로 계산한 예상 시간이라 실제와 조금 다를 수 있어요." if estimated else ""
     concert = (facts.get("detail") or {}).get("name")
     where = f"{concert} " if concert else ""
     st = j["status"]
@@ -201,7 +201,7 @@ def _notice(run, s, base) -> dict:
         msg = {"NO_INDEX": "이 행사의 공지를 아직 모으지 못했어요. 주최 측 공지를 직접 확인해 주세요.",
                "NO_EVIDENCE": "공지 문서에서 이 질문의 근거를 찾지 못했어요. 확인되지 않은 내용은 말씀드릴 수 없어서, 주최 측에 확인이 필요해요."}.get(
             code, (r or {}).get("error", {}).get("message", "공지를 확인하지 못했어요."))
-        return {**base, "reply": msg, "judgement": code.lower(), "basis": [{"label": "공지 검색", "value": code, "source": "notice_search"}]}
+        return {**base, "reply": msg, "judgement": code.lower(), "basis": [{"label": "공지 확인", "value": {"NO_INDEX": "모은 공지 없음", "NO_EVIDENCE": "관련 문장 없음"}.get(code, "확인 못 함"), "source": "notice_search"}]}
     d = r["data"]
     ev_ = d["evidence"][:3]
     v = d["verdict"]
@@ -263,4 +263,6 @@ def _register(run, s, base) -> dict:
         return {**base, "reply": f"캘린더에 등록했어요: {e['title']} ({e['date']} {e['start_time']}~{e['end_time']}).",
                 "judgement": "registered", "calendar_event": e}
     err = (r or {}).get("error", {"message": "등록하지 못했어요."})
-    return {**base, "reply": err["message"], "judgement": "failed", "setup_hint": err.get("code") == "KEY_MISSING"}
+    unavailable = err.get("code") == "KEY_MISSING"
+    msg = "지금은 캘린더에 연결할 수 없어요. 잠시 후 다시 시도해 주세요." if unavailable else err["message"]
+    return {**base, "reply": msg, "judgement": "failed", "setup_hint": unavailable}
