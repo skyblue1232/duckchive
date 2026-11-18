@@ -1,17 +1,18 @@
 <script setup>
-import { CATEGORIES } from '@duckchive/config'
+import { categoryOf } from '@duckchive/config'
 import { computed } from 'vue'
+import CategoryChip from './CategoryChip.vue'
 
 const props = defineProps({ course: { type: Object, required: true }, compact: Boolean })
 const emit = defineEmits(['open'])
-const cat = computed(() => CATEGORIES.find((c) => c.id === props.course.category) || CATEGORIES[0])
+const cat = computed(() => categoryOf(props.course.category))
 const minutes = computed(() => props.course.missions.reduce((s, m) => s + (m.dwell_min || 0), 0))
 </script>
 
 <template>
   <PxCard press :tone="cat.tone" class="course-card" :style="compact ? { width: '260px' } : undefined" @click="emit('open', course)">
     <div class="meta-row">
-      <PxChip small tone="white"><PxIcon :name="cat.icon" :size="12" />{{ course.category_label }}</PxChip>
+      <CategoryChip :course="course" />
       <span v-if="course.sample" class="sample-tag">예시</span>
     </div>
     <h3 class="course-card__title">{{ course.title }}</h3>

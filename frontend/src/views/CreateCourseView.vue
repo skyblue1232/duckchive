@@ -1,15 +1,17 @@
 <script setup>
 import { CATEGORIES, MISSION_KINDS } from '@duckchive/config'
 import { usePxToast } from '@duckchive/design'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api/client'
 
 const router = useRouter()
 const toast = usePxToast()
-const form = reactive({ title: '', category: 'daily', artist: '', summary: '', missions: [{ title: '', place_name: '', kind: 'visit', dwell_min: 20 }] })
+const form = reactive({ subcategory: 'day', duration_label: '', title: '', category: 'challenge', artist: '', summary: '', missions: [{ title: '', place_name: '', kind: 'visit', dwell_min: 20 }] })
 const busy = ref(false)
 const error = ref('')
+const current = computed(() => CATEGORIES.find((c) => c.id === form.category))
+watch(() => form.category, () => { form.subcategory = current.value.subs[0].id })
 const kinds = Object.entries(MISSION_KINDS).map(([value, v]) => ({ value, label: v.label }))
 
 function addMission() {
@@ -22,7 +24,7 @@ async function submit() {
   if (!missions.length) return (error.value = '미션을 하나 이상 적어 주세요.')
   busy.value = true
   try {
-    const c = await api.createCourse({ title: form.title, category: form.category, artist: form.artist, summary: form.summary, missions })
+    const c = await api.createCourse({ title: form.title, category: form.category, subcategory: form.subcategory, duration_label: form.category === 'challenge' ? form.duration_label : '', artist: form.artist, summary: form.summary, missions })
     toast.ok('코스를 도감에 올렸어요!')
     router.replace(`/course/${c.id}`)
   } catch (e) {
@@ -38,11 +40,15 @@ async function submit() {
   <div class="page dk-stack">
     <PxField v-model="form.title" label="코스 이름" placeholder="예: 최애 생일 주간 카페 4곳" maxlength="80" />
     <div class="dk-field">
-      <span class="dk-field__label">덕질 방법</span>
-      <div class="pill-scroll" style="margin: 0; padding: 2px 0 6px; flex-wrap: wrap; overflow: visible">
-        <PxChip v-for="c in CATEGORIES" :key="c.id" clickable :active="form.category === c.id" :tone="c.tone" @click="form.category = c.id"><PxIcon :name="c.icon" :size="12" />{{ c.label }}</PxChip>
+      <span class="dk-field__label">카테고리</span>
+      <PxSegmented v-model="form.category" block :options="CATEGORIES.map((c) => ({ value: c.id, label: c.label }))" />
+      <p class="dk-small dk-muted dk-ko" style="margin: 2px 0 0">{{ current.desc }}</p>
+      <div class="pill-scroll" style="margin: 4px 0 0; padding: 2px 0 6px; flex-wrap: wrap; overflow: visible">
+        <PxChip v-for="s in current.subs" :key="s.id" small clickable :active="form.subcategory === s.id" :tone="current.tone" @click="form.subcategory = s.id"><PxIcon :name="s.icon" :size="11" />{{ s.label }}</PxChip>
       </div>
     </div>
+    <PxField v-if="form.category === 'challenge'" v-model="form.duration_label" label="기간 (선택)" maxlength="20"
+      :placeholder="{ day: '예: 하루, 오늘 안에', week: '예: 7일 연속', month: '예: 30일', long: '예: 100일, 6개월, 1년' }[form.subcategory]" />
     <PxField v-model="form.artist" label="최애 (선택)" placeholder="아티스트, 작품, 캐릭터 …" />
     <PxField v-model="form.summary" label="한 줄 소개 (선택)" multiline maxlength="200" />
 

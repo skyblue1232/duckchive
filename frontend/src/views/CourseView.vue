@@ -1,10 +1,11 @@
 <script setup>
-import { CATEGORIES, MISSION_KINDS } from '@duckchive/config'
+import { MISSION_KINDS, categoryOf } from '@duckchive/config'
 import { usePxToast } from '@duckchive/design'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api/client'
 import AddPlanSheet from '../components/AddPlanSheet.vue'
+import CategoryChip from '../components/CategoryChip.vue'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
 
@@ -18,7 +19,7 @@ const sheet = ref(route.query.add === '1')
 const auth = useAuthStore()
 const saved = ref(false)
 const saving = ref(false)
-const cat = computed(() => CATEGORIES.find((c) => c.id === course.value?.category) || CATEGORIES[0])
+const cat = computed(() => categoryOf(course.value?.category))
 const total = computed(() => course.value?.missions.reduce((s, m) => s + m.dwell_min, 0) || 0)
 
 async function load() {
@@ -72,7 +73,7 @@ function ask() {
     <template v-else>
       <PxCard :tone="cat.tone">
         <div class="meta-row">
-          <PxChip small tone="white"><PxIcon :name="cat.icon" :size="12" />{{ course.category_label }}</PxChip>
+          <CategoryChip :course="course" />
           <span v-if="course.sample" class="sample-tag">예시 데이터</span>
         </div>
         <h1 class="dk-title" style="margin: 8px 0 6px">{{ course.title }}</h1>

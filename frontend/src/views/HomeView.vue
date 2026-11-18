@@ -47,7 +47,7 @@ function ask(q) {
     </header>
 
     <div class="pill-scroll" role="list" aria-label="덕질 방법">
-      <PxChip v-for="c in CATEGORIES.slice(0, 5)" :key="c.id" clickable :tone="c.tone" role="listitem" @click="router.push({ path: '/dex', query: { cat: c.id } })">
+      <PxChip v-for="c in CATEGORIES" :key="c.id" clickable :tone="c.tone" role="listitem" @click="router.push({ path: '/dex', query: { cat: c.id } })">
         <PxIcon :name="c.icon" :size="14" />{{ c.label }}
       </PxChip>
     </div>

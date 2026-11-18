@@ -1,6 +1,7 @@
 <script setup>
-import { CATEGORIES } from '@duckchive/config'
+import { categoryOf } from '@duckchive/config'
 import { computed } from 'vue'
+import CategoryChip from '../CategoryChip.vue'
 
 /** 게시글 안의 '짧은 코스 박스'. 장소 흐름(A → B → C)과 미션 수·소요 시간만 보여 준다. */
 const props = defineProps({
@@ -10,14 +11,14 @@ const props = defineProps({
   busy: Boolean,
 })
 const emit = defineEmits(['open', 'toggle-save'])
-const cat = computed(() => CATEGORIES.find((c) => c.id === props.course.category) || CATEGORIES[0])
+const cat = computed(() => categoryOf(props.course.category))
 const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10)
 </script>
 
 <template>
   <div class="cbox" :class="[`dk-tone-${cat.tone}`, { 'cbox--compact': compact }]" @click.stop="emit('open', course)">
     <div class="cbox__head">
-      <PxChip small tone="white"><PxIcon :name="cat.icon" :size="11" />{{ course.category_label }}</PxChip>
+      <CategoryChip :course="course" />
       <span class="dk-small dk-pixel cbox__meta">미션 {{ course.mission_count }} · 약 {{ hours }}h</span>
     </div>
     <div class="cbox__title dk-ko">{{ course.title }}</div>
