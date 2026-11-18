@@ -60,7 +60,8 @@
 |---|---|---|---|
 | 로그인·회원가입 | `community/auth.py`, `routers/auth.py` | `AuthView`, `stores/auth.js`, 라우터 가드 | `test_signup_login_me_and_errors`, `test_write_requires_login` |
 | 코스·자랑 공유, 점수 높은 순 랭킹 | `posts.ranking_posts/ranking_users` (AGG_CTE 집계) | `CommunityView`, `RankingView` | `test_like_challenge_and_ranking_order` |
-| 글 종류별 요약 박스(코스·챌린지·성지/촬영지) | `posts._clean_payload`, `course_mini` | `PostSummaryBox`·`CourseMiniBox`·`ChallengeBox`·`PlaceBox` | `test_boards_and_typed_summary_boxes`, `test_course_post_requires_course_and_challenge_requires_goal` |
+| 덕질 카테고리 투어·챌린지·코스·덕꾸 (→ 소분류, 챌린지 기간 당일~장기) | `domain/categories.py`, `courses.migrate_categories` | `DexView` 대분류 탭·소분류 칩, `CreateCourseView`, `CategoryChip` | `test_category_tree_filter_and_legacy_values`, `test_create_course_with_new_and_legacy_category`, `test_legacy_stored_courses_and_boards_are_migrated` |
+| 글 종류별 요약 박스(코스·투어·챌린지·덕꾸) | `posts._clean_payload`, `course_mini` | `PostSummaryBox`·`CourseMiniBox`·`PlaceBox`·`ChallengeBox`·`DukkuBox` | `test_boards_and_typed_summary_boxes`, `test_dukku_and_tour_and_long_challenge_payloads` |
 | 코스 담기 연동 | `posts.toggle_save`, `library.*` (`saved_courses.source_post_id`) | `PostView`, `CourseView` 북마크, `SavedCoursesView` | `test_save_course_post_links_saved_courses_and_bulk_add_remove` |
 | 코스만 보는 담기 화면 · 다중 선택 담기/빼기 | `GET /community/courses`, `POST /saved-courses(/remove)` | `SavedCoursesView` | 위 테스트 + 스크린샷 |
 | 에타식 게시판·댓글 | `posts.list_comments` (익명 번호·답글·삭제 자리) | `BoardView`, `CommentThread` | `test_eta_style_anonymous_comments_and_replies` |

@@ -3,7 +3,7 @@
 덕질 코스 도우미 **토마 Agent**(LangGraph)와 **커뮤니티**(로그인·게시판·댓글·코스 담기·랭킹·쪽지·WebSocket)를 제공하는 API 서버입니다.
 
 - 언어/프레임워크: Python 3.12 · FastAPI · LangGraph · Pydantic v2 · SQLite(WAL) · Chroma
-- 테스트: `pytest` 59개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket)
+- 테스트: `pytest` 63개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket)
 - API 문서: 서버 실행 후 <http://127.0.0.1:8000/docs> (Swagger)
 
 ---
@@ -19,7 +19,7 @@ python -m venv .venv
 cp .env.example .env                              # 키가 없어도 예시 모드로 동작
 cd ..
 pnpm dev:api        # http://127.0.0.1:8000
-pnpm test:api       # 테스트 59개
+pnpm test:api       # 테스트 63개
 pnpm bench:api      # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
 
@@ -96,7 +96,9 @@ flowchart LR
 | 실시간 | `app/community/realtime.py` | user_id → 소켓 집합, 글 방(room) 구독, 동시 전송 + 끊긴 소켓 정리 |
 
 ### 커뮤니티 흐름
-- **글 타입별 요약 박스**: `course`(첨부 코스 미니 박스) · `challenge`(목표·장소·난이도·규칙·참여/완료) · `place`(작품·장면·장소·팁) · `free`. payload는 서버에서 정제(`_clean_payload`)해 저장합니다.
+- **카테고리 체계**: `app/domain/categories.py` — 대분류 `tour·challenge·course·dukku` → 소분류. 코스 문서에 `category/subcategory`(+ 챌린지 `duration_label`)를 저장하고, 예전 6분류 값은 `normalize()`와 시작 시 `migrate_categories()`로 바꿉니다. `GET /api/courses?category=&sub=`.
+- **게시판 = 카테고리**: 코스 · 투어 · 챌린지 · 덕꾸 · 자유. 예전 게시판 id `pilgrim`은 `tour`로 옮기고 요청에서도 별칭으로 받습니다.
+- **글 타입별 요약 박스**: `course`(첨부 코스 미니 박스) · `place`=투어(투어 종류·작품·장면·장소·팁, 성지순례·촬영지만 작품 필수) · `challenge`(목표·기간 당일~장기·난이도·규칙·참여/완료) · `dukku`(최애 조합·손민수·꾸미기, 대상·출처·재료/아이템) · `free`. payload는 서버에서 정제(`_clean_payload`)해 저장합니다.
 - **코스 담기 연동**: 코스 글을 '담기' 하면 `post_saves` + 첨부 코스를 `saved_courses(source_post_id)`에 넣고, 빼면 같이 뺍니다. 보관함에서 코스를 여러 개 빼면 코스가 하나도 안 남은 글의 담기 표시도 풀립니다.
 - **에타식 익명 댓글**: 글 안에서 처음 쓴 순서대로 `익명1, 익명2…`, 글쓴이는 `익명(글쓴이)`. 답글은 1단계로 접고, 답글이 달린 댓글은 '삭제된 댓글'로 자리를 남깁니다.
 - **점수·랭킹**: 글 점수 = 공감×3 + 담기×4 + 댓글×2 + 챌린지 참여×3 + 완료×5 + 조회÷10. 성덕 점수 = 익명 아닌 내 글 점수 합 + 내가 완료한 챌린지×5. 주간/월간/전체.
@@ -144,7 +146,7 @@ erDiagram
     TEXT created_at }
   boards { TEXT id PK
     TEXT name
-    TEXT post_type "course|challenge|place|free"
+    TEXT post_type "course|place|challenge|dukku|free"
     INT sort }
   posts { INT id PK
     TEXT board_id FK
@@ -182,7 +184,7 @@ erDiagram
     TEXT body
     TEXT read_at }
   courses { TEXT id PK
-    JSON data "미션·관계 근거"
+    JSON data "category·subcategory·미션·관계 근거"
     TEXT author_id FK }
   plans { TEXT id PK
     TEXT course_id
@@ -272,6 +274,7 @@ v1은 쿼리 수는 줄었지만 상관 서브쿼리 7개가 **모든 글**에 �
 | "가능해?"가 공지 질문으로 분류 | 공지 의도 정규식에 '가능' 포함 | 정규식에서 제거, 시나리오 테스트 추가 |
 | 공지 검색이 '영상 촬영 불가'를 못 찾음 | 해시 임베딩이 주제어 일치를 약하게 반영 | 주제어 일치 시 +0.25 가산 |
 | 응답 `verdict` 키 충돌 | 로그 판정과 공지 판정이 같은 키 | 공지 쪽을 `notice_verdict`로 분리 |
+| 카테고리 개편 후 예전 코스·게시판이 안 보임 | 저장된 JSON 의 category 가 예전 값(sungji 등), 게시판 id `pilgrim` | 시작 시 `migrate_categories()`·`ensure_boards()`로 변환, 요청의 예전 값도 별칭 처리 |
 | 게시판 시드 재실행 시 `FOREIGN KEY constraint failed` | `INSERT OR REPLACE`는 내부적으로 DELETE → 자식 글이 있는 게시판 삭제 시도 | `ON CONFLICT DO UPDATE`(upsert)로 변경 |
 | 커뮤니티 컬럼 추가 후 계획 저장 실패 | `INSERT INTO plans VALUES(?×7)` 위치 기반 삽입 | 컬럼명을 명시한 INSERT |
 
@@ -285,7 +288,7 @@ app/
   db.py              스키마·인덱스·WAL·마이그레이션
   agents/            nlu · planner · worker · engine(LangGraph) · responder · memory · logging_agent · llm
   tools/             base(레지스트리) · kopis · places(kakao/tmap) · geo · notices(RAG) · calendar · http
-  domain/            courses · plans · feasibility
+  domain/            categories(대분류·소분류) · courses · plans · feasibility
   community/         auth · posts · library(코스 담기) · messages · realtime(Hub) · seed
   routers/           chat · plans · courses · logs · meta · auth · community · messages · ws
 scripts/             check_connections · compare_modes · bench_troubleshooting

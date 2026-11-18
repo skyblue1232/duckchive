@@ -27,7 +27,7 @@
 | `GET /api/badges` | 카테고리별 완주 집계 |
 
 ## 코스
-`GET /api/courses?category=&q=` · `GET /api/courses/{id}` · `POST /api/courses` · `POST /api/courses/{id}/reactions {kind: want|helpful}`(토글)
+`GET /api/courses?category=tour|challenge|course|dukku&sub=&q=` (응답 `categories` = 대분류·소분류 트리, 예전 6분류 값도 허용) · `GET /api/courses/{id}` · `POST /api/courses` · `POST /api/courses/{id}/reactions {kind: want|helpful}`(토글)
 
 ## 실행 로그 (수정 API 없음)
 `GET /api/logs` 세션 목록 · `GET /api/logs/{session}` 이벤트(실행 순서)+판정 · `GET /api/logs/runs/{run}/verdict` · `DELETE /api/logs/{session}`
@@ -46,9 +46,9 @@
 ## 커뮤니티 (읽기는 비로그인 가능, 쓰기·반응은 로그인)
 | 메서드·경로 | 설명 |
 |---|---|
-| `GET /api/community/boards` | 게시판 4개 + 최신 글 2개 + 글 수 |
+| `GET /api/community/boards` | 게시판 5개(course·tour·challenge·dukku·free) + 최신 글 2개 + 글 수 |
 | `GET /api/community/posts?board=&sort=latest\|popular&q=&author=&hot=&before=&offset=&limit=` | 목록. `next: {before}`(최신순 키셋) 또는 `{offset}`(점수순) |
-| `POST /api/community/posts` | `{board_id, title, body, payload?, course_ids?(≤5), anonymous}` — course 게시판은 코스 1개 이상, challenge 는 `payload.goal`, pilgrim 은 `payload.work·place_name` 필수 |
+| `POST /api/community/posts` | `{board_id, title, body, payload?, course_ids?(≤5), anonymous}` — course 게시판은 코스 1개 이상, challenge 는 `payload.goal`(+`duration` day·week·month·long, `duration_label`), tour 는 `payload.place_name`(성지순례·촬영지면 `work`도), dukku 는 `payload.target`(+`kind` combo·sonminsu·deco, `items[]`) 필수 |
 | `GET /api/community/posts/{id}` | `{post(+participants), comments}` (조회 수 +1, 본인 제외) |
 | `PATCH / DELETE /api/community/posts/{id}` | 작성자만 (403) |
 | `POST /api/community/posts/{id}/like` | 공감 토글 |
@@ -63,7 +63,7 @@
 | `POST /api/community/saved-courses` | `{course_ids[], source_post_id?}` 여러 개 담기 → `{added, skipped, courses}` |
 | `POST /api/community/saved-courses/remove` | `{course_ids[]}` 여러 개 빼기 → `{removed, courses}` |
 
-글 객체: `id, board_id, type(course|challenge|place|free), title, body, payload, author{id|null, nickname, anonymous, is_me}, counts{likes,saves,comments,joins,done}, score, hot, me{liked,saved,joined}, courses[{id,title,category_label,mission_count,places[],place_count,total_min,creator,saved}]`
+글 객체: `id, board_id, type(course|place|challenge|dukku|free), title, body, payload, author{id|null, nickname, anonymous, is_me}, counts{likes,saves,comments,joins,done}, score, hot, me{liked,saved,joined}, courses[{id,title,category_label,mission_count,places[],place_count,total_min,creator,saved}]`
 
 ## 쪽지
 `GET /api/messages`(대화방 목록·안 읽은 수·접속 상태) · `GET /api/messages/unread` · `GET /api/messages/{peer}?before=`(열면 읽음 처리) · `POST /api/messages {to, body}` · `POST /api/messages/{peer}/read`

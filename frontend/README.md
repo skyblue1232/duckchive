@@ -45,21 +45,21 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | PWA | 매니페스트 + 셸 캐시 서비스워커(`/api`는 절대 캐시하지 않음) |
 
 ### 스크린샷 (모바일 390×844)
-| 홈 | 도감 | 코스 상세 | 토마 대화 |
+| 홈 | 도감(대분류 → 소분류) | 코스 상세 | 토마 대화 |
 |---|---|---|---|
 | ![](../docs/screenshots/m-home.png) | ![](../docs/screenshots/m-dex.png) | ![](../docs/screenshots/m-course.png) | ![](../docs/screenshots/m-chat.png) |
 
-| 커뮤니티 | 코스 자랑 게시판 | 챌린지 글(요약 박스·에타 댓글) | 성지·촬영지 글 |
+| 커뮤니티 | 코스 게시판 | 챌린지 글(요약 박스·에타 댓글) | 투어 글(촬영지) |
 |---|---|---|---|
 | ![](../docs/screenshots/m-community.png) | ![](../docs/screenshots/m-board-course.png) | ![](../docs/screenshots/m-post-challenge.png) | ![](../docs/screenshots/m-post-place.png) |
 
-| 랭킹 | 코스 담기(다중 선택) | 쪽지(실시간) | 글쓰기(챌린지 박스) |
+| 덕꾸 글(최애 조합) | 랭킹 | 코스 담기(다중 선택) | 쪽지(실시간) |
 |---|---|---|---|
-| ![](../docs/screenshots/m-ranking.png) | ![](../docs/screenshots/m-saved-select.png) | ![](../docs/screenshots/m-dm.png) | ![](../docs/screenshots/m-write.png) |
+| ![](../docs/screenshots/m-post-dukku.png) | ![](../docs/screenshots/m-ranking.png) | ![](../docs/screenshots/m-saved-select.png) | ![](../docs/screenshots/m-dm.png) |
 
-| 다크 · 홈 | 다크 · 게시글 | 내 일정 |
-|---|---|---|
-| ![](../docs/screenshots/m-home-dark.png) | ![](../docs/screenshots/m-post-dark.png) | ![](../docs/screenshots/m-plans.png) |
+| 글쓰기(챌린지 박스) | 다크 · 홈 | 다크 · 게시글 | 내 일정 |
+|---|---|---|---|
+| ![](../docs/screenshots/m-write.png) | ![](../docs/screenshots/m-home-dark.png) | ![](../docs/screenshots/m-post-dark.png) | ![](../docs/screenshots/m-plans.png) |
 
 ### 데스크톱 (1280×800)
 ![데스크톱 커뮤니티](../docs/screenshots/d-community.png)
@@ -87,7 +87,7 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 ### 기획서 기능
 | 기능 | 화면 |
 |---|---|
-| 도감(코스 피드·카테고리·반응·직접 추가) | `DexView`, `CourseView`, `CreateCourseView` |
+| 도감: 대분류 탭(투어·챌린지·코스·덕꾸) → 소분류 칩, 코스 피드·반응·직접 추가(챌린지 기간 입력) | `DexView`, `CourseView`, `CreateCourseView`, `CategoryChip` |
 | 내 일정으로 담기(원본/내 기록 분리), 오늘의 미션 | `AddPlanSheet`, `PlanView` |
 | 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크 → 나도 도전 | `SungdeokCard`, `SharedCardView` |
 | 도착 카드, 보여주기 카드(EN/JA/ZH) | `PlanView`, `ShowCardView` |
@@ -96,7 +96,8 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | 요구 | 구현 |
 |---|---|
 | 코스·자랑 공유, 점수 높은 순 랭킹 | `CommunityView`(HOT·주간 성덕 시상대), `RankingView`(글/성덕 × 주간/월간/전체, 점수 산식 공개) |
-| 글 종류에 맞는 요약 박스 | `PostSummaryBox` → `CourseMiniBox`(장소 흐름 A→B→C) · `ChallengeBox`(목표·난이도·규칙·참여/완료) · `PlaceBox`(필름 스트립·작품·장면·장소) |
+| 게시판 = 덕질 카테고리 | 코스 · 투어 · 챌린지 · 덕꾸 · 자유 (`BOARDS` in `@duckchive/config`) |
+| 글 종류에 맞는 요약 박스 | `PostSummaryBox` → `CourseMiniBox`(장소 흐름 A→B→C) · `PlaceBox`(투어: 필름 스트립·종류·작품·장면·장소) · `ChallengeBox`(기간 배지 당일~장기·난이도·규칙·참여/완료) · `DukkuBox`(최애 조합·손민수·꾸미기, 재료/아이템 태그) |
 | 코스 담기 연동 | 글의 '코스 담기' → 보관함 저장, 코스 상세 북마크 버튼, MY 메뉴 |
 | 코스만 보는 담기 화면, 다중 선택 담기/빼기 | `SavedCoursesView` (담은 코스 / 커뮤니티 코스, 전체 선택, 선택 바) |
 | 에타식 게시판·댓글 | `BoardView`(최신/점수순, 검색, 무한 스크롤), `PostView` + `CommentThread`(익명 번호, 글쓴이 표시, 답글, 삭제 자리 유지) |
