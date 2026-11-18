@@ -41,6 +41,7 @@ onMounted(() => app.loadMeta())
         <span class="dk-pixel">{{ BRAND.name }}</span>
       </div>
     </template>
+    <template #rail-foot><PxThemeToggle /></template>
     <div v-if="!app.online" class="offline dk-banner dk-banner--danger" role="status">
       <PxIcon name="warn" :size="16" />
       <span class="dk-ko">서버에 연결하지 못했어요. 백엔드(8000 포트)가 켜져 있는지 확인해 주세요.</span>

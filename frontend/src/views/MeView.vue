@@ -48,7 +48,7 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
 
         <div class="section__head" style="margin-top: 24px"><h2 class="dk-subtitle">설정</h2></div>
         <div class="dk-rows">
-          <div class="dk-row-item"><div class="dk-grow"><div class="dk-row-item__title">화면 테마</div></div><PxSegmented :model-value="theme" :options="themes" @update:model-value="setTheme" /></div>
+          <div class="dk-row-item"><div class="dk-grow"><div class="dk-row-item__title">화면 테마</div><div class="dk-row-item__sub">자동은 기기 설정을 따라가요</div></div><PxSegmented :model-value="theme" :options="themes" @update:model-value="setTheme" /></div>
           <div class="dk-row-item" style="align-items: flex-start"><div class="dk-grow"><div class="dk-row-item__title">연결 상태</div>
             <div class="meta-row" style="margin-top: 6px"><PxChip v-for="(ok, k) in app.meta?.keys || {}" :key="k" small :tone="ok ? 'mint' : 'coral'"><PxIcon :name="ok ? 'check' : 'close'" :size="9" />{{ keyNames[k] }}</PxChip></div>
             <div class="dk-small dk-muted dk-ko" style="margin-top: 6px">{{ app.meta?.setup_hint || (app.online ? '모든 키가 설정돼 있어요.' : '서버에 연결되지 않았어요.') }}</div></div></div>

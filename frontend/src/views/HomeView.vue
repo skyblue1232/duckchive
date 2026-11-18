@@ -29,7 +29,8 @@ function ask(q) {
 <template>
   <div class="page" style="padding-top: calc(var(--dk-safe-top) + 20px)">
     <header class="hero">
-      <div class="dk-label">K-CULTURE DEOKJIL ARCHIVE</div>
+      <div class="dk-label hero__top">K-CULTURE DEOKJIL ARCHIVE</div>
+      <div class="hero__theme"><PxThemeToggle /></div>
       <h1 class="logo">{{ BRAND.name }}</h1>
       <p class="dk-pixel" style="font-size: 17px; margin: 10px 0 2px">{{ BRAND.tagline }}</p>
       <p class="dk-muted dk-small dk-ko" style="margin: 0">{{ BRAND.sub }}</p>
@@ -76,7 +77,9 @@ function ask(q) {
 
 <style scoped>
 .hero { position: relative; padding: 4px 0 8px; min-height: 230px; }
-.hero__mascot { position: absolute; right: -4px; top: 18px; }
+.hero__mascot { position: absolute; right: -4px; top: 48px; }
+.hero__theme { position: absolute; right: 0; top: -6px; }
+.hero__top { max-width: calc(100% - 52px); }
 @media (max-width: 420px) { .logo { font-size: 38px; } .hero__mascot { transform: scale(.85); transform-origin: top right; } }
 @media (min-width: 900px) { .hero { min-height: 260px; } .hero__mascot { right: 20px; } }
 </style>
