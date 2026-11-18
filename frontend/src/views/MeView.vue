@@ -1,0 +1,69 @@
+<script setup>
+import { CATEGORIES } from '@duckchive/config'
+import { setTheme, theme } from '@duckchive/design'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import SungdeokCard from '../components/SungdeokCard.vue'
+import { useAppStore } from '../stores/app'
+import { useLibraryStore } from '../stores/library'
+
+const router = useRouter()
+const lib = useLibraryStore()
+const app = useAppStore()
+onMounted(() => {
+  lib.loadPlans()
+  app.loadMeta()
+})
+
+const rows = computed(() =>
+  CATEGORIES.map((c) => {
+    const b = lib.badges[c.id]
+    return { ...c, plans: b?.plans || 0, done: b?.completed || 0 }
+  }).filter((r) => r.plans),
+)
+const themes = [{ value: 'auto', label: '자동' }, { value: 'light', label: '라이트' }, { value: 'dark', label: '다크' }]
+const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' }
+</script>
+
+<template>
+  <PxNavBar title="내 덕카이브" subtitle="해낸 덕질이 한곳에 쌓여요. 여기가 자랑하는 곳이에요." />
+  <div class="page page--wide">
+    <div class="me-grid">
+      <section>
+        <div class="section__head"><h2 class="dk-subtitle">성덕 카드</h2><span class="dk-small dk-muted">{{ lib.completedPlans.length }}장</span></div>
+        <div v-if="lib.completedPlans.length" class="dk-stack">
+          <router-link v-for="p in lib.completedPlans" :key="p.id" :to="`/plans/${p.id}`">
+            <SungdeokCard :title="p.title" :progress="p.progress" :date="p.visit_date" :sample="p.origin.sample" />
+          </router-link>
+        </div>
+        <PxEmpty v-else title="아직 성덕 카드가 없어요" message="코스를 끝까지 해내면 카드가 생겨요." mood="wink"><PxButton tone="yellow" @click="router.push('/dex')">코스 고르러 가기</PxButton></PxEmpty>
+      </section>
+
+      <section>
+        <div class="section__head"><h2 class="dk-subtitle">도감 진행률</h2></div>
+        <PxCard v-if="rows.length" class="dk-stack">
+          <PxProgress v-for="(r, i) in rows" :key="r.id" :value="r.done" :max="r.plans" :tone="['pink', 'yellow', 'green', 'lavender'][i % 4]" :label="r.label" />
+        </PxCard>
+        <p v-else class="dk-muted dk-small">담은 코스가 생기면 카테고리별 진행률이 보여요.</p>
+
+        <div class="section__head" style="margin-top: 24px"><h2 class="dk-subtitle">설정</h2></div>
+        <div class="dk-rows">
+          <div class="dk-row-item"><div class="dk-grow"><div class="dk-row-item__title">화면 테마</div></div><PxSegmented :model-value="theme" :options="themes" @update:model-value="setTheme" /></div>
+          <div class="dk-row-item" style="align-items: flex-start"><div class="dk-grow"><div class="dk-row-item__title">연결 상태</div>
+            <div class="meta-row" style="margin-top: 6px"><PxChip v-for="(ok, k) in app.meta?.keys || {}" :key="k" small :tone="ok ? 'mint' : 'coral'"><PxIcon :name="ok ? 'check' : 'close'" :size="9" />{{ keyNames[k] }}</PxChip></div>
+            <div class="dk-small dk-muted dk-ko" style="margin-top: 6px">{{ app.meta?.setup_hint || (app.online ? '모든 키가 설정돼 있어요.' : '서버에 연결되지 않았어요.') }}</div></div></div>
+        </div>
+        <div class="dk-rows" style="margin-top: 16px">
+          <PxListRow clickable chevron icon="globe" title="보여주기 카드" sub="큰 한국어 문장 + 내 언어" @click="router.push('/show')" />
+          <PxListRow clickable chevron icon="list" title="실행 로그" sub="Agent가 한 일을 순서대로 확인" @click="router.push('/logs')" />
+          <PxListRow clickable chevron icon="gear" title="Tool·Agent 구조" sub="등록된 Tool 명세와 실행 그래프" @click="router.push('/dev')" />
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.me-grid { display: grid; gap: var(--dk-6); }
+@media (min-width: 860px) { .me-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+</style>
