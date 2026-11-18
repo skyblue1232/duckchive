@@ -7,7 +7,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query
 
 from ..community import library, posts
-from ..community.auth import current_user, optional_user
+from ..community.auth import current_user, member_user, optional_user
+from ..config import settings
 from ..community.realtime import hub
 from ..schemas import ChallengeIn, CommentIn, PostCreate, PostPatch, SavedCoursesIn
 
@@ -22,13 +23,18 @@ async def _notify(target: str | None, me: str, kind: str, info: dict, text: str)
 
 @router.get("/boards")
 def boards(me: str | None = Depends(optional_user)):
-    return {"boards": posts.boards_overview(me), "hot_score": posts.HOT_SCORE}
+    """게스트도 게시판 이름·글 수는 볼 수 있다. 글 제목·내용은 회원만(MEMBER_ONLY)."""
+    out = posts.boards_overview(me)
+    locked = settings.member_only and not me
+    if locked:
+        out = [{**b, "latest": []} for b in out]
+    return {"boards": out, "hot_score": posts.HOT_SCORE, "locked": locked}
 
 
 @router.get("/posts")
 def list_posts(board: str | None = None, sort: Literal["latest", "popular"] = "latest", q: str | None = None,
                author: str | None = None, hot: bool = False, before: int | None = None, offset: int = 0,
-               limit: int = Query(20, ge=1, le=50), me: str | None = Depends(optional_user)):
+               limit: int = Query(20, ge=1, le=50), me: str | None = Depends(member_user)):
     return posts.list_posts(me, board, sort, q, author, before, limit, hot, offset)
 
 
@@ -38,7 +44,7 @@ def create_post(body: PostCreate, me: str = Depends(current_user)):
 
 
 @router.get("/posts/{post_id}")
-def get_post(post_id: int, me: str | None = Depends(optional_user)):
+def get_post(post_id: int, me: str | None = Depends(member_user)):
     return {"post": posts.get_post(post_id, me), "comments": posts.list_comments(post_id, me)}
 
 
@@ -79,7 +85,7 @@ async def challenge(post_id: int, body: ChallengeIn, me: str = Depends(current_u
 
 
 @router.get("/posts/{post_id}/comments")
-def comments(post_id: int, me: str | None = Depends(optional_user)):
+def comments(post_id: int, me: str | None = Depends(member_user)):
     return {"comments": posts.list_comments(post_id, me)}
 
 
@@ -104,7 +110,7 @@ async def delete_comment(comment_id: int, me: str = Depends(current_user)):
 
 @router.get("/ranking")
 def ranking(scope: Literal["posts", "users"] = "posts", period: Literal["week", "month", "all"] = "week",
-            board: str | None = None, limit: int = Query(20, ge=1, le=50), me: str | None = Depends(optional_user)):
+            board: str | None = None, limit: int = Query(20, ge=1, le=50), me: str | None = Depends(member_user)):
     """점수 높은 순 랭킹. posts: 글 점수 / users: 성덕 점수(글 점수 합 + 챌린지 완료×5)"""
     if scope == "users":
         return {"scope": scope, "period": period, "users": posts.ranking_users(me, period, limit)}
@@ -112,7 +118,7 @@ def ranking(scope: Literal["posts", "users"] = "posts", period: Literal["week", 
 
 
 @router.get("/users/{user_id}")
-def profile(user_id: str, me: str | None = Depends(optional_user)):
+def profile(user_id: str, me: str | None = Depends(member_user)):
     return {"user": posts.user_profile(user_id, me),
             "posts": posts.list_posts(me, author=user_id, limit=20)["posts"]}
 
@@ -121,7 +127,7 @@ def profile(user_id: str, me: str | None = Depends(optional_user)):
 
 @router.get("/courses")
 def community_courses(q: str | None = None, sort: Literal["popular", "latest"] = "popular",
-                      me: str | None = Depends(optional_user)):
+                      me: str | None = Depends(member_user)):
     """커뮤니티 글에 붙은 '코스만' 모아 보기 (여러 개 골라 담기 화면)."""
     return {"courses": library.community_courses(me, q, sort)}
 

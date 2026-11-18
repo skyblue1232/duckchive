@@ -1,9 +1,11 @@
 """실행 로그 조회·삭제 (F3014). 수정(PUT/PATCH) 경로는 의도적으로 두지 않는다."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from ..agents.logging_agent import logging_agent
+from ..community.auth import member_user
 
-router = APIRouter(prefix="/api", tags=["logs"])
+# 실행 로그에는 대화 원문이 담기므로 회원만 본다
+router = APIRouter(prefix="/api", tags=["logs"], dependencies=[Depends(member_user)])
 
 
 @router.get("/logs")

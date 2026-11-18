@@ -10,6 +10,9 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
+GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
+
+
 def _bool(name: str, default: bool) -> bool:
     v = os.getenv(name)
     return default if v is None else v.strip().lower() in {"1", "true", "yes", "y", "on"}
@@ -17,8 +20,10 @@ def _bool(name: str, default: bool) -> bool:
 
 @dataclass
 class Settings:
-    openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", ""))
-    openai_base_url: str = field(default_factory=lambda: os.getenv("OPENAI_BASE_URL", ""))
+    # SSAFY GMS 키만 넣으면 된다(GMS_KEY 또는 OPENAI_API_KEY). 엔드포인트는 GMS 가 기본값이고,
+    # OpenAI 등 다른 곳을 쓸 때만 OPENAI_BASE_URL 을 지정한다.
+    openai_api_key: str = field(default_factory=lambda: os.getenv("GMS_KEY") or os.getenv("OPENAI_API_KEY", ""))
+    openai_base_url: str = field(default_factory=lambda: os.getenv("OPENAI_BASE_URL") or GMS_BASE_URL)
     llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "gpt-4o-mini"))
     kopis_key: str = field(default_factory=lambda: os.getenv("KOPIS_API_KEY", ""))
     kakao_key: str = field(default_factory=lambda: os.getenv("KAKAO_REST_API_KEY", ""))
@@ -31,6 +36,9 @@ class Settings:
     # 로그인 토큰 서명 키. 운영에서는 반드시 환경변수로 바꾼다.
     secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY", "dev-only-duckchive-secret"))
     token_ttl_hours: int = field(default_factory=lambda: int(os.getenv("TOKEN_TTL_HOURS", "336")))
+    # 게스트/회원 구분: true 면 비용이 드는 기능(AI 대화·외부 캘린더)과 커뮤니티 글은 로그인한 회원만
+    member_only: bool = field(default_factory=lambda: _bool("MEMBER_ONLY", True))
+    chat_per_hour: int = field(default_factory=lambda: int(os.getenv("CHAT_PER_HOUR", "60")))   # 회원 1명당 AI 대화 상한(0=무제한)
     seed_community: bool = field(default_factory=lambda: _bool("SEED_COMMUNITY", True))
     cors_origins: list[str] = field(
         default_factory=lambda: [o.strip() for o in os.getenv(

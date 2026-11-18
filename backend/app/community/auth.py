@@ -134,3 +134,37 @@ def current_user(authorization: str | None = Header(default=None)) -> str:
     if not uid:
         raise HTTPException(401, "로그인이 필요해요.")
     return uid
+
+
+# ---- 게스트 / 회원 구분 ------------------------------------------------------
+# 게스트: 홈·도감·코스 보기·내 일정(기기 저장)·성덕/공유 카드 — 비용이 들지 않는 기능
+# 회원  : + 토마 AI 대화(LLM·외부 API 호출 비용), 캘린더 연동, 실행 로그, 커뮤니티 글·댓글·랭킹·쪽지
+
+def member_user(authorization: str | None = Header(default=None)) -> str | None:
+    """MEMBER_ONLY=true(기본)면 로그인 필수, false 면 누구나(로그인했으면 user_id)."""
+    uid = optional_user(authorization)
+    if settings.member_only and not uid:
+        raise HTTPException(401, "회원 전용 기능이에요. 로그인하면 쓸 수 있어요.")
+    return uid
+
+
+_chat_hits: dict[str, list[float]] = {}
+
+
+def chat_quota(uid: str | None, key: str) -> None:
+    """회원(또는 기기)별 1시간 AI 대화 횟수 제한 — LLM·외부 API 비용 폭주 방지."""
+    limit = settings.chat_per_hour
+    if limit <= 0:
+        return
+    now = time.time()
+    k = uid or f"device:{key}"
+    hits = [t for t in _chat_hits.get(k, []) if now - t < 3600]
+    if len(hits) >= limit:
+        wait = int(3600 - (now - hits[0])) // 60 + 1
+        raise HTTPException(429, f"AI 대화는 1시간에 {limit}번까지예요. 약 {wait}분 뒤에 다시 써 주세요.")
+    hits.append(now)
+    _chat_hits[k] = hits
+
+
+def reset_quota() -> None:
+    _chat_hits.clear()

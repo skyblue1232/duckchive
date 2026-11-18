@@ -1,12 +1,13 @@
 """WebSocket 엔드포인트: ws://<host>/api/ws?token=<로그인 토큰>
 
-로그인하지 않은 사용자도 글 방 구독(새 댓글 보기)은 할 수 있다. 쪽지·알림은 로그인 사용자만.
+쪽지·알림은 로그인 사용자만. 글 방 구독(새 댓글)은 MEMBER_ONLY=false 일 때만 게스트에게도 허용한다.
 """
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from ..community.auth import get_user, verify_token
 from ..community.messages import unread_count
 from ..community.realtime import hub
+from ..config import settings
 
 router = APIRouter()
 
@@ -33,7 +34,7 @@ async def ws_endpoint(ws: WebSocket, token: str | None = None):
         while True:
             msg = await ws.receive_json()
             kind = msg.get("type")
-            if kind == "sub" and isinstance(msg.get("post_id"), int):
+            if kind == "sub" and isinstance(msg.get("post_id"), int) and (uid or not settings.member_only):
                 hub.join(ws, msg["post_id"])
             elif kind == "unsub" and isinstance(msg.get("post_id"), int):
                 hub.leave(ws, msg["post_id"])

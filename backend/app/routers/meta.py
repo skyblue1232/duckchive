@@ -24,7 +24,8 @@ def meta():
             "지금은 예시 데이터로 동작해요." if settings.demo_mode else "키가 없는 기능은 사용할 수 없어요.")
     return {"keys": keys, "missing_keys": missing, "demo_mode": settings.demo_mode, "llm_available": llm.available(),
             "replan_limit": settings.replan_limit, "worker_retry_limit": settings.worker_retry_limit,
-            "calendar_backend": settings.calendar_backend, "setup_hint": hint}
+            "calendar_backend": settings.calendar_backend, "setup_hint": hint,
+            "member_only": settings.member_only, "chat_per_hour": settings.chat_per_hour}
 
 
 @router.get("/meta/tools")

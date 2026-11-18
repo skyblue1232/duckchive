@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from ..community.auth import member_user
 from ..domain import plans as repo
 from ..schemas import MissionPatch, PlanCreate, PlanPatch
 from ..tools import registry
@@ -78,6 +79,6 @@ def badges():
 
 
 @router.post("/plans/{plan_id}/calendar")
-def register_calendar(plan_id: str):
-    """확정한 계획을 캘린더에 등록. 계획 ID만 받고 제목·시각은 저장소에서 읽는다 (F3023)."""
+def register_calendar(plan_id: str, _: str | None = Depends(member_user)):
+    """확정한 계획을 캘린더에 등록(회원 전용 — 외부 캘린더 API). 계획 ID만 받고 제목·시각은 저장소에서 읽는다 (F3023)."""
     return registry.call("calendar_register_plan", {"plan_id": plan_id})
