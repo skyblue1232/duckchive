@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
+// 첫 화면(홈)은 정적 import: 엔트리와 같이 받아 '엔트리 → 홈 청크' 왕복 1번을 없앤다. 나머지는 화면별 지연 로딩.
+import HomeView from './views/HomeView.vue'
 
 /** meta.tab: 하단 탭 하이라이트 / meta.depth: 화면 전환 방향(깊어지면 오른쪽에서 슬라이드) */
 const routes = [
-  { path: '/', name: 'home', component: () => import('./views/HomeView.vue'), meta: { tab: 'home', depth: 0 } },
+  { path: '/', name: 'home', component: HomeView, meta: { tab: 'home', depth: 0 } },
   { path: '/dex', name: 'dex', component: () => import('./views/DexView.vue'), meta: { tab: 'dex', depth: 0 } },
   { path: '/course/:id', name: 'course', component: () => import('./views/CourseView.vue'), meta: { tab: 'dex', depth: 1 } },
   { path: '/create', name: 'create', component: () => import('./views/CreateCourseView.vue'), meta: { tab: 'dex', depth: 1 } },
