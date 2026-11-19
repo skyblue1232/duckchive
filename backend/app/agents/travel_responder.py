@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import re
+
 
 def ida(word: str) -> str:
     """받침 있으면 '이에요', 없으면 '예요' (카페예요 / 맛집이에요)."""
@@ -109,6 +111,10 @@ def trip(run, s, base) -> dict:
              "missions": [{"title": st["title"], "place_name": st["name"], "address": st.get("address"), "lat": st["lat"],
                            "lng": st["lng"], "kind": st["kind"], "dwell_min": st["dwell_min"]} for st in stops]}
     names = " → ".join(st["name"] for st in stops)
-    txt = (f"{r['area']} 하루 코스를 짜 봤어요: {names}. 머무는 시간 포함 약 {hours}시간이에요 (이동 {r['total_min']}분). "
+    # 영상·방송 속 코스를 따라가고 싶다는 말: 그 장소들은 확인할 수 없으니 지어내지 않고 솔직하게 말한다
+    seen = re.search(r"유튜브|영상|방송|브이로그|예능|에\s*나온|나왔던|따라", run.message)
+    lead = (f"영상에 나온 장소는 제가 직접 확인할 수 없어서, 그대로 안내하진 못해요. 대신 {r['area']}에서 실제로 갈 수 있는 곳으로 짜 봤어요. "
+            "영상 속 가게 이름을 알려 주시면 그 순서대로 이동 경로를 계산해 드릴게요.\n") if seen else ""
+    txt = lead + (f"{r['area']} 하루 코스를 짜 봤어요: {names}. 머무는 시간 포함 약 {hours}시간이에요 (이동 {r['total_min']}분). "
            "마음에 들면 '도감에 코스로 저장'을 눌러 내 코스로 담아 두세요." + _est_note(r))
     return {**base, "reply": txt, "judgement": "ok", "trip": r, "trip_draft": draft, "basis": _basis(r)}

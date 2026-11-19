@@ -30,6 +30,24 @@ def _client():
     return OpenAI(**kw)
 
 
+_NO_TEMPERATURE: set[str] = set()   # temperature 를 받지 않는 모델(추론 모델 등)
+
+
+def _create(**kw):
+    """temperature 를 거부하는 모델이면 빼고 한 번 더 보낸다(이후엔 처음부터 뺀다)."""
+    model = kw["model"]
+    if model in _NO_TEMPERATURE:
+        kw.pop("temperature", None)
+    try:
+        return _client().chat.completions.create(**kw)
+    except Exception as e:  # noqa: BLE001
+        if "temperature" in kw and "temperature" in str(e):
+            _NO_TEMPERATURE.add(model)
+            kw.pop("temperature")
+            return _client().chat.completions.create(**kw)
+        raise
+
+
 def chat_json(system: str, user: str, counter: LLMCounter | None = None, purpose: str = "") -> dict | None:
     """JSON 객체 응답. 실패/키 없음은 None (원본 오류는 노출하지 않는다)."""
     if not available():
@@ -37,7 +55,7 @@ def chat_json(system: str, user: str, counter: LLMCounter | None = None, purpose
     try:
         if counter:
             counter.hit(purpose)
-        res = _client().chat.completions.create(
+        res = _create(
             model=settings.llm_model, temperature=0,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             response_format={"type": "json_object"})
@@ -54,7 +72,7 @@ def chat_text(system: str, user: str, counter: LLMCounter | None = None, purpose
     try:
         if counter:
             counter.hit(purpose)
-        res = _client().chat.completions.create(
+        res = _create(
             model=settings.llm_model, temperature=0.3,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
         return (res.choices[0].message.content or "").strip() or None
@@ -69,7 +87,7 @@ def select_tools(system: str, user: str, tools: list[dict], counter: LLMCounter 
     try:
         if counter:
             counter.hit("tool_select")
-        res = _client().chat.completions.create(
+        res = _create(
             model=settings.llm_model, temperature=0, tools=tools, tool_choice="auto",
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
         calls = res.choices[0].message.tool_calls or []
