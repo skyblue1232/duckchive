@@ -121,6 +121,13 @@ export const api = {
   addSaved: (course_ids, source_post_id) => api.post('/community/saved-courses', { course_ids, source_post_id }),
   removeSaved: (course_ids) => api.post('/community/saved-courses/remove', { course_ids }),
 
+  // 장소·이동 (카카오 로컬 + TMAP, 회원 전용)
+  placesSearch: (q) => api.get('/places/search?' + qs({ q })),
+  nearby: (q) => api.get('/places/nearby?' + qs(q)),
+  courseRoute: (id, q = {}) => api.get(`/courses/${id}/route?` + qs(q)),
+  route: (from, to, mode) => api.get('/routes?' + qs({ from, to, mode })),
+  tripSuggest: (area) => api.get('/trips/suggest?' + qs({ area })),
+
   // 쪽지
   threads: () => api.get('/messages'),
   thread: (peer, before) => api.get(`/messages/${peer}` + (before ? `?before=${before}` : '')),

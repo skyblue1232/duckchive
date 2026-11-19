@@ -4,11 +4,18 @@ import { usePxToast } from '@duckchive/design'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api/client'
+import PlaceSearch from '../components/PlaceSearch.vue'
+import { useAccess } from '../lib/access'
 
 const router = useRouter()
 const toast = usePxToast()
 const form = reactive({ subcategory: 'day', duration_label: '', title: '', category: 'challenge', artist: '', summary: '', missions: [{ title: '', place_name: '', kind: 'visit', dwell_min: 20 }] })
 const busy = ref(false)
+const access = useAccess()
+/** 장소 검색으로 고르면 주소·좌표까지 저장 → 코스 상세에서 이동 경로를 바로 계산할 수 있다 */
+function pickPlace(m, p) {
+  Object.assign(m, p ? { place_name: p.name, address: p.road_address || p.address, lat: p.lat, lng: p.lng } : { address: null, lat: null, lng: null })
+}
 const error = ref('')
 const current = computed(() => CATEGORIES.find((c) => c.id === form.category))
 watch(() => form.category, () => { form.subcategory = current.value.subs[0].id })
@@ -56,7 +63,7 @@ async function submit() {
     <PxCard v-for="(m, i) in form.missions" :key="i" small>
       <div class="dk-stack">
         <div class="dk-row"><span class="mission-no">{{ i + 1 }}</span><PxField v-model="m.title" class="dk-grow" placeholder="미션 이름" /></div>
-        <PxField v-model="m.place_name" placeholder="장소 (선택)" />
+        <PlaceSearch v-model="m.place_name" :searchable="!access.locked('chat')" placeholder="장소 (선택 · 검색하면 위치까지 저장)" @select="pickPlace(m, $event)" />
         <div class="dk-row">
           <PxSegmented v-model="m.kind" :options="kinds" class="dk-grow" />
         </div>

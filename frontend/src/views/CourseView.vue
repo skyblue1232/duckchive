@@ -7,6 +7,7 @@ import { api } from '../api/client'
 import AddPlanSheet from '../components/AddPlanSheet.vue'
 import AskTomaButton from '../components/AskTomaButton.vue'
 import CategoryChip from '../components/CategoryChip.vue'
+import CourseRoute from '../components/CourseRoute.vue'
 import { useAuthStore } from '../stores/auth'
 import { useChatStore } from '../stores/chat'
 
@@ -104,6 +105,8 @@ function ask() {
         </div>
         <p class="dk-small dk-muted dk-ko" style="margin: 8px 0 0">최애와 장소·아이템의 관계는 확인된 것만, 출처와 함께 보여 줘요.</p>
       </section>
+
+      <section class="section"><CourseRoute :course-id="course.id" /></section>
 
       <section class="section">
         <div class="section__head"><h2 class="dk-subtitle">반응</h2></div>
