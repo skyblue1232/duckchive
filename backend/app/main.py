@@ -15,7 +15,7 @@ from .domain import courses
 from .community.auth import AuthError
 from .community.posts import CommunityError
 from .community.seed import seed_community_if_empty
-from .routers import auth, chat, community, logs, messages, meta, plans, ws
+from .routers import auth, chat, community, logs, messages, meta, places, plans, ws
 from .routers import courses as courses_router
 from .tools import notices
 
@@ -38,7 +38,7 @@ app = FastAPI(title="덕카이브 API", version="1.0.0", lifespan=lifespan,
               description="덕질 코스 도우미 Agent 백엔드 — 대화·계획·실행 로그·코스 피드·커뮤니티·쪽지(WebSocket)")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 for r in (chat.router, plans.router, courses_router.router, logs.router, meta.router,
-          auth.router, community.router, messages.router, ws.router):
+          auth.router, community.router, messages.router, places.router, ws.router):
     app.include_router(r)
 
 
