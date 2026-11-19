@@ -9,6 +9,7 @@ from __future__ import annotations
 from ..domain import courses as course_repo
 from ..domain import plans as plan_repo
 from . import llm
+from .travel_responder import nearby as _nearby, route as _route, trip as _trip
 from .memory import memory
 
 SHOW_CARDS = {
@@ -93,7 +94,8 @@ def build(run, s) -> dict:
             txt += f" 같은 날 겹치는 계획이 있어요 ({c['title']} {c['start_time']}~{c['end_time']}). 저장은 했고 일정 조정은 내 계획에서 할 수 있어요."
         return {**base, "reply": txt, "saved_plan": res}
     fn = {"plan_before_show": _plan, "adjust_course": _plan, "check_next_week": _next_week, "notice_qa": _notice,
-          "live_replan": _plan, "register_calendar": _register}[intent]
+          "live_replan": _plan, "register_calendar": _register, "route_guide": _route, "nearby": _nearby,
+          "trip_suggest": _trip}[intent]
     out = fn(run, s, base)
     errs = facts.get("tool_errors", [])
     if errs:
@@ -266,3 +268,4 @@ def _register(run, s, base) -> dict:
     unavailable = err.get("code") == "KEY_MISSING"
     msg = "지금은 캘린더에 연결할 수 없어요. 잠시 후 다시 시도해 주세요." if unavailable else err["message"]
     return {**base, "reply": msg, "judgement": "failed", "setup_hint": unavailable}
+

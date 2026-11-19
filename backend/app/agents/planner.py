@@ -20,9 +20,13 @@ RULE_PLANS: dict[str, tuple[list[str], list[str]]] = {
     "notice_qa": (["notice_search"], []),
     "check_next_week": (["notice_search"], []),
     "register_calendar": (["calendar_register_plan"], []),
+    # 길찾기·주변·여행 코스 (카카오 로컬 + TMAP)
+    "route_guide": (["kakao_search_places", "tmap_walk_route", "tmap_transit_route"], []),
+    "nearby": (["kakao_search_places", "kakao_category_search"], []),
+    "trip_suggest": (["kakao_search_places", "kakao_category_search", "tmap_walk_route", "tmap_transit_route"], []),
 }
-ORDER = ["kopis_search_performances", "kopis_get_performance_detail", "kakao_search_places",
-         "calendar_list_events", "tmap_walk_route", "notice_search", "calendar_register_plan"]
+ORDER = ["kopis_search_performances", "kopis_get_performance_detail", "kakao_search_places", "kakao_category_search",
+         "calendar_list_events", "tmap_walk_route", "tmap_transit_route", "notice_search", "calendar_register_plan"]
 
 
 def rule_steps(intent: str, needs_search: bool) -> list[str]:

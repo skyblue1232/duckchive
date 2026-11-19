@@ -9,7 +9,58 @@ from datetime import date, timedelta
 
 WD = "월화수목금토일"
 INTENTS = ("plan_before_show", "adjust_course", "check_next_week", "notice_qa", "live_replan",
-           "confirm_plan", "register_calendar", "smalltalk")
+           "confirm_plan", "register_calendar", "route_guide", "nearby", "trip_suggest", "smalltalk")
+TRAVEL_INTENTS = {"route_guide", "nearby", "trip_suggest"}
+
+# ---- 길찾기·주변·여행: 장소 이름 뽑기 (조사·지시어 제거) ----
+_PARTICLE = re.compile(r"(에서|으로|로|까지|에|은|는|이|가|을|를|의|쪽|근처|주변)$")
+_STOPWORDS = {"여기", "거기", "저기", "이번", "오늘", "내일", "주말", "당일", "이", "그", "우리", "나", "저", "제가", "혼자", "같이"}
+CATEGORY_WORDS = [("cafe", r"카페|커피|디저트"), ("food", r"맛집|밥|식당|먹을|점심|저녁|술집|음식"),
+                  ("subway", r"지하철역|가까운\s*역|역\s*어디"), ("culture", r"전시|박물관|미술관|문화시설"),
+                  ("tour", r"가볼|볼거리|관광|명소|놀\s*곳|구경|산책")]
+
+
+def _clean_place(w: str | None) -> str | None:
+    if not w:
+        return None
+    w = w.strip(" ?!.,~")
+    for _ in range(2):
+        w = _PARTICLE.sub("", w).strip()
+    return None if (len(w) < 2 or w in _STOPWORDS) else w
+
+
+def parse_route_places(text: str) -> tuple[str | None, str | None]:
+    """'홍대입구역에서 롤링홀까지 어떻게 가?' → (홍대입구역, 롤링홀). 출발지가 없으면 (None, 목적지)."""
+    m = re.search(r"(\S+?)\s*에서\s+(\S+?)(?:까지|으로|로)?\s*(?:어떻게|가는|가려면|가면|갈|이동|몇\s*분|얼마)", text) or         re.search(r"(\S+?)\s*에서\s+(\S+?)(?:까지|으로|로)(?=\s|$|\?)", text)
+    if m:
+        return _clean_place(m[1]), _clean_place(m[2])
+    m = re.search(r"(\S+?)\s*(?:까지|으로|로|에)?\s*(?:어떻게\s*가|가는\s*(?:길|법|방법)|가려면)", text)
+    return None, _clean_place(m[1]) if m else None
+
+
+def parse_anchor(text: str) -> str | None:
+    m = re.search(r"(\S+?)\s*(?:근처|주변|가까이|가까운\s*곳)", text)
+    return _clean_place(m[1]) if m else None
+
+
+def parse_category(text: str) -> str | None:
+    for cat, pat in CATEGORY_WORDS:
+        if re.search(pat, text):
+            return cat
+    return None
+
+
+def parse_area(text: str) -> str | None:
+    m = re.search(r"(\S+?)\s*(?:에서|쪽|근처|으로|로)?\s*(?:당일치기|반나절|하루\s*코스|하루|여행|데이트|놀\s*(?:곳|코스|만한)|코스\s*(?:추천|짜))", text)
+    return _clean_place(m[1]) if m else None
+
+
+def parse_transport(text: str) -> str | None:
+    if re.search(r"대중교통|지하철|버스|전철", text):
+        return "transit"
+    if re.search(r"걸어|도보|걷", text):
+        return "walk"
+    return None
 
 _KW = {  # 미션 종류 키워드 → kind
     "포토존": "photo", "사진": "photo", "방명록": "message", "메시지": "message",
@@ -134,6 +185,14 @@ def classify_intent(text: str, has_plan: bool, has_proposal: bool) -> tuple[str,
         return "confirm_plan", "직전 제안을 확정하겠다는 표현"
     if re.search(r"대기|웨이팅|소진|품절|다\s*떨어|매진|늦었|늦을", text):
         return "live_replan", "현장 상황 변화 제보"
+    # 길찾기·주변·여행 (공연 전 동선 계산보다 먼저 본다)
+    if re.search(r"근처|주변|가까운", text) and parse_category(text):
+        return "nearby", "장소 근처의 카페·맛집 등을 찾는 요청"
+    if re.search(r"어떻게\s*가|가는\s*(길|법|방법)|가려면|대중교통|지하철|버스|전철|몇\s*분\s*걸|얼마나\s*걸|"
+                 r"이동\s*(시간|경로|방법|동선)|동선\s*(알려|어때)|길\s*(찾|알려)|환승|교통", text):
+        return "route_guide", "장소 사이 이동 방법·시간을 묻는 요청"
+    if re.search(r"여행|당일치기|반나절|하루\s*코스|놀\s*(곳|코스|만한)|데이트\s*코스|(코스|동선)\s*(추천|짜)", text)             and not re.search(r"공연\s*전|입장", text) and parse_area(text):
+        return "trip_suggest", "지역 이름으로 하루 코스를 제안해 달라는 요청"
     if re.search(r"찍어도|촬영|영상|삼각대|방명록.*(써|돼)|운영\s*시간|몇\s*시까지\s*열|특전.*(뭐|언제|몇)|돼\??$|되나요|되나\?", text):
         return "notice_qa", "행사·장소 규칙을 묻는 질문"
     if re.search(r"다음\s*주|담\s*주|다음에도|또\s*할\s*수|기간|언제까지", text) and "할 수" in text or \
@@ -159,6 +218,10 @@ def analyze_rules(text: str, today: date, has_plan: bool, has_proposal: bool, ar
         "concert_query": next((a for a in artists if a and a in text), None),
         "sold_out": bool(re.search(r"소진|품절|매진|다\s*떨어", text)) or None,
     }
+    if intent in TRAVEL_INTENTS:
+        origin, dest = parse_route_places(text)
+        cond.update({"origin": origin, "destination": dest, "anchor": parse_anchor(text),
+                     "category": parse_category(text), "area": parse_area(text), "transport": parse_transport(text)})
     # '3시 이후' 같은 표현: 단독 시각이 '이후' 뒤에 오면 시작 시각
     if not cond["start_time"]:
         m = re.search(r"(오전|오후)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분|\s*반)?\s*이후", text)

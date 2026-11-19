@@ -21,6 +21,7 @@ from ..config import settings
 from ..domain import courses as course_repo
 from ..domain import feasibility as feas
 from ..domain import plans as plan_repo
+from ..domain import routes
 from ..events import bus as ev
 from ..tools.base import FATAL
 from . import llm, nlu, planner, responder
@@ -38,7 +39,12 @@ SLOT_Q = {"visit_date": "방문일이 언제예요? (예: 이번 토요일, 11�
 TIME_RE, DATE_RE = re.compile(r"^\d{2}:\d{2}$"), re.compile(r"^\d{4}-\d{2}-\d{2}$")
 INTENT_HELP = ("plan_before_show: 공연 전에 어디까지 갈 수 있는지 / adjust_course: 고정 미션을 두고 줄이기 / "
                "check_next_week: 다른 날짜에도 가능한지 / notice_qa: 촬영·특전·운영 규칙 질문 / "
-               "live_replan: 현장 대기·소진 제보 / confirm_plan: 직전 제안 확정 / register_calendar: 캘린더 등록 / smalltalk: 그 외")
+               "live_replan: 현장 대기·소진 제보 / confirm_plan: 직전 제안 확정 / register_calendar: 캘린더 등록 / "
+               "route_guide: 장소 사이·코스 이동 방법(도보/대중교통)과 시간 / nearby: 어떤 장소 근처 카페·맛집·볼거리 / "
+               "trip_suggest: 지역 이름으로 하루 코스·여행 코스 제안 / smalltalk: 그 외")
+TRAVEL = nlu.TRAVEL_INTENTS
+TRAVEL_KEYS = ("origin", "destination", "anchor", "area", "category", "transport")
+NOT_A_PLACE = {"현재위치", "내위치", "지금위치", "여기", "거기", "이곳", "현위치", "출발지", "도착지", "집근처"}  # GPS 는 쓰지 않는다
 
 
 class S(TypedDict, total=False):
@@ -62,6 +68,7 @@ class S(TypedDict, total=False):
     overrides: dict
     verified: bool
     response: dict
+    turn: dict
     before: dict | None
     notes: list
 
@@ -82,6 +89,13 @@ def _valid_conditions(c: dict) -> dict:
                 continue
         if k == "pin_keywords" and not isinstance(v, list):
             continue
+        if k == "category" and v not in ("cafe", "food", "tour", "culture", "subway"):
+            continue
+        if k == "transport" and v not in ("walk", "transit"):
+            continue
+        if k in ("origin", "destination", "anchor", "area") and (
+                not (isinstance(v, str) and 1 < len(v) <= 30) or re.sub(r"\s", "", v) in NOT_A_PLACE):
+            continue
         out[k] = v
     return out
 
@@ -96,6 +110,7 @@ class Run:
         self.cache: dict = {}
         self.worker = Worker(self.em, self.cache, use_llm=(mode == "pw" and worker_llm), counter=self.counter)
         self._tid = 0
+        self.turn: dict = {}
 
     def task(self, tool: str, args: dict, fixed: list[str], purpose: str = "") -> Task:
         self._tid += 1
@@ -117,7 +132,9 @@ class Run:
             "너는 덕질 코스 플래너의 요청 분석 담당이다. 사용자 요청의 의도와 조건을 JSON으로만 답해라. "
             f"의도: {INTENT_HELP}. "
             '형식: {"intent":"...","reason":"한 문장","conditions":{"visit_date":"YYYY-MM-DD","start_time":"HH:MM","entry_time":"HH:MM",'
-            '"margin_min":숫자,"wait_min":숫자,"pin_keywords":["포토존"],"drop_count":숫자,"concert_query":"아티스트","sold_out":true}}. '
+            '"margin_min":숫자,"wait_min":숫자,"pin_keywords":["포토존"],"drop_count":숫자,"concert_query":"아티스트","sold_out":true,'
+            '"origin":"출발 장소","destination":"도착 장소","anchor":"기준 장소","area":"지역","category":"cafe|food|tour|culture|subway",'
+            '"transport":"walk|transit"}}. '
             "요청에 없는 조건은 키를 빼라. 지어내지 마라.",
             str({"today": self.today.isoformat(), "message": self.message, "remembered": mem["conditions"],
                  "has_plan": bool(plan), "has_proposal": bool(mem.get("proposal"))}), self.counter, "analyze")
@@ -135,6 +152,10 @@ class Run:
             plan_defaults = {k: v for k, v in {
                 "visit_date": plan["visit_date"], "start_time": plan.get("start_time"),
                 "entry_time": (plan.get("concert") or {}).get("entry_time"), "margin_min": plan.get("margin_min")}.items() if v}
+        # 길찾기·주변·여행의 장소는 이번 말에서만 쓴다(지난 대화의 출발지가 섞이지 않게). 종류·이동수단은 이어 쓴다
+        turn = {k: conds.get(k) for k in TRAVEL_KEYS if conds.get(k)}
+        self.turn = {**{k: mem["conditions"].get(k) for k in ("category", "transport") if mem["conditions"].get(k)}, **turn}
+        conds = {k: v for k, v in conds.items() if k not in ("origin", "destination", "anchor", "area")}
         changed = memory.update_conditions(self.session_id, conds)
         cond = {**plan_defaults, **mem["conditions"]}
         cond.setdefault("margin_min", 10)
@@ -151,9 +172,11 @@ class Run:
         route = "respond" if (clar or intent in ("smalltalk", "confirm_plan")) else "plan"
         return {"intent": intent, "cond": cond, "clarification": clar, "course": course, "plan_ctx": plan, "route": route,
                 "replans": 0, "dropped": [], "excluded": [], "facts": {}, "overrides": {}, "notes": [],
-                "forced_done": False, "verified": False}
+                "forced_done": False, "verified": False, "turn": self.turn}
 
     def _clarify(self, intent, cond, course, plan, mem) -> dict | None:
+        if intent in TRAVEL:
+            return self._clarify_travel(intent, course)
         if intent in NEEDS_COURSE and not course:
             return {"missing": ["course"], "question": "어떤 코스로 도와드릴까요?",
                     "choices": [{"label": c["title"], "value": c["id"]} for c in course_repo.list_courses()
@@ -174,9 +197,37 @@ class Run:
             return {"missing": missing, "question": " / ".join(SLOT_Q[k] for k in missing), "choices": []}
         return None
 
+    def _clarify_travel(self, intent: str, course: dict | None) -> dict | None:
+        t = self.turn
+        places = [m for m in (course or {}).get("missions", [])
+                  if m.get("lat") is not None or (m.get("place_name") or "").strip() not in routes.NON_PLACES]
+        if intent == "route_guide":
+            if (t.get("origin") and t.get("destination")) or (course and (len(places) >= 2 or (t.get("origin") and places))):
+                return None
+            if t.get("destination"):
+                return {"missing": ["origin"], "question": f"어디서 출발해요? (예: 홍대입구역에서 {t['destination']}까지 어떻게 가?)",
+                        "choices": []}
+            return {"missing": ["route"], "question": "어디에서 어디까지 가는 길을 알려 드릴까요? (예: 합정역에서 롤링홀까지 어떻게 가?)",
+                    "choices": []}
+        if intent == "nearby" and not (t.get("anchor") or places):
+            return {"missing": ["anchor"], "question": "어느 장소 근처를 찾아볼까요? (예: 롤링홀 근처 맛집)", "choices": []}
+        if intent == "trip_suggest" and not t.get("area"):
+            return {"missing": ["area"], "question": "어느 동네로 짜 드릴까요? (예: 성수 하루 코스, 부산 여행 코스)", "choices": []}
+        return None
+
     # ------------------------------------------------------------------- plan
     def n_plan(self, s: S) -> dict:
         self.em.emit(ev.STEP_START, step="plan")
+        if s["intent"] in TRAVEL:
+            spec = planner.make_plan(s["intent"], s["cond"], False, self.counter)
+            if spec["source"] == "llm":
+                self.em.emit(ev.LLM_DECISION, decision="tool_selection", value=spec["steps"], reason=spec["reason"], source="llm")
+            # 길찾기·여행은 거리·캐시에 따라 실제로 부를 Tool 이 달라진다 → 모두 '조건부(optional)'로 알린다
+            self.em.emit(ev.PLAN_CREATED, steps=spec["steps"], source=spec["source"], reason=spec["reason"], fixed={},
+                         optional=spec["steps"])
+            self.em.emit(ev.AGENT_MESSAGE, sender="planner", to="worker", kind="task_list", steps=spec["steps"])
+            self.em.emit(ev.STEP_END, step="plan", steps=spec["steps"], active=[], pinned=[])
+            return {"steps": spec, "active_ids": [], "excluded": [], "pinned": [], "overrides": {}, "notes": []}
         course, cond, plan_ctx, intent = s["course"], s["cond"], s["plan_ctx"], s["intent"]
         mem = memory.get(self.session_id)
         perf_id = course.get("performance_id") or ((plan_ctx or {}).get("concert") or {}).get("performance_id")
@@ -262,9 +313,45 @@ class Run:
     def _norm(a: str | None) -> str:
         return re.sub(r"[\s,()]", "", a or "").replace("서울특별시", "서울")
 
+    def _travel(self, s: S, facts: dict) -> dict:
+        """길찾기·주변·여행 코스: domain.routes 를 Worker 경유 call 로 실행한다(이벤트·재시도·캐시 유지)."""
+        intent, course, t = s["intent"], s["course"], s.get("turn") or {}
+
+        def call(tool: str, args: dict, purpose: str) -> dict:
+            # 장소 이름(query)만 Worker 가 고쳐 재시도할 수 있고, 좌표·카테고리·반경은 고정
+            return self._run(self.task(tool, args, [k for k in args if k != "query"], purpose), facts)
+
+        mode = t.get("transport") or "auto"
+        if intent == "route_guide":
+            if t.get("origin") and t.get("destination"):
+                return {"kind": "p2p", **routes.place_to_place(t["origin"], t["destination"], mode, call)}
+            origin = routes.geocode(t["origin"], None, call) if t.get("origin") else None
+            return {"kind": "course", "course_id": course["id"], "course_title": course["title"],
+                    "origin_missing": bool(t.get("origin") and not origin), **routes.course_route(course, mode, origin, call)}
+        if intent == "nearby":
+            anchor, label = None, None
+            name = t.get("anchor")
+            if name and name not in ("공연장", "코스", "거기", "여기"):
+                anchor = routes.geocode(name, None, call)
+            if not anchor and course:      # 코스의 마지막 장소 근처
+                pts = [p for p in (routes.mission_point(m, call) for m in sorted(course["missions"], key=lambda x: -x["order"])) if p]
+                if pts:
+                    anchor, label = pts[0], f"코스 마지막 장소({pts[0]['name']})"
+            if not anchor:
+                return {"kind": "nearby", "error": "not_found", "missing": [name or "기준 장소"]}
+            return {"kind": "nearby", "anchor_label": label or anchor["name"],
+                    **routes.nearby(anchor, t.get("category") or "cafe", 800, call)}
+        return {"kind": "trip", **routes.suggest_trip(t["area"], None, call)}
+
     def n_execute(self, s: S) -> dict:
         self.em.emit(ev.STEP_START, step="execute", replans=s.get("replans", 0))
         facts = s["facts"]
+        if s["intent"] in TRAVEL:
+            if "travel" not in facts:
+                facts["travel"] = self._travel(s, facts)
+            self.em.emit(ev.STEP_END, step="execute", tool_calls=self.worker.calls, cache_hits=self.worker.cache_hits,
+                         reused_results=0)
+            return {"facts": facts}
         steps, cond, course, intent = s["steps"]["steps"], s["cond"], s["course"], s["intent"]
         plan_ctx = s["plan_ctx"]
         vd = cond.get("visit_date")
@@ -455,7 +542,7 @@ class Run:
                 new = planner.rebuild_after_anomaly(s["steps"], v["findings"])
                 self.em.emit(ev.PLAN_CREATED, steps=new["steps"], source="planner_rebuild", reason=new["reason"])
                 out["steps"] = new
-        if intent in ("notice_qa", "check_next_week", "register_calendar"):
+        if intent in ("notice_qa", "check_next_week", "register_calendar") or intent in TRAVEL:
             j = {"status": "done"}
             self.em.emit(ev.STEP_END, step="judge", status="done")
             return {**out, "judge": j, "route": "respond"}
