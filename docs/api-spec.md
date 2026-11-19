@@ -71,3 +71,14 @@
 ## WebSocket `ws://<host>/api/ws?token=<토큰>`
 - 서버 → 클라: `hello{user_id, unread}` · `dm:new{message, from, unread?}` · `dm:read{peer_id}` · `dm:unread` · `dm:typing{from}` · `presence{user_id, online}` · `comment:new{post_id, comment}` · `comment:deleted` · `post:counts{post_id, counts, score}` · `notify{kind: comment|reply|like|challenge, post_id, post_title, text}` · `pong`
 - 클라 → 서버: `sub{post_id}` · `unsub{post_id}` · `typing{to}` · `ping`
+
+## 장소 · 이동 (카카오 로컬 + TMAP, 회원 전용)
+| 메서드·경로 | 설명 |
+|---|---|
+| `GET /api/places/search?q=` | 장소 검색 → `{places[name,address,road_address,lat,lng,url], estimated}` (결과 없으면 빈 배열) |
+| `GET /api/places/nearby?lat=&lng=&category=cafe\|food\|tour\|culture\|subway&radius=800&name=` | 주변 장소(거리순) → `{anchor, category, places[..., distance_m]}` |
+| `GET /api/courses/{id}/route?mode=auto\|walk\|transit&origin=장소이름` | 코스 이동 경로 → `{points[], legs[from,to,mode(walk\|transit\|same\|long),minutes,distance_m,fare,transfers,steps[mode,label,minutes,from,to],estimated,note?], total_min, total_fare, walk_legs, transit_legs, unresolved[], estimated}` · 출발지를 못 찾으면 404 |
+| `GET /api/routes?from=&to=&mode=` | 두 장소 사이 → `{origin, dest, legs[1], total_min, ...}` |
+| `GET /api/trips/suggest?area=` | 지역 하루 코스 제안 → `{area, center, stops[name,category,kind,dwell_min,lat,lng], legs, stay_min, day_min, total_min}` |
+
+대화 응답(`POST /api/chat`)의 길찾기·주변·여행 의도는 `route` · `nearby` · `trip` · `trip_draft`(그대로 `POST /api/courses` 하면 도감에 저장) 필드를 함께 돌려준다.

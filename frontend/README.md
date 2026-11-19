@@ -98,6 +98,8 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | 기능 | 화면 |
 |---|---|
 | 도감: 대분류 탭(투어·챌린지·코스·덕꾸) → 소분류 칩, 코스 피드·반응·직접 추가(챌린지 기간 입력) | `DexView`, `CourseView`, `CreateCourseView`, `CategoryChip` |
+| 코스 이동 경로(도보/버스·지하철, 출발지, 교통비·환승, 카카오맵 길찾기) · 코스 만들기 장소 검색(좌표 저장) | `CourseRoute`, `RouteLegs`, `PlaceSearch` (카카오 로컬 + TMAP, 회원 전용) |
+| 토마 길찾기·주변 장소·여행 코스 제안 → 도감에 코스로 저장 | `ChatMessage` 이동 경로·주변·하루 코스 카드 |
 | 내 일정으로 담기(원본/내 기록 분리), 오늘의 미션 | `AddPlanSheet`, `PlanView` |
 | 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크 → 나도 도전 | `SungdeokCard`, `SharedCardView` |
 | 도착 카드, 보여주기 카드(EN/JA/ZH) | `PlanView`, `ShowCardView` |

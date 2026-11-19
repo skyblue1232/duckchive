@@ -22,7 +22,8 @@
 |---|---|
 | 답변 방식: **꼼꼼하게 분석** / **빠른 답변** | `mode=pw` (Planner·Worker + 로깅 Agent 검증) / `mode=basic` (단일 흐름) |
 | 커뮤니티(게시판·글)에서 '토마에게 물어보기' | 대화 문맥 `mode=basic` 으로 고정 |
-| 토마가 한 일: 질문 이해하기 · 공연 회차·공연장 확인 · 장소 위치 찾기 · 이동 시간 계산 · 주최 공지 확인 · 내 일정과 겹치는지 확인 · 시간 맞춰 보기 · 코스 다시 짜기 · 답변 정리하기 | `analyze` · `kopis_*` · `kakao_search_places` · `tmap_walk_route` · `notice_search` · `calendar_list_events` · `judge` · `replan` · `respond` |
+| 토마가 한 일: 질문 이해하기 · 공연 회차·공연장 확인 · 장소 위치 찾기 · 이동 시간 계산 · 버스·지하철 경로 찾기 · 주변 장소 찾기 · 주최 공지 확인 · 내 일정과 겹치는지 확인 · 시간 맞춰 보기 · 코스 다시 짜기 · 답변 정리하기 | `analyze` · `kopis_*` · `kakao_search_places` · `tmap_walk_route` · `tmap_transit_route` · `kakao_category_search` · `notice_search` · `calendar_list_events` · `judge` · `replan` · `respond` |
+| 이동 경로: 알아서 / 걷기 / 대중교통, '예상' 칩 | `mode=auto\|walk\|transit`, `estimated` (직선거리 계산) |
 | "지금 일부 정보를 불러올 수 없어서, 확인된 내용만 알려 드렸어요." | `setup_hint` (KEY_MISSING / KEY_INVALID) |
 | 근거 출처: 공연 정보 · 길찾기 · 장소 정보 · 주최 공지 · 내 캘린더 · 거리로 계산 | `basis[].source` |
 | "이동 시간은 직선거리로 계산한 예상 시간이라…" | TMAP 키 없음 → 직선거리 추정 |
@@ -36,8 +37,8 @@
 
 ## 4. 테스트·측정
 ```bash
-pnpm test:api      # 백엔드 66개
+pnpm test:api      # 백엔드 83개
 pnpm bench:api     # 트러블슈팅 전후 측정 → docs/bench-result.md
-pnpm check:api     # 외부 API 연결 확인 (키 필요)
+pnpm check:api     # 외부 API 연결 확인 (키 필요) — 카카오 키워드·카테고리, TMAP 도보·대중교통 포함
 pnpm compare:api   # 빠른 답변(basic) vs 꼼꼼하게 분석(pw) 비교
 ```

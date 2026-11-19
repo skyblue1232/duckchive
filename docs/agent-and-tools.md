@@ -20,6 +20,18 @@ START → analyze ─┬→ plan → execute → judge ─┬→ respond → END
 - **로깅 Agent**: 이벤트 구독 → SQLite(세션·run·seq 순서). 판정은 규칙, 진단은 `anomaly` 일 때만 LLM(분리 저장).
 - **LLM 호출 조건**: analyze(키 있을 때), plan(Tool 선택), worker 판단(조건 위), 진단(이상 시), smalltalk. 규칙으로 판단 가능한 곳은 호출 안 함.
 
+## 길찾기 · 주변 · 여행 코스 (카카오 로컬 + TMAP)
+| 의도 | 예시 | 필요한 조건 (없으면 되묻기) | 실행 (`domain/routes.py`) |
+|---|---|---|---|
+| `route_guide` | "홍대입구역에서 롤링홀까지 어떻게 가?", "이 코스 대중교통으로 얼마나 걸려?" | 출발·도착 장소, 또는 코스 문맥(+선택 출발지) | 장소 좌표(카카오) → 구간마다 1.2km 이하 도보(TMAP 보행) / 넘으면 대중교통(TMAP 대중교통) |
+| `nearby` | "롤링홀 근처 맛집 알려줘", (코스 문맥에서) "근처 카페" | 기준 장소, 또는 코스(마지막 장소 기준) | 기준 좌표 → 카카오 카테고리 검색(반경 800m, 거리순) |
+| `trip_suggest` | "성수 하루 코스 짜줘", "부산 여행 코스 추천해줘" | 지역 이름 | 지역 좌표 → 볼거리 2·카페 1·맛집 1 (후보가 모자라면 반경 2.5→8→20km) → 가까운 순서 + 맛집은 마지막 → 구간 이동 → '도감에 코스로 저장' 초안 |
+
+- 장소는 **이번 말에서만** 꺼낸다(지난 대화의 출발지가 섞이지 않게). 이동 수단·장소 종류는 이어 쓴다. GPS 위치는 쓰지 않으며 '현재 위치' 같은 말은 장소로 받지 않는다.
+- 같은 장소 좌표·같은 구간 경로는 `geo_cache`·`route_cache`(7일)에 저장해 외부 호출을 줄인다. 키가 생기면 예상값 캐시는 버리고 다시 조회한다.
+- 키가 없거나 대중교통 API 를 쓸 수 없으면 직선거리 기반 **예상** 시간(`estimated`)으로 답하고, 답변·화면에 '예상'이라고 알린다.
+- 이 의도들의 계획은 거리·캐시에 따라 실제로 부르는 Tool 이 달라 `plan_created.optional` 로 표시 → 로깅 Agent 는 '계획에 있으나 안 부름(PLAN_MISMATCH)'으로 보지 않는다(계획 밖 호출·반복 호출은 그대로 검사).
+
 ## 이벤트
 `run_start, step_start, step_end, llm_decision(decision/value/reason/source), plan_created, tool_request(tool,args,attempt), tool_result(ok,summary,elapsed_ms,cached), replan(n,kind,dropped,reason), worker_decision, agent_message, run_end` — 공통: `session_id, run_id, seq, ts`.
 
@@ -35,6 +47,9 @@ START → analyze ─┬→ plan → execute → judge ─┬→ respond → END
 | `notice_search` | 로컬(Chroma) | query*, event_id?, mission_id? | evidence[text,source,date,score], verdict(allow\|deny\|conflict\|unclear) | NO_INDEX, NO_EVIDENCE, INVALID_INPUT |
 | `calendar_list_events` | 로컬(Local/Google) | date* | events[title,start_time,end_time] | INVALID_INPUT, KEY_MISSING(Google) |
 | `calendar_register_plan` | 로컬(Local/Google) | plan_id* (제목·시각은 저장소에서 읽음) | event | NOT_FOUND, INVALID_INPUT |
+| `tmap_transit_route` | 외부(TMAP 대중교통) | from_lat*, from_lng*, to_lat*, to_lng* | minutes, walk_min, transfers, fare, legs[mode,label,minutes,from,to], source(tmap\|estimate) | INVALID_INPUT, NO_RESULT(`meta.reason`=too_close·long_distance·no_route, `meta.final`), KEY_* |
+| `kakao_category_search` | 외부(카카오 카테고리) | lat*, lng*, category*(cafe·food·tour·culture·subway), radius_m? | places[name,address,lat,lng,distance_m,category,url], category | INVALID_INPUT, NO_RESULT, KEY_* |
 
-- 값 연결: 후보 `performances[].id` → 상세 `performance_id`; 상세 `venue.lat/lng`·미션 좌표 → `tmap_walk_route`.
+- 값 연결: 후보 `performances[].id` → 상세 `performance_id`; 상세 `venue.lat/lng`·미션 좌표 → `tmap_walk_route`; `kakao_search_places` 좌표 → `tmap_transit_route`·`kakao_category_search`.
+- `meta.final=true`: 예상된 실패(가까워서 도보로 대신 등)라 Worker 가 LLM 재시도를 하지 않는다.
 - 등록·확장: `tools/<name>.py` 에 함수 + `registry.register(ToolSpec(...))`, `tools/__init__.py` 에 import. Agent에는 이름·설명·입력 스키마만 노출된다. 모델 판단이 필요 없는 작업(계획 저장·확정)은 Tool로 두지 않고 흐름이 직접 수행한다.

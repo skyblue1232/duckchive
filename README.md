@@ -24,7 +24,7 @@ cp .env.example .env                           # GMS_KEY 등 키 입력 (없어�
 cd ../frontend && cp .env.example .env         # 프론트 ↔ 백엔드 주소 (기본 127.0.0.1:8000)
 cd .. && pnpm dev:api                          # http://127.0.0.1:8000  (Swagger /docs)
 pnpm dev                                        # http://localhost:5173
-pnpm test:api                                  # 백엔드 테스트 (66개)
+pnpm test:api                                  # 백엔드 테스트 (83개)
 pnpm bench:api                                 # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
 
@@ -44,8 +44,8 @@ pnpm bench:api                                 # 트러블슈팅 전후 측정 �
 | 키 | 발급처 | 용도 |
 |---|---|---|
 | `KOPIS_API_KEY` | [KOPIS Open API](https://www.kopis.or.kr) 서비스키 | 공연 후보·회차·공연장 좌표 |
-| `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com/docs/ko/local/dev-guide) REST 키 | 장소 검색 |
-| `TMAP_APP_KEY` | [TMAP API](https://tmapapi.sktelecom.com) appKey | 보행 시간 |
+| `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com/docs/ko/local/dev-guide) REST 키 | 장소 검색 · 주변 카페/맛집/볼거리 |
+| `TMAP_APP_KEY` | [TMAP API](https://tmapapi.sktelecom.com) appKey (+ [대중교통 API](https://transit.tmapmobility.com/guide/procedure) 사용 신청) | 보행 시간 · 버스·지하철 경로 |
 | `GMS_KEY` | **SSAFY GMS** 에서 받은 키 하나만 넣으면 됨 (엔드포인트는 GMS 가 기본값) | 의도 분석·Tool 선택·Worker 판단·진단 |
 | `SECRET_KEY` | 임의의 긴 문자열 | 로그인 토큰 서명 (운영 시 필수 변경) |
 | `MEMBER_ONLY` / `CHAT_PER_HOUR` | 기본 `true` / `60` | 게스트·회원 구분, 회원당 시간당 AI 대화 상한 |
@@ -68,7 +68,8 @@ pnpm bench:api                                 # 트러블슈팅 전후 측정 �
 도감·홈·코스 만들기·커뮤니티 게시판이 모두 이 체계를 씁니다. 예전 6분류(생카 투어·성지순례·당일 챌린지·손민수·최애 조합·덕질 여행)로 저장된 데이터는 서버 시작 시 자동으로 새 체계로 바뀝니다.
 
 ## 기능 (필수 ● / 심화 ◆)
-- ● Tool 7종 등록(외부 API 툴 4 + 로컬 서버 툴 3), 공통 `ok/data | ok=false/error` 응답
+- ● Tool 9종 등록(외부 API 툴 6 + 로컬 서버 툴 3), 공통 `ok/data | ok=false/error` 응답
+- ● 카카오 로컬 + TMAP 연동: 코스 상세 **이동 경로**(구간마다 도보/버스·지하철, 출발지 지정, 교통비·환승, 카카오맵 길찾기 링크), 코스 만들기 **장소 검색**(좌표 저장), 토마 **길찾기·주변 장소·여행 코스 제안**(도감에 코스로 저장)
 - ● 메인 Agent: 분석 → 계획 → 실행 → 판단 → (재계획) → 응답 (LangGraph), 대화 맥락 유지, 재계획 상한 3
 - ● 이벤트 발행 + 로깅 Agent(LLM 없이 세션별 SQLite 저장), 로그 목록·상세·삭제(수정 API 없음)
 - ● 계획 저장·조회·수정·삭제, 같은 날 겹침은 저장하되 알림

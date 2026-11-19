@@ -3,7 +3,7 @@
 덕질 코스 도우미 **토마 Agent**(LangGraph)와 **커뮤니티**(로그인·게시판·댓글·코스 담기·랭킹·쪽지·WebSocket)를 제공하는 API 서버입니다.
 
 - 언어/프레임워크: Python 3.12 · FastAPI · LangGraph · Pydantic v2 · SQLite(WAL) · Chroma
-- 테스트: `pytest` 66개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket)
+- 테스트: `pytest` 83개 (Agent 시나리오 · Tool · 로깅 · 커뮤니티 · WebSocket · 길찾기/여행)
 - API 문서: 서버 실행 후 <http://127.0.0.1:8000/docs> (Swagger)
 
 ---
@@ -19,7 +19,7 @@ python -m venv .venv
 cp .env.example .env                              # 키가 없어도 예시 모드로 동작
 cd ..
 pnpm dev:api        # http://127.0.0.1:8000
-pnpm test:api       # 테스트 66개
+pnpm test:api       # 테스트 83개
 pnpm bench:api      # 트러블슈팅 전후 측정 → docs/bench-result.md
 ```
 
@@ -96,6 +96,14 @@ flowchart LR
 | Domain | `app/domain/*`, `app/community/*` | 코스·계획·실현 가능성 계산, 커뮤니티 규칙(익명 번호·점수·담기 연동) |
 | 관측 | `app/events/bus.py`, `agents/logging_agent.py` | 실행 이벤트 발행 → 로깅 Agent가 세션별 저장·규칙 판정(LLM 0회), 이상일 때만 LLM 진단을 **따로** 저장 |
 | 실시간 | `app/community/realtime.py` | user_id → 소켓 집합, 글 방(room) 구독, 동시 전송 + 끊긴 소켓 정리 |
+
+### 이동 · 주변 · 여행 (카카오 로컬 + TMAP)
+- **Tool**: `kakao_search_places`(장소→좌표), `kakao_category_search`(주변 카페·맛집·볼거리·문화시설·역), `tmap_walk_route`(도보), `tmap_transit_route`(버스·지하철: 시간·환승·요금·노선).
+- **`domain/routes.py`**: 미션 장소 좌표 확인(없으면 카카오 검색) → 구간마다 1.2km 이하는 도보, 넘으면 대중교통(`mode=auto`). 출발지(장소 이름) 지정 가능, GPS 는 받지 않는다. 외부 호출은 주입받은 `call` 로만 해서 API 는 바로, Agent 는 Worker 경유(이벤트·재시도)로 쓴다.
+- **캐시**: `geo_cache`(장소 좌표) · `route_cache`(구간 경로, 7일). 같은 코스 경로를 다시 열면 외부 API 를 다시 부르지 않는다.
+- **예상값**: 키가 없거나 대중교통 API 가 실패하면 직선거리 기반 예상 시간(`estimated: true`)으로 답하고 화면·답변에 '예상'이라고 표시한다. 대중교통 API 는 TMAP 에서 별도 사용 신청이 필요할 수 있다(`pnpm check:api` 로 확인).
+- **API(회원 전용)**: `GET /api/courses/{id}/route?mode=auto|walk|transit&origin=` · `GET /api/routes?from=&to=&mode=` · `GET /api/places/search?q=` · `GET /api/places/nearby?lat=&lng=&category=` · `GET /api/trips/suggest?area=`
+- **토마 의도**: `route_guide` · `nearby` · `trip_suggest` — [docs/agent-and-tools.md](../docs/agent-and-tools.md) 참고.
 
 ### 커뮤니티 흐름
 - **카테고리 체계**: `app/domain/categories.py` — 대분류 `tour·challenge·course·dukku` → 소분류. 코스 문서에 `category/subcategory`(+ 챌린지 `duration_label`)를 저장하고, 예전 6분류 값은 `normalize()`와 시작 시 `migrate_categories()`로 바꿉니다. `GET /api/courses?category=&sub=`.
@@ -290,8 +298,8 @@ app/
   config.py          환경 변수 (비밀값은 env 로만)
   db.py              스키마·인덱스·WAL·마이그레이션
   agents/            nlu · planner · worker · engine(LangGraph) · responder · memory · logging_agent · llm
-  tools/             base(레지스트리) · kopis · places(kakao/tmap) · geo · notices(RAG) · calendar · http
-  domain/            categories(대분류·소분류) · courses · plans · feasibility
+  tools/             base(레지스트리) · kopis · places(kakao 검색/tmap 도보) · transit(tmap 대중교통·kakao 카테고리) · geo · notices(RAG) · calendar · http
+  domain/            categories(대분류·소분류) · courses · plans · feasibility · routes(동선·길찾기·주변·여행 제안)
   community/         auth · posts · library(코스 담기) · messages · realtime(Hub) · seed
   routers/           chat · plans · courses · logs · meta · auth · community · messages · ws
 scripts/             check_connections · compare_modes · bench_troubleshooting

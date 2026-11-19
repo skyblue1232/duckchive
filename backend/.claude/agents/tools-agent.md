@@ -13,3 +13,5 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 - 장소 이름이 같다는 이유로 행사와 연결하지 않는다(주소 대조는 engine 에서).
 - 외부 호출은 `http.request`만 사용(키·원본 오류 비노출). 새 Tool 은 정상/빈 입력/키 오류 테스트 필수.
 - 출처·이용 조건은 `docs/api-sources.md` 에 기록.
+
+- 이동·주변: `tmap_transit_route`(가까우면 `NO_RESULT`+`meta.final`·`reason=too_close` 로 도보에 넘김), `kakao_category_search`. 키가 없으면 직선거리 예상값(`meta.demo`), 실제 응답 해석은 응답을 흉내 내는 테스트로 고정(`test_travel.py`).

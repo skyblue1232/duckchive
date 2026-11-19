@@ -12,3 +12,5 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 - 제약 식: 출발 한계 = 입장 − 마지막→공연장 도보 − 여유. 이미 확보한 결과는 facts/캐시로 재사용.
 - Memory: 조건·직전 제안 요약·ID 만. Tool 원본 응답 보관 금지.
 - 모든 단계는 `Emitter` 로 이벤트 발행(의도 분류에는 reason 포함).
+
+- 길찾기·주변·여행 의도(`route_guide`·`nearby`·`trip_suggest`): 장소는 이번 말에서만, 실행은 `domain/routes.py` 를 Worker 경유 `call` 로. 계획은 `optional` 로 알려 로깅 Agent 가 미실행을 이상으로 보지 않게 한다. 응답은 `travel_responder.py`.
