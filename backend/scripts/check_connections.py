@@ -31,6 +31,14 @@ def show(label: str, res: dict) -> None:
 show("KOPIS 공연 목록", registry.call("kopis_search_performances", {"keyword": "콘서트"}))
 show("카카오 로컬 키워드 검색", registry.call("kakao_search_places", {"query": "올림픽공원"}))
 show("TMAP 보행자 경로", registry.call("tmap_walk_route", {"from_lat": 37.5100, "from_lng": 127.1100, "to_lat": 37.5205, "to_lng": 127.1270}))
+show("카카오 로컬 카테고리(카페) 검색", registry.call("kakao_category_search", {"lat": 37.5521, "lng": 126.9217, "category": "cafe"}))
+r = registry.call("tmap_transit_route", {"from_lat": 37.5572, "from_lng": 126.9245, "to_lat": 37.5446, "to_lng": 127.0557})
+show("TMAP 대중교통 경로 (홍대입구역 → 성수역)", r)
+if r["ok"]:
+    d = r["data"]
+    print(f"      {d['minutes']}분 · 환승 {d['transfers']}번 · {d.get('fare')}원 · " + " → ".join(lg["label"] for lg in d["legs"]))
+elif r["error"]["code"] == "KEY_INVALID":
+    print("      대중교통 API 는 TMAP 에서 별도로 '대중교통' 상품 사용 신청이 필요할 수 있어요. 그 전까지는 직선거리 예상값으로 동작해요.")
 
 if llm.available():
     out = llm.select_tools("Tool 설명만 보고 필요한 Tool을 호출해라.", "포토존에서 영상도 찍어도 돼? (행사 EV-DEMO-01)",

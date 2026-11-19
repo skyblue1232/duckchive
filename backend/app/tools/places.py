@@ -17,8 +17,10 @@ def search_places(query: str, lat: float | None = None, lng: float | None = None
     if not settings.kakao_key:
         if not settings.demo_mode:
             return fail(KEY_MISSING, "KAKAO_REST_API_KEY가 설정되지 않았어요. backend/.env를 확인해 주세요.")
+        q = query.replace(" ", "")
         hits = [{"name": n, "address": v["address"], "road_address": v["address"], "lat": v["lat"], "lng": v["lng"],
-                 "url": None} for n, v in seed.PLACES.items() if n in query or query in n]
+                 "url": None} for n, v in seed.PLACES.items()
+                if n.replace(" ", "") in q or q in n.replace(" ", "") or q in v["address"].replace(" ", "")]
         if not hits:
             return fail(NO_RESULT, f"'{query}' 검색 결과가 없어요.")
         return ok({"places": hits}, demo=True)
