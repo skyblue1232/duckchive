@@ -1,11 +1,32 @@
 <script setup>
+import { usePxToast } from '@duckchive/design'
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { api } from '../api/client'
+import RouteLegs from './RouteLegs.vue'
 import { devMode } from '../lib/devmode'
 
 const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean })
 const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry'])
 const d = computed(() => props.msg.data || {})
 const openBasis = ref(false)
+const router = useRouter()
+const toast = usePxToast()
+const savingTrip = ref(false)
+const savedTrip = ref(null)
+/** 토마가 제안한 여행 코스를 도감에 내 코스로 저장 */
+async function saveTrip() {
+  savingTrip.value = true
+  try {
+    savedTrip.value = await api.createCourse(d.value.trip_draft)
+    toast.ok('도감에 코스로 저장했어요')
+  } catch (e) {
+    toast.err(e.message)
+  } finally {
+    savingTrip.value = false
+  }
+}
+const tripPoints = computed(() => (d.value.trip?.stops || []).map((s) => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng })))
 const tl = computed(() => d.value.timeline)
 const followups = computed(() => {
   if (!props.latest || !d.value.proposal) return []
@@ -77,6 +98,36 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           <PxButton v-if="d.show_card" size="sm" tone="mint" icon="globe" @click="emit('showcard', d.show_card)">보여주기 카드로 물어보기</PxButton>
         </PxCard>
 
+        <!-- 길찾기 -->
+        <PxCard v-if="d.route?.legs?.length" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">이동 경로 <PxChip small tone="mint">총 {{ d.route.total_min }}분</PxChip></b>
+            <span v-if="d.route.total_fare" class="dk-small">교통비 약 {{ d.route.total_fare.toLocaleString() }}원</span></div>
+          <RouteLegs :legs="d.route.legs" :points="d.route.points || [{ ...d.route.origin, id: 'from' }, { ...d.route.dest, id: 'to' }]" />
+        </PxCard>
+
+        <!-- 주변 장소 -->
+        <PxCard v-if="d.nearby?.places?.length" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">{{ d.nearby.anchor_label }} 근처 <PxChip small tone="yellow">{{ d.nearby.category }}</PxChip></b></div>
+          <ol class="near">
+            <li v-for="p in d.nearby.places.slice(0, 5)" :key="p.name + p.lat">
+              <span class="dk-ko"><b>{{ p.name }}</b><small class="dk-muted"> · {{ p.distance_m }}m</small></span>
+              <a v-if="p.url" :href="p.url" target="_blank" rel="noopener" class="dk-small near__link">자세히 ›</a>
+              <a v-else :href="`https://map.kakao.com/link/map/${encodeURIComponent(p.name)},${p.lat},${p.lng}`" target="_blank" rel="noopener" class="dk-small near__link">지도 ›</a>
+            </li>
+          </ol>
+        </PxCard>
+
+        <!-- 여행 코스 제안 -->
+        <PxCard v-if="d.trip?.stops?.length" tone="white" small class="blk">
+          <div class="blk__head"><b class="dk-pixel">{{ d.trip.area }} 하루 코스 <PxChip small tone="yellow">{{ d.trip.stops.length }}곳</PxChip></b>
+            <span class="dk-small">약 {{ Math.round(d.trip.day_min / 6) / 10 }}시간</span></div>
+          <RouteLegs v-if="d.trip.legs.length" :legs="d.trip.legs" :points="tripPoints" />
+          <div class="meta-row" style="margin-top: 8px">
+            <PxButton v-if="!savedTrip" size="sm" tone="tomato" icon="bookmark" :loading="savingTrip" @click="saveTrip">도감에 코스로 저장</PxButton>
+            <PxButton v-else size="sm" icon="next" @click="router.push(`/course/${savedTrip.id}`)">저장한 코스 보기</PxButton>
+          </div>
+        </PxCard>
+
         <!-- 근거/판단 기준 -->
         <div v-if="d.basis?.length" class="blk">
           <button class="dk-chip dk-chip--sm" @click="openBasis = !openBasis"><PxIcon :name="openBasis ? 'up' : 'down'" :size="10" />판단 근거 {{ d.basis.length }}</button>
@@ -105,6 +156,9 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
 </template>
 
 <style scoped>
+.near { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.near li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.near__link { color: var(--dk-ink-soft); white-space: nowrap; text-decoration: none; font-family: var(--dk-font-pixel); }
 .msg { display: flex; gap: 8px; margin: 14px 0; align-items: flex-start; }
 .msg--user { justify-content: flex-end; }
 .msg__col { display: flex; flex-direction: column; gap: 8px; max-width: min(86%, 560px); align-items: flex-start; }

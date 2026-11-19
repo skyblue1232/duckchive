@@ -13,6 +13,7 @@ const TOOL = {
   kopis_search_performances: '공연 일정 찾기', kopis_get_performance_detail: '공연 회차·공연장 확인',
   kakao_search_places: '장소 위치 찾기', tmap_walk_route: '이동 시간 계산', notice_search: '주최 공지 확인',
   calendar_list_events: '내 일정과 겹치는지 확인', calendar_register_plan: '캘린더에 등록',
+  tmap_transit_route: '버스·지하철 경로 찾기', kakao_category_search: '주변 장소 찾기',
 }
 const JUDGE = { ok: '모두 시간 안에 가능해요', infeasible: '시간이 조금 부족해요', limit: '더 줄이기 어려워요', hold: '확인이 필요한 곳이 있어요',
   clarify: '조건을 더 여쭤봐야 해요', done: '확인했어요', reduce: '요청대로 줄였어요', blocked: '꼭 갈 곳만 남았어요', no_session: '그날은 공연이 없어요', none: '남은 미션이 없어요' }
@@ -29,7 +30,7 @@ const friendly = computed(() => {
     const p = e.payload || {}
     if (e.type === 'step_start' && p.step === 'analyze') push('analyze', '질문 이해하기')
     else if (e.type === 'tool_request') push(p.tool, TOOL[p.tool] || '정보 찾기')
-    else if (e.type === 'tool_result' && !p.ok) push(p.tool, TOOL[p.tool] || '정보 찾기', { state: 'warn', note: '일부를 가져오지 못했어요' })
+    else if (e.type === 'tool_result' && !p.ok && !p.expected) push(p.tool, TOOL[p.tool] || '정보 찾기', { state: 'warn', note: '일부를 가져오지 못했어요' })
     else if (e.type === 'step_end' && p.step === 'judge') push('judge', '시간 맞춰 보기', { note: JUDGE[p.status] || '' })
     else if (e.type === 'replan' ) push('replan', p.n ? `코스 다시 짜기 (${p.n}번째)` : '요청대로 미션 줄이기', { state: 'redo' })
     else if (e.type === 'step_start' && p.step === 'respond') push('respond', '답변 정리하기')
