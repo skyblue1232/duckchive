@@ -206,6 +206,10 @@ export const SPRITES = {
   reply: S(['..c.....', '.cc.....', 'cccccc..', '.cc...c.', '..c....c', '.......c', '.......c']),
   mountain: S(['...c....', '..ccc...', '..ccc.c.', '.ccccccc', '.ccccccc', 'cccccccc', 'cccccccc']),
   fire: S(['...c....', '..cc..c.', '..ccc.c.', '.cccccc.', 'ccc..ccc', 'cc....cc', '.cccccc.']),
+  walk: S(['...cc...', '...cc...', '..cccc..', '.c.cc.c.', '...cc...', '..c..c..', '.cc..cc.']),
+  bus: S(['.cccccc.', 'cccccccc', 'c.c..c.c', 'cccccccc', 'cccccccc', 'c.cccc.c', '.c....c.']),
+  train: S(['..cccc..', '.cccccc.', '.c.cc.c.', '.cccccc.', '.cccccc.', '..c..c..', '.c....c.']),
+  route: S(['cc......', 'cc..cccc', '....c...', '..ccc...', '..c.....', 'ccc..cc.', '.....cc.']),
   list: S(['cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc', 'cc.cccccc', '.........', 'cc.cccccc']),
 }
 
