@@ -73,7 +73,7 @@ class Worker:
         res = registry.call(task.tool, args)
         self.em.emit(ev.TOOL_RESULT, task_id=task.id, tool=task.tool, ok=res.get("ok"), cached=False,
                      summary=summarize(res), elapsed_ms=res.get("meta", {}).get("elapsed_ms"), attempt=attempt,
-                     error=res.get("error"), demo=res.get("meta", {}).get("demo"))
+                     error=res.get("error"), demo=res.get("meta", {}).get("demo"), expected=res.get("meta", {}).get("final"))
         self.cache[key] = res
         return res
 
@@ -84,7 +84,9 @@ class Worker:
         out = {"task_id": task.id, "tool": task.tool, "attempts": 1, "skipped": False, "change_request": None}
         while not res.get("ok"):
             code = res["error"]["code"]
+            # meta.final: Tool 이 '예상된 결과'라고 표시한 실패(예: 너무 가까워 도보로 대신) → 재시도하지 않는다
             if (not self.use_llm or code in FATAL or code not in RETRYABLE or res.get("meta", {}).get("missing_required")
+                    or res.get("meta", {}).get("final")
                     or attempt > settings.worker_retry_limit):
                 break
             decision = self._decide(task, args, res)

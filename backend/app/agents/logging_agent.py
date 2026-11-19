@@ -19,7 +19,8 @@ from ..events import bus as ev
 from . import llm
 
 log = logging.getLogger("duckchive.logging_agent")
-TOOL_INTENTS = {"plan_before_show", "adjust_course", "check_next_week", "notice_qa", "live_replan", "register_calendar"}
+TOOL_INTENTS = {"plan_before_show", "adjust_course", "check_next_week", "notice_qa", "live_replan", "register_calendar",
+                "route_guide", "nearby", "trip_suggest"}
 
 
 def _g(e, key):
@@ -63,8 +64,10 @@ def evaluate_events(events: list, final: bool = True) -> dict:
         clarified = any(e["type"] == ev.STEP_END and e["payload"].get("step") == "analyze" and e["payload"].get("clarification")
                         for e in evs)
         done_tools = {e["payload"]["tool"] for e in evs if e["type"] in (ev.TOOL_REQUEST, ev.TOOL_RESULT)}
+        # 조건부 Tool(경로·캐시에 따라 부를 수도 안 부를 수도 있는 것)은 '실행 안 됨'을 이상으로 보지 않는다
+        optional = set(plan_ev["payload"].get("optional") or [])
         if final and not clarified:
-            for s in planned - done_tools:
+            for s in planned - done_tools - optional:
                 findings.append({"code": "PLAN_MISMATCH", "message": f"계획에 있던 {s}이(가) 실행되지 않았어요.", "seq": []})
     return {"status": "anomaly" if findings else "ok", "findings": findings, "counts": dict(types)}
 
