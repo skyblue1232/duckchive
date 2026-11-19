@@ -85,6 +85,12 @@ CREATE TABLE IF NOT EXISTS messages (
   receiver_id TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, receiver_id, id);
 CREATE INDEX IF NOT EXISTS idx_messages_receiver ON messages(receiver_id, read_at);
+
+-- 이동·장소 캐시 (외부 API 호출 수 절약) ------------------------------------
+CREATE TABLE IF NOT EXISTS geo_cache (
+  query TEXT PRIMARY KEY, name TEXT, address TEXT, lat REAL, lng REAL, source TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS route_cache (
+  key TEXT PRIMARY KEY, data TEXT NOT NULL, source TEXT NOT NULL, created_at TEXT NOT NULL);
 """
 
 # 이미 만들어진 DB 파일에 새 컬럼을 붙인다 (컬럼이 있으면 무시)
