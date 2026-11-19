@@ -49,12 +49,13 @@ async function remove(p) {
       <section v-for="[date, list] in groups" :key="date" class="section" style="margin-top: 16px">
         <div class="section__head"><h2 class="dk-subtitle">{{ fmtDate(date) }}</h2></div>
         <div class="dk-stack">
-          <PxCard v-for="p in list" :key="p.id" press :tone="p.progress.origin_complete || p.progress.personal_complete ? 'pink' : 'white'" @click="router.push(`/plans/${p.id}`)">
+          <PxCard v-for="p in list" :key="p.id" press :tone="p.progress.origin_complete || p.progress.personal_complete ? 'pink' : 'white'" class="plan-card" @click="router.push(`/plans/${p.id}`)">
+            <PxStamp v-if="p.progress.origin_complete" text="성덕" class="big-stamp" aria-label="성덕 달성" />
             <div class="dk-row" style="align-items: flex-start">
               <div class="dk-grow dk-ko">
                 <div class="meta-row"><PxChip small tone="yellow"><PxIcon name="clock" :size="10" />{{ fmtRange(p.start_time, p.end_time) }}</PxChip>
                   <PxChip v-if="lib.conflicts.has(p.id)" small tone="coral"><PxIcon name="warn" :size="10" />시간 겹침</PxChip>
-                  <PxStamp v-if="p.progress.origin_complete" text="성덕" /></div>
+</div>
                 <h3 class="course-card__title">{{ p.title }}</h3>
               </div>
               <PxButton size="sm" tone="ghost" icon-only label="삭제" icon="trash" @click.stop="remove(p)" />
@@ -69,3 +70,24 @@ async function remove(p) {
     </template>
   </div>
 </template>
+
+<style scoped>
+.plan-card { position: relative; overflow: hidden; }
+/* 완주한 일정: 카드 한가운데 '성덕' 도장이 쾅 찍힌 느낌 */
+.big-stamp {
+  position: absolute; left: 50%; top: 50%; z-index: 1; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  font-size: 44px; padding: 6px 26px; border-width: 6px; letter-spacing: .12em;
+  box-shadow: inset 0 0 0 3px var(--dk-tomato); outline: 3px solid var(--dk-tomato); outline-offset: 4px;
+  opacity: .82; mix-blend-mode: multiply;
+  animation: stamp-in .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.big-stamp :deep(svg), .big-stamp :deep(img) { width: 36px; height: 36px; }
+:global([data-theme="dark"]) .big-stamp { mix-blend-mode: normal; }
+@keyframes stamp-in {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); }
+  70% { opacity: .9; transform: translate(-50%, -50%) rotate(-12deg) scale(.94); }
+  100% { opacity: .82; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .big-stamp { animation: none; } }
+</style>
