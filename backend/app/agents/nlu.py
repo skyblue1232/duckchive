@@ -25,6 +25,8 @@ def _clean_place(w: str | None) -> str | None:
         return None
     w = w.strip(" ?!.,~")
     for _ in range(2):
+        if len(w) <= 3 and w.endswith("로") and not w.endswith("으로"):   # 종로·을지로 같은 지명은 조사 '로'가 아니다
+            break
         w = _PARTICLE.sub("", w).strip()
     return None if (len(w) < 2 or w in _STOPWORDS) else w
 
@@ -40,6 +42,9 @@ def parse_route_places(text: str) -> tuple[str | None, str | None]:
 
 def parse_anchor(text: str) -> str | None:
     m = re.search(r"(\S+?)\s*(?:근처|주변|가까이|가까운\s*곳)", text)
+    if m:
+        return _clean_place(m[1])
+    m = re.match(r"\s*(\S+?)\s+(?:\S+\s+)?(?:카페|커피|디저트|맛집|밥집|식당|술집|전시|박물관|미술관)", text)
     return _clean_place(m[1]) if m else None
 
 
@@ -51,7 +56,7 @@ def parse_category(text: str) -> str | None:
 
 
 def parse_area(text: str) -> str | None:
-    m = re.search(r"(\S+?)\s*(?:에서|쪽|근처|으로|로)?\s*(?:당일치기|반나절|하루\s*코스|하루|여행|데이트|놀\s*(?:곳|코스|만한)|코스\s*(?:추천|짜))", text)
+    m = re.search(r"(\S+)\s+(?:당일치기|반나절|하루\s*코스|하루|여행|데이트|놀\s*(?:곳|코스|만한)|놀거리|볼거리|할거리|갈\s*만한|가볼\s*만한|코스|일정\s*(?:추천|짜))", text)
     return _clean_place(m[1]) if m else None
 
 
@@ -188,10 +193,12 @@ def classify_intent(text: str, has_plan: bool, has_proposal: bool) -> tuple[str,
     # 길찾기·주변·여행 (공연 전 동선 계산보다 먼저 본다)
     if re.search(r"근처|주변|가까운", text) and parse_category(text):
         return "nearby", "장소 근처의 카페·맛집 등을 찾는 요청"
+    if parse_category(text) in ("cafe", "food", "culture") and re.search(r"추천|알려|어디|찾아|있어|뭐\s*있", text)             and parse_anchor(text) and not re.search(r"공연\s*전|입장", text):
+        return "nearby", "지역의 카페·맛집 등을 찾는 요청"
     if re.search(r"어떻게\s*가|가는\s*(길|법|방법)|가려면|대중교통|지하철|버스|전철|몇\s*분\s*걸|얼마나\s*걸|"
                  r"이동\s*(시간|경로|방법|동선)|동선\s*(알려|어때)|길\s*(찾|알려)|환승|교통", text):
         return "route_guide", "장소 사이 이동 방법·시간을 묻는 요청"
-    if re.search(r"여행|당일치기|반나절|하루\s*코스|놀\s*(곳|코스|만한)|데이트\s*코스|(코스|동선)\s*(추천|짜)", text)             and not re.search(r"공연\s*전|입장", text) and parse_area(text):
+    if re.search(r"여행|당일치기|반나절|하루\s*(코스|일정)|놀\s*(곳|코스|만한)|놀거리|볼거리|할거리|갈\s*만한|가볼\s*만한|데이트|(코스|동선|일정)\s*(추천|짜)|어디\s*(가|갈|놀)", text)             and not re.search(r"공연\s*전|입장", text) and parse_area(text):
         return "trip_suggest", "지역 이름으로 하루 코스를 제안해 달라는 요청"
     if re.search(r"찍어도|촬영|영상|삼각대|방명록.*(써|돼)|운영\s*시간|몇\s*시까지\s*열|특전.*(뭐|언제|몇)|돼\??$|되나요|되나\?", text):
         return "notice_qa", "행사·장소 규칙을 묻는 질문"

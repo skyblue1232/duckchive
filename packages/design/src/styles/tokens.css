@@ -107,3 +107,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --dk-step: linear; }
 }
+
+/* 웹(데스크톱)에서는 본문 폭을 넓힌다 */
+@media (min-width: 900px) { :root { --dk-content-max: 860px; } }
+@media (min-width: 1280px) { :root { --dk-content-max: 1040px; } }

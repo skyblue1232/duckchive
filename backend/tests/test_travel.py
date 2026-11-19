@@ -181,3 +181,16 @@ def test_places_api_member_only(client, guest):
     assert r["points"][0]["name"] == "홍대입구역" and all(lg["mode"] in ("walk", "same") for lg in r["legs"])
     assert client.get("/api/courses/course-hanroro-hongdae/route?origin=없는장소쿠쿠").status_code == 404
     assert client.get("/api/places/search?q=없는장소쿠쿠").json()["places"] == []
+
+
+@pytest.mark.parametrize("text,intent,key,val", [
+    ("종로 갈만한 곳 추천해줘", "trip_suggest", "area", "종로"),
+    ("을지로 놀거리 알려줘", "trip_suggest", "area", "을지로"),
+    ("연남동 하루 일정 짜줘", "trip_suggest", "area", "연남동"),
+    ("이번 주말 홍대 데이트 코스", "trip_suggest", "area", "홍대"),
+    ("해운대 맛집 추천해줘", "nearby", "anchor", "해운대"),
+    ("망원 카페 어디가 좋아?", "nearby", "anchor", "망원"),
+])
+def test_travel_intents_free_phrasing(text, intent, key, val):
+    r = nlu.analyze_rules(text, TODAY, False, False, [])
+    assert r["intent"] == intent and r["conditions"].get(key) == val

@@ -1,6 +1,6 @@
 /* 앱 전용 스타일 (공통 토큰/컴포넌트는 @duckchive/design) */
 .page { width: 100%; max-width: var(--dk-content-max); margin: 0 auto; padding: 0 var(--dk-4) var(--dk-6); }
-.page--wide { max-width: 980px; }
+.page--wide { max-width: max(980px, var(--dk-content-max)); }
 .section { margin-top: var(--dk-6); }
 .section__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--dk-3); }
 .section__more { font-family: var(--dk-font-pixel); font-size: 13px; color: var(--dk-ink-soft); }
@@ -27,7 +27,7 @@
 
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; }
 .kv dt { color: var(--dk-ink-soft); } .kv dd { margin: 0; }
-.pill-scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--dk-4) 10px; margin: 0 calc(var(--dk-4) * -1); }
+.pill-scroll { display: flex; gap: 8px; overflow-x: auto; scroll-padding-inline: var(--dk-4); scrollbar-width: none; padding: 4px var(--dk-4) 10px; margin: 0 calc(var(--dk-4) * -1); }
 .pill-scroll::-webkit-scrollbar { display: none; }
 .pill-scroll > * { flex: none; }
 .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }

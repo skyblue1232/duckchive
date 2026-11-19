@@ -42,7 +42,7 @@ img { max-width: 100%; display: block; }
 .dk-stack { display: flex; flex-direction: column; gap: var(--dk-3); }
 .dk-row { display: flex; align-items: center; gap: var(--dk-2); }
 .dk-grow { flex: 1; min-width: 0; }
-.dk-scroll-x { display: flex; gap: var(--dk-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px var(--dk-4) 8px; margin: 0 calc(var(--dk-4) * -1); }
+.dk-scroll-x { display: flex; gap: var(--dk-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--dk-4); scrollbar-width: none; padding: 2px var(--dk-4) 8px; margin: 0 calc(var(--dk-4) * -1); }
 .dk-scroll-x::-webkit-scrollbar { display: none; }
 .dk-scroll-x > * { scroll-snap-align: start; flex: none; }
 .dk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
