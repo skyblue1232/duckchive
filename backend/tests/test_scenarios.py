@@ -41,7 +41,7 @@ def test_replan_limit_reached():
     settings.replan_limit = 1
     r = ask("토요일 16시 50분부터 움직여. 리센느 공연 전에 어디까지 갈 수 있어? 17:30 입장")
     assert r["limit_reached"] and r["judgement"] == "limit"
-    assert r["replans"] == 1 and "상한" in r["reply"]
+    assert r["replans"] == 1 and "최대 횟수" in r["reply"]       # 상한 도달 사유를 쉬운 말로
     assert r["verdict"]["verdict"]["status"] == "anomaly"      # 과다 재계획으로 판정
     assert any(f["code"] == "EXCESSIVE_REPLAN" for f in r["verdict"]["verdict"]["findings"])
 

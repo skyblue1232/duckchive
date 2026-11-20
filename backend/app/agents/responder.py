@@ -35,7 +35,7 @@ def _basis_for(facts: dict, tl: dict | None, cond: dict) -> list[dict]:
         b.append({"label": "입장 마감", "value": cond["entry_time"], "source": "사용자 입력"})
     if cond.get("start_time"):
         b.append({"label": "출발 가능", "value": cond["start_time"], "source": "사용자 입력"})
-    b.append({"label": "사용자 여유", "value": f"{cond.get('margin_min', 10)}분", "source": "사용자 설정"})
+    b.append({"label": "여유 시간", "value": f"{cond.get('margin_min', 10)}분", "source": "사용자 설정"})
     d = facts.get("detail")
     if d:
         so = (d.get("sessions_on_date") or {}).get("times")
@@ -149,8 +149,8 @@ def _plan(run, s, base) -> dict:
     if st == "none":
         return {**base, "reply": "남은 미션이 없어요. 담아 둔 미션이 모두 끝났거나 제외됐어요.", "judgement": "none"}
     if st in ("limit", "blocked"):
-        why = (f"재계획 {s['replans']}번(상한)을 했지만" if st == "limit" else "고정한 미션만 남아 더 줄일 수 없는데")
-        txt = (f"{why} {tl['formula']} 안에 들어오지 못해요. 마지막 미션을 마치는 시각 {tl['last_finish']}가 출발 한계 "
+        why = (f"코스를 최대 횟수({s['replans']}번)까지 다시 짜 봤지만" if st == "limit" else "고정한 미션만 남아 더 줄일 수 없는데")
+        txt = (f"{why} {tl['formula']} 안에 들어오지 못해요. 마지막 미션을 마치는 시각 {tl['last_finish']}가 늦어도 나와야 할 시각 "
                f"{tl['last_departure_limit']}를 {abs(tl['slack_min'])}분 넘겨요. 입장 시각이나 출발 시각, 고정 미션을 조정해 볼까요?")
         return {**base, "reply": txt + est_txt, "judgement": st, "limit_reached": st == "limit",
                 "feasible": tl["timeline"], "timeline": _tl_view(tl)}
@@ -162,7 +162,7 @@ def _plan(run, s, base) -> dict:
     parts = []
     if intent == "live_replan":
         parts.append(f"남은 미션 {len(names)}곳을 지금({tl['start']}) 기준으로 다시 짰어요."
-                     + (f" 현재 미션 대기 {cond['wait_min']}분은 사용자 제보로 반영했어요." if cond.get("wait_min") else ""))
+                     + (f" 알려 주신 대기 {cond['wait_min']}분(사용자 제보)을 반영했어요." if cond.get("wait_min") else ""))
     elif intent == "adjust_course":
         b = s.get("before")
         parts.append(f"고정 미션({_pin_names(course, s)})은 두고 {len(s['dropped'])}곳을 줄였어요." if s.get("dropped") else "요청대로 코스를 다시 짰어요.")
