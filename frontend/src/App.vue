@@ -6,6 +6,7 @@ import MemberGate from './components/MemberGate.vue'
 import { useAccess } from './lib/access'
 import { useAppStore } from './stores/app'
 import { useAuthStore } from './stores/auth'
+import { useChatStore } from './stores/chat'
 import { useInboxStore } from './stores/inbox'
 
 const route = useRoute()
@@ -13,6 +14,7 @@ const router = useRouter()
 const app = useAppStore()
 const auth = useAuthStore()
 const inbox = useInboxStore()
+const chat = useChatStore()
 const access = useAccess()
 /** 게스트가 회원 전용 화면에 오면 화면 대신 안내를 띄운다. 저장된 토큰을 확인하는 동안은 띄우지 않는다. */
 const gate = (r) => ((auth.ready || !auth.token) ? access.gateFor(r) : null)
@@ -38,7 +40,10 @@ router.beforeEach((to, from) => {
 
 function select(id) {
   if (route.meta.tab === id && route.path === paths[id]) window.scrollTo({ top: 0, behavior: 'smooth' })
-  else router.push(paths[id])
+  else {
+    if (id === 'chat') chat.open()          // 탭바로 들어오면 늘 '일반 채팅'부터
+    router.push(paths[id])
+  }
 }
 
 onMounted(() => {

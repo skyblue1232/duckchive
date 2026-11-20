@@ -65,6 +65,26 @@ export const QUICK_PROMPTS = [
   '포토존에서 영상도 찍어도 돼?',
 ]
 
+/**
+ * 토마 대화 탭. 탭마다 대화가 따로 이어진다.
+ *  general  일반 채팅 — 어디서 들어와도 기본. 바로 답한다 (서버 mode=basic)
+ *  deep     깊게 탐색하기 — 할 일을 나눠 찾아보고, 한 번 더 확인한 뒤 답한다 (서버 mode=pw)
+ */
+export const CHAT_TABS = {
+  general: {
+    label: '일반 채팅', icon: 'chat', mode: 'basic',
+    intro: '궁금한 걸 편하게 물어보세요. 바로 답해 드릴게요.',
+    placeholder: '토마에게 물어보기',
+    prompts: ['롤링홀 근처 맛집 알려줘', '홍대입구역에서 롤링홀까지 어떻게 가?', '성수 하루 코스 짜줘', '포토존에서 영상도 찍어도 돼?'],
+  },
+  deep: {
+    label: '깊게 탐색하기', icon: 'search', mode: 'pw',
+    intro: '공연 시간·이동 시간·공지를 하나씩 찾아 맞춰 보고, 한 번 더 확인한 뒤 답해요. 조금 더 걸려요.',
+    placeholder: '자세히 알고 싶은 걸 적어 주세요',
+    prompts: ['공연 전에 어디까지 갈 수 있어?', '포토존은 꼭 가고 한 곳만 줄여 줘', '이 코스 다음 주에도 할 수 있어?', '성수 하루 코스 짜줘'],
+  },
+}
+
 /** 커뮤니티 게시판 표시 정보 (백엔드 boards 와 같은 id). */
 export const BOARDS = {
   course: { label: '코스', icon: 'list', tone: 'yellow', type: 'course' },

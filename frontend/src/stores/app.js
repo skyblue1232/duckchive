@@ -5,10 +5,11 @@ import { api } from '../api/client'
 export const useAppStore = defineStore('app', () => {
   const meta = ref(null)
   const online = ref(true)
-  // AI 동작 설정: basic(단일 흐름) | pw(Planner·Worker + 로깅 Agent 검증), Worker LLM 판단 on/off
-  const settings = ref({ mode: 'pw', workerLlm: true })
+  // 답변 방식은 대화 탭(일반 채팅=basic / 깊게 탐색하기=pw)이 정한다. 여기에는 개발자용 Worker LLM 판단 on/off 만.
+  const settings = ref({ workerLlm: true })
   try {
-    Object.assign(settings.value, JSON.parse(localStorage.getItem('duckchive:ai') || '{}'))
+    const { workerLlm } = JSON.parse(localStorage.getItem('duckchive:ai') || '{}')
+    if (typeof workerLlm === 'boolean') settings.value.workerLlm = workerLlm
   } catch { /* 기본값 */ }
 
   async function loadMeta() {

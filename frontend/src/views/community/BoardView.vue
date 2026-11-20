@@ -62,7 +62,7 @@ function write() {
     </PxNavBar>
     <div class="board-tools">
       <PxSegmented v-model="sort" :options="[{ value: 'latest', label: '최신순' }, { value: 'popular', label: '점수순' }]" />
-      <AskTomaButton size="sm" mode="basic" :label="`${meta.label} 게시판`" />
+      <AskTomaButton size="sm" :label="`${meta.label} 게시판`" />
       <form class="board-search" role="search" @submit.prevent="load(true)">
         <input v-model="q" class="dk-input" placeholder="제목·내용 검색" aria-label="게시글 검색" />
         <PxButton type="submit" icon="search" icon-only label="검색" />

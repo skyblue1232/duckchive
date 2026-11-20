@@ -26,7 +26,7 @@ const hot = computed(() => [...lib.courses].sort((a, b) => b.reactions.want - a.
 const bubble = computed(() => (lib.completedPlans.length ? '오늘도 덕질 완료!' : next.value ? '오늘도 덕질 가자!' : '무슨 덕질 할래?'))
 
 function ask(q) {
-  chat.setContext({})
+  chat.open({ context: {} })
   router.push({ path: '/chat', query: { q } })
 }
 </script>

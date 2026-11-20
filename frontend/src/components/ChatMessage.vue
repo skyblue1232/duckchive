@@ -6,8 +6,8 @@ import { api } from '../api/client'
 import RouteLegs from './RouteLegs.vue'
 import { devMode } from '../lib/devmode'
 
-const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean })
-const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry'])
+const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean, deep: Boolean })
+const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry', 'deepen'])
 const d = computed(() => props.msg.data || {})
 const openBasis = ref(false)
 const router = useRouter()
@@ -32,9 +32,13 @@ const followups = computed(() => {
   if (!props.latest || !d.value.proposal) return []
   return ['한 곳만 더 줄여 줘', '포토존은 꼭 가고 한 곳만 줄여 줘', '이 코스 다음 주에도 할 수 있어?']
 })
+/** 일반 채팅의 답 중 시간·동선·공지를 맞춰 볼 만한 것은 '깊게 탐색하기'로 이어서 알아볼 수 있게 */
+const DEEPEN_INTENTS = new Set(['plan_before_show', 'adjust_course', 'check_next_week', 'live_replan', 'notice_qa', 'trip_suggest', 'route_guide', 'nearby'])
+const canDeepen = computed(() => !props.deep && props.latest && props.msg.question && !d.value.needs_clarification && DEEPEN_INTENTS.has(d.value.intent))
 /** 근거 출처를 사용자 말로 */
 const SOURCE = { kopis_get_performance_detail: '공연 정보', kopis_search_performances: '공연 정보', tmap_walk_route: '길찾기',
-  kakao_search_places: '장소 정보', calendar_list_events: '내 캘린더', notice_search: '주최 공지', estimate: '거리로 계산' }
+  tmap_transit_route: '길찾기', kakao_search_places: '장소 정보', kakao_category_search: '장소 정보', calendar_list_events: '내 캘린더',
+  notice_search: '주최 공지', estimate: '거리로 계산', '사용자 입력': '알려 주신 조건', '사용자 설정': '내 설정' }
 const src = (s) => (devMode.value ? s : SOURCE[s] || s)
 const JUDGE_LABEL = { ok: '가능', registered: '등록됨', checked: '확인함', hold: '확인 필요', limit: '시간 부족', blocked: '시간 부족',
   no_session: '공연 없음', conflict: '확인 필요', deny: '안 돼요', allow: '돼요' }
@@ -54,16 +58,13 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         <div v-if="d.setup_hint" class="dk-banner dk-banner--info dk-small"><PxIcon name="warn" :size="14" /><span class="dk-ko">지금 일부 정보를 불러올 수 없어서, 확인된 내용만 알려 드렸어요.</span></div>
 
         <!-- 되묻기 -->
-        <div v-if="d.needs_clarification && d.clarification" class="meta-row">
+        <div v-if="d.needs_clarification && d.clarification?.choices?.length" class="meta-row">
           <PxChip v-for="c in d.clarification.choices" :key="c.value" clickable tone="yellow" @click="emit('send', c.label)">{{ c.label }}</PxChip>
-          <template v-if="!d.clarification.choices.length && d.clarification.missing.some((m) => ['visit_date','entry_time','start_time'].includes(m))">
-            <PxChip clickable dashed @click="emit('send', '이번 토요일 12시부터 가능하고 17:30 입장이야')">예: 이번 토요일 12시부터, 17:30 입장</PxChip>
-          </template>
         </div>
 
         <!-- 시각표 -->
         <PxCard v-if="d.feasible?.length && d.feasible[0].arrive" tone="white" small class="blk">
-          <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳 <PxChip v-if="JUDGE_LABEL[d.judgement]" small :tone="judgeTone">{{ JUDGE_LABEL[d.judgement] }}</PxChip></b><span v-if="d.criteria" class="dk-small">출발 한계 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
+          <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳 <PxChip v-if="JUDGE_LABEL[d.judgement]" small :tone="judgeTone">{{ JUDGE_LABEL[d.judgement] }}</PxChip></b><span v-if="d.criteria" class="dk-small">늦어도 출발 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
           <ol class="route">
             <li v-for="r in d.feasible" :key="r.mission_id">
               <span class="route__time dk-mono">{{ r.arrive }}</span>
@@ -146,6 +147,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           <div v-for="c in d.saved_plan.conflicts" :key="c.id" class="dk-small dk-ko">⚠ 겹치는 일정: {{ c.title }} ({{ c.start_time }}~{{ c.end_time }})</div>
         </PxCard>
 
+        <PxButton v-if="canDeepen" size="sm" tone="white" icon="search" class="deepen" @click="emit('deepen', msg.question)">깊게 탐색하기로 다시 알아보기</PxButton>
+
         <button v-if="msg.steps?.length" class="run-link dk-small" @click="emit('run', msg)">
           <PxIcon name="list" :size="11" /> 토마가 한 일 보기<template v-if="d.replans"> · 코스 {{ d.replans }}번 다시 짬</template>
           <PxChip v-if="devMode && d.verdict?.verdict?.status === 'anomaly'" small tone="coral">이상 징후</PxChip>
@@ -177,5 +180,6 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
 .why { padding: 3px 0; font-size: 14px; }
 .quote { margin: 0 0 6px; padding: 4px 0 4px 10px; border-left: 4px solid var(--dk-line); font-size: 14px; }
 .quote footer { margin-top: 2px; }
+.deepen { align-self: flex-start; }
 .run-link { display: inline-flex; gap: 6px; align-items: center; color: var(--dk-ink-soft); padding: 2px 0; text-decoration: underline dashed; text-underline-offset: 3px; }
 </style>

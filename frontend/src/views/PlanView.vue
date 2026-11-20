@@ -173,7 +173,7 @@ async function share() {
   }
 }
 function ask(m) {
-  chat.setContext({ plan_id: plan.value.id, course_id: plan.value.course_id, mission_id: m?.id, label: plan.value.title })
+  chat.open({ context: { plan_id: plan.value.id, course_id: plan.value.course_id, mission_id: m?.id, label: plan.value.title } })
   router.push('/chat')
 }
 </script>

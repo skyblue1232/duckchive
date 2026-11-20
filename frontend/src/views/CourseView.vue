@@ -62,7 +62,7 @@ async function react(kind) {
   }
 }
 function ask() {
-  chat.setContext({ course_id: course.value.id, label: course.value.title })
+  chat.open({ context: { course_id: course.value.id, label: course.value.title } })
   router.push('/chat')
 }
 </script>

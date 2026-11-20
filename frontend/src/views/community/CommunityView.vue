@@ -53,7 +53,7 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
         <h1 class="dk-title" style="margin: 2px 0 0">커뮤니티</h1>
       </div>
       <div class="comm__head-acts">
-        <AskTomaButton size="sm" mode="basic" label="커뮤니티" text="토마" />
+        <AskTomaButton size="sm" label="커뮤니티" text="토마" />
         <PxButton size="sm" icon="bookmark" @click="router.push('/community/saved')">코스 담기</PxButton>
         <InboxButton />
       </div>
