@@ -74,12 +74,24 @@ pnpm bench:api                                 # 트러블슈팅 전후 측정 �
 - ● 이벤트 발행 + 로깅 Agent(LLM 없이 세션별 SQLite 저장), 로그 목록·상세·삭제(수정 API 없음)
 - ● 계획 저장·조회·수정·삭제, 같은 날 겹침은 저장하되 알림
 - ● 대화/계획/로그 FastAPI, 대화·계획 화면, 실행 단계·Tool 이력·재계획 지점·오류/키 누락 안내
+- ● 토마 대화 탭 두 개 — **일반 채팅**(어디서 들어와도 기본, 바로 답함 · `mode=basic`) / **깊게 탐색하기**(할 일을 나눠 찾아보고 한 번 더 확인 · `mode=pw`, 데스크톱에서 '토마가 한 일' 패널). 탭마다 대화가 따로 이어지고, 일반 채팅의 답에서 '깊게 탐색하기로 다시 알아보기'로 같은 질문을 넘길 수 있음
 - ◆ F3020 이상 징후 판정(규칙) + 이상 시에만 LLM 진단(판정과 분리)
 - ◆ F3021 Planner·Worker 구조(Worker는 재시도 가능한 실패에서만 LLM), 로깅 Agent 검증→Planner 재구성, 전후 비교 스크립트
 - ◆ F3022 공지 근거 검색 Tool(Chroma + 해시 임베딩; 근거·출처·공지일, `NO_INDEX`/`NO_EVIDENCE`/충돌 시 '확인 필요')
 - ◆ F3023 캘린더 Tool(로컬 저장소 → Google Calendar 구현체 교체, `plan_id` 하나만 입력)
 - ● 커뮤니티: 회원가입/로그인, 게시판 5종(코스·투어·챌린지·덕꾸·자유 — 덕질 카테고리와 같음), 글 타입별 요약 박스(코스 동선·투어 장소/장면·챌린지 기간/규칙·덕꾸 재료/아이템), 에타식 익명 댓글·답글, 공감·담기·챌린지 참여, 점수 랭킹(글/성덕 × 주간/월간/전체), 코스만 모아 여러 개 담기/빼기, 쪽지, WebSocket 실시간(새 댓글·쪽지·입력 중·읽음·접속 상태·알림). 예시 계정 `tomaduck` / `duckduck`
 - 기획서 기능: 도감(대분류·소분류 필터, 코스 피드·반응·직접 추가), 내 일정으로 담기(원본/내 기록 분리), 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크→나도 도전, 도착 카드, 보여주기 카드(EN/JA/ZH)
+
+## 제출 문서
+| 산출물 | 위치 |
+|---|---|
+| 요구사항 정의서(도메인 근거·요구사항 대응표·기획 검증) | [docs/requirements.md](docs/requirements.md) |
+| Agent 설계 문서 · Tool 정의서 | [docs/agent-and-tools.md](docs/agent-and-tools.md) |
+| API 명세서 | [docs/api-spec.md](docs/api-spec.md) (+ 서버 `/docs`) |
+| 검증 결과(대표 시나리오 8건 · 전체 실행 로그 샘플 · 재계획 사례) | [docs/verification.md](docs/verification.md) — `pnpm verify:api` 로 다시 생성 |
+| 셀프 체크리스트 결과 | [docs/self-checklist.md](docs/self-checklist.md) |
+| 외부 API 출처·이용 조건 | [docs/api-sources.md](docs/api-sources.md) |
+| 성능 전후 측정 | [docs/bench-result.md](docs/bench-result.md) |
 
 ## 개발자 모드
 앱 화면에는 개발 용어(Tool·API 키·Agent·로그)를 보이지 않습니다. 실행 로그·Tool 구조·키 상태·상세 실행 이력·시연 계정은 `?dev=1`(또는 `frontend/.env` 의 `VITE_DEV_TOOLS=true`)로 켜는 **개발자 모드**에서만 보입니다. 자세한 내용: [docs/dev-guide.md](docs/dev-guide.md)

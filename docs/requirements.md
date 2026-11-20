@@ -30,7 +30,7 @@
 | F3014 | `routers/logs.py` (목록·상세·삭제, 수정 없음) | `test_log_api_has_no_update_route` |
 | F3015/16 | `domain/plans.py`, `routers/plans.py` | `test_plan_overlap_saved_but_reported_then_edit_delete` |
 | F3017 | FastAPI `/api/chat,/api/plans,/api/logs` (+Swagger `/docs`) | `test_api_flow` |
-| F3018/19 | `frontend` Vue 화면, `StepTimeline` | 스크린샷 검증 |
+| F3018/19 | `frontend` Vue 화면, `StepTimeline`, 대화 탭(일반 채팅=`basic` / 깊게 탐색하기=`pw`) | 스크린샷 검증 |
 | F3020 | `logging_agent.evaluate_events` + 진단 분리 | `test_anomaly_detection_rules`, `test_diagnosis_only_for_anomaly...` |
 | F3021 | Planner·Worker·검증 루프, `scripts/compare_modes.py` | `test_worker_llm_only_for_retryable_failures` |
 | F3022 | `tools/notices.py` | `test_notice_conflict_and_evidence_fields` |
@@ -40,7 +40,10 @@
 | NF3006 | 프론트/백엔드/패키지 분리, Agent·Tool 파일 분리 | 구조 |
 | NF3007 | `api-sources.md` | — |
 
-## 3. 대표 시나리오 검증 (4.7) — `compare_modes.py` 실행 결과(예시 모드, 2026-11-18 기준)
+## 3. 대표 시나리오 검증 (4.7) — 요약
+
+요청별 최종 응답·실행 단계·Tool 이력·처리 시간, 전체 실행 로그 샘플, 재계획 사례, 구조 변경 전후 비교는 [verification.md](verification.md) (`pnpm verify:api` 로 생성). 체크리스트 결과는 [self-checklist.md](self-checklist.md).
+
 | 요청 | 결과 | 재계획 | 로깅 판정 |
 |---|---|---|---|
 | 토요일 12:00~, 17:30 입장 (한 번에 충족) | 4곳 가능, 출발 한계 17:14 | 0 | 정상 |
