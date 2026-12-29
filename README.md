@@ -1,104 +1,187 @@
-# 덕카이브 (DUCKCHIVE)
+<p align="center">
+  <img src="docs/images/hero.png" alt="덕카이브 — 덕질을 잘하면, 성덕이 된다." width="100%">
+</p>
 
-> 덕질을 잘하면, 성덕이 된다. — 나의 덕질을 기록하고 · 자랑하고 · 퍼뜨리는 곳
+<p align="center">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/PostgreSQL-Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/FastAPI-LangGraph-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 3">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Prometheus-Grafana-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
+</p>
 
-덕질을 **코스(미션 묶음)** 로 만들어 담고, 해내고, 성덕 카드로 자랑하고, 커뮤니티에서 코스·챌린지·성지를 나누며 점수로 랭킹을 겨루는 모바일 우선 웹앱입니다. 현장에서는 **토마(AI 도우미)** 가 "공연 전에 어디까지 갈 수 있어?" 같은 질문에 Tool 결과와 제약을 비교해 답합니다. (AI 코어 프로젝트 3회차 요구사항 F3001–F3023, NF3001–NF3007 구현)
+**덕카이브**는 덕질을 **코스(미션 묶음)** 로 바꿔 주는 모바일 우선 웹앱입니다. 코스를 담고 해내고, **성덕 카드**로 자랑하고, 커뮤니티에서 코스 · 챌린지 · 성지를 나눕니다.
+현장에서는 픽셀 토마토 **토마**(AI 도우미)가 "공연 전에 어디까지 갈 수 있어?" 같은 질문에 실제 이동 시간과 마감을 계산해서 답합니다.
 
-## 구성
-| 경로 | 내용 |
+<p align="center">
+  <img src="docs/screenshots/m-home.png" width="19%" alt="홈">
+  <img src="docs/screenshots/m-dex.png" width="19%" alt="도감">
+  <img src="docs/screenshots/m-chat.png" width="19%" alt="토마 채팅">
+  <img src="docs/screenshots/m-me.png" width="19%" alt="성덕 카드">
+  <img src="docs/screenshots/m-community.png" width="19%" alt="커뮤니티">
+</p>
+
+> 데모 계정 `tomaduck` / `duckduck` · 화면은 `pnpm capture` 로 실제 앱을 띄워 찍은 것입니다.
+
+---
+
+## 🍅 이용 가이드
+
+<p align="center"><img src="docs/images/manual.png" alt="덕카이브 이용 가이드 6단계" width="100%"></p>
+
+| 덕질 카테고리 | 뜻 | 예시 |
+|---|---|---|
+| 📍 **투어** | 장소를 도는 덕질 | 생카 투어 · 성지순례 · 촬영지 · 팝업 |
+| ⛰️ **챌린지** | 목표를 정해 해내는 덕질 (당일 ~ 몇 년) | 하루 생카 5곳 · 1년 동안 매주 앨범 듣기 |
+| 🚩 **코스** | 하루 ~ 며칠 동선을 짠 덕질 | 공연 날 동선 · 덕질 여행 |
+| 💗 **덕꾸** | 최애를 따라 하고 꾸미는 덕질 | 최애 조합 · 손민수 · 굿즈 꾸미기 |
+
+---
+
+## ✨ 이번에 바뀐 것 — 서버를 Spring Boot 로 나누고, 운영을 검증했어요
+
+처음에는 FastAPI 서버 하나가 AI · 코스 · 회원 · 커뮤니티 · 실시간을 SQLite 하나로 모두 맡았습니다. 사용자가 늘면 먼저 버거워지는 쪽(동시 쓰기, 실시간 연결, 다른 서버 장애의 전파)을 **Spring Boot + PostgreSQL** 로 떼어 냈습니다.
+
+| | 전 | 후 |
+|---|---|---|
+| 회원 · 커뮤니티 · 쪽지 · 실시간 | FastAPI + SQLite | **core-api — Spring Boot 4.2 · Java 21 · PostgreSQL** |
+| AI 에이전트 · 코스 · 일정 | FastAPI | FastAPI (그대로) — 내부 API `/internal/courses` 추가 |
+| 인증 | 서버 전용 토큰 | **JWT(HS256)** 하나로 두 서버 공용, 옛 비밀번호 해시는 로그인 때 bcrypt 로 업그레이드 |
+| 반응 수 | 카운터 갱신 | 행 저장 + COUNT, 토글은 `DELETE → INSERT … ON CONFLICT` |
+| 다른 서버 장애 | 같이 느려짐 | **타임아웃 · 서킷브레이커 · stale 캐시**로 격리 |
+| 실시간 | 요청 처리 중 바로 전송 | **커밋 후(AFTER_COMMIT)** 에만 전송, 느린 소켓은 크기 · 시간 한도로 정리 |
+| 추적 · 관측 | 로그 | `X-Request-Id` 로 두 서버를 한 줄 추적, **Prometheus · Grafana** 대시보드 |
+| 실행 | 로컬 프로세스 | **Docker Compose**(Nginx · Postgres · 두 서버 · 관측), **GitHub Actions CI** |
+
+**프론트 화면 코드(`frontend/src`)는 한 줄도 고치지 않았습니다.** 바뀐 건 개발 프록시의 경로 규칙뿐입니다. 응답 형식(snake_case, `{detail}` 오류, 422)을 FastAPI 시절과 똑같이 맞추고, FastAPI 의 커뮤니티 테스트 시나리오를 Spring 통합 테스트로 옮겨 계약이 같은지 확인했습니다. 개발 프록시에서 `VITE_CORE_TARGET=off` 한 줄이면 예전 구조로 되돌아갑니다.
+
+---
+
+## 🗺️ 전체 구조
+
+<p align="center"><img src="docs/images/architecture.png" alt="전체 아키텍처" width="100%"></p>
+
+- 브라우저는 **Nginx 하나**만 봅니다. `/api/auth · community · messages · ws` 는 core-api, 나머지 `/api` 는 agent-api 로 갑니다. 같은 규칙이 개발 프록시(`CORE_PATHS`)에도 있습니다.
+- core-api 는 코스를 직접 갖지 않고 ID 만 저장합니다. 화면에 필요한 코스 요약은 agent-api 내부 API 로 **한 번에 묶어** 가져오고, 캐시합니다.
+- 쓰기는 JPA, 목록 · 랭킹 같은 읽기는 JdbcClient 집계 SQL 로 나눠 **N+1 없이 화면당 고정된 쿼리 수**로 처리합니다.
+
+---
+
+## 📊 운영 검증 — 배포 대신 장애와 동시성을 재현해 쟀어요
+
+<p align="center"><img src="docs/images/ops-results.png" alt="운영 검증 결과" width="100%"></p>
+
+| 검증 | 결과 |
 |---|---|
-| `frontend/` | Vue 3 + Vite + Pinia 앱 (PWA, 반응형: 모바일 탭바 ↔ 데스크톱 레일·2단) — [frontend/README.md](frontend/README.md) |
-| `packages/design` | `@duckchive/design` — 토큰·픽셀 스프라이트·컴포넌트·테마 (앱은 `@duckchive/design`으로만 가져옴) |
-| `packages/config` | `@duckchive/config` — 브랜드·카테고리·상수·Vite 프리셋 |
-| `backend/` | FastAPI + LangGraph Agent, Tool, 로깅 Agent, 커뮤니티·WebSocket, SQLite — [backend/README.md](backend/README.md) (ERD·아키텍처·트러블슈팅) |
-| `docs/` | 요구사항 대응, Agent/Tool 설계, API 명세, 외부 API 출처, [개발자 가이드](docs/dev-guide.md)(개발자 모드·내부 용어 대응·시드·테스트) |
-| `*/CLAUDE.md`, `*/.claude/agents` | 프론트·백엔드 루트 에이전트 하네스 + 도메인별 서브 에이전트 |
+| 같은 글에 100명 동시 좋아요 | 단순 카운터 **6/100**(94건 유실) → 덕카이브 **100/100** |
+| 한 사람이 20번 연타 | 확인 후 INSERT **11건 500** → 덕카이브 **오류 0** |
+| 코스 서버가 2초씩 지연 | 보호 없음 매번 ≈2,000ms → **4번 만에 서킷 OPEN, 이후 0ms** 대체 응답, 5초 뒤 자동 회복 |
+| 통합 테스트 | core-api **25/25** (임베디드 PostgreSQL · 실제 HTTP · WebSocket) · agent-api pytest **92/92** |
 
-## 실행
-```bash
-pnpm install                                  # 워크스페이스 설치 (pnpm 10+, `corepack enable` 로도 가능)
-cd backend
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt  # (macOS/Linux: .venv/bin/pip)
-cp .env.example .env                           # GMS_KEY 등 키 입력 (없어도 예시 모드로 동작)
-cd ../frontend && cp .env.example .env         # 프론트 ↔ 백엔드 주소 (기본 127.0.0.1:8000)
-cd .. && pnpm dev:api                          # http://127.0.0.1:8000  (Swagger /docs)
-pnpm dev                                        # http://localhost:5173
-pnpm test:api                                  # 백엔드 테스트 (83개)
-pnpm bench:api                                 # 트러블슈팅 전후 측정 → docs/bench-result.md
+수치는 테스트가 남긴 JSON(`docs/ops/results`) 그대로이고, `pnpm test:core` → `pnpm docs:images` 로 다시 만들 수 있습니다. 운영 기준 · 장애 대응 메모 · 다음 단계는 **[docs/ops/README.md](docs/ops/README.md)** 에 있습니다.
+
+---
+
+## 🤖 AI 에이전트 하네스로 개발했어요
+
+이 저장소는 **Claude Code 에이전트 하네스**를 직접 설계해서 개발했습니다. 사람이 팀을 나누듯 영역마다 **루트 에이전트**를 두고, 그 아래 도메인별 **서브 에이전트**에게 일을 나눠 맡깁니다.
+
+```
+CLAUDE.md                         루트 — 영역 지도, 공통 규칙(pnpm 고정 · 비밀값 · 계약은 /api JSON 뿐)
+├─ frontend/CLAUDE.md             + 서브 에이전트 6  (design-system · chat-ui · community-ui · plans-ui · pwa · devtools-ui)
+├─ backend/CLAUDE.md              + 서브 에이전트 7  (agent-flow · tools · logging · plans · community · api · qa)
+├─ core-api/CLAUDE.md             + 서브 에이전트 7  (auth · community · realtime · boundary · data · qa · ops)
+└─ packages/design/CLAUDE.md      디자인 시스템 규칙
 ```
 
-## 게스트 / 회원
-| | 게스트 (로그인 없이) | 회원 |
+- **규칙을 문서로 고정했습니다.** 각 루트 문서에 깨지면 안 되는 규칙을 적었습니다. 예: "Tool 은 예외를 던지지 않는다", "반응은 행으로 저장하고 수는 COUNT", "코스 조회는 `CourseCatalog` 만 거치고 절대 예외를 던지지 않는다", "실시간 이벤트는 커밋 후에만". 에이전트가 바뀌어도 같은 기준으로 일합니다.
+- **책임 범위를 나눴습니다.** 서브 에이전트마다 맡는 파일과 협업 상대를 정해 두어, 예를 들어 JWT 클레임을 바꾸면 auth-agent 문서가 FastAPI 쪽 검증 코드와 테스트를 같이 보라고 알려 줍니다.
+- **검증 절차가 들어 있습니다.** 변경 → 어느 테스트를 돌리고 → 어떤 측정값과 그림을 갱신할지까지 하네스에 적혀 있어서, 이번 Spring 전환도 이 절차대로 진행했습니다.
+
+---
+
+## 🚀 실행
+
+### 한 번에 (Docker)
+```bash
+cp .env.example .env              # SECRET_KEY(32바이트 이상) · INTERNAL_TOKEN · POSTGRES_PASSWORD
+docker compose up -d --build
+# 웹 http://localhost:8088 · Grafana http://localhost:3000 · Prometheus http://localhost:9090
+```
+
+### 개발 모드
+```bash
+pnpm install                                    # pnpm 10+ (corepack enable)
+cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements.txt && cd ..   # macOS/Linux: .venv/bin/pip
+cp .env.example .env                            # 루트 .env 하나를 두 서버가 같이 읽음
+cp frontend/.env.example frontend/.env
+
+pnpm dev:api      # agent-api  http://127.0.0.1:8000  (Swagger /docs)
+pnpm dev:core     # core-api   http://127.0.0.1:8080  (JDK 21+, 임베디드 PostgreSQL 이 자동으로 뜸)
+pnpm dev          # 웹         http://localhost:5173
+
+pnpm test:api     # agent-api pytest
+pnpm test:core    # core-api 통합 테스트 (동시성 · 장애 측정 포함)
+pnpm capture      # 세 서버를 띄운 상태에서 README 화면 캡처
+pnpm docs:images  # 이용 가이드 · 아키텍처 · 운영 검증 그림 다시 그리기
+```
+
+### 환경변수 (루트 `.env`)
+| 키 | 용도 | 없으면 |
 |---|---|---|
-| 홈 · 도감 · 코스 보기/만들기 | ● | ● |
-| 내 일정 담기 (기기에 저장) · 성덕/공유/보여주기 카드 | ● | ● |
-| 토마 AI 대화 (LLM·외부 API **비용**) | 🔒 | ● (1시간 `CHAT_PER_HOUR`회) |
-| 캘린더 연동 · 실행 로그 | 🔒 | ● |
-| 커뮤니티 글·댓글·랭킹 (게스트는 게시판 이름·글 수만) | 🔒 | ● |
-| 글쓰기 · 코스 담기 보관함 · 쪽지 | 🔒 | ● |
+| `SECRET_KEY` | JWT 서명(두 서버 공용), **32바이트 이상** | 개발용 기본값 (운영 금지) |
+| `INTERNAL_TOKEN` | core-api → agent-api 내부 호출 인증 | 개발용 기본값 |
+| `GMS_KEY` | LLM (SSAFY GMS 키 하나) — 의도 분석 · Tool 선택 · 진단 | 규칙 경로로 동작 |
+| `KOPIS_API_KEY` | [KOPIS](https://www.kopis.or.kr) 공연 · 공연장 | 예시 데이터 (`DEMO_MODE=true`) |
+| `KAKAO_REST_API_KEY` | [카카오 로컬](https://developers.kakao.com/docs/ko/local/dev-guide) 장소 검색 · 주변 | 예시 데이터 |
+| `TMAP_APP_KEY` | [TMAP](https://tmapapi.sktelecom.com) 보행 · 대중교통 경로 | 직선거리 추정 |
+| `MEMBER_ONLY` / `CHAT_PER_HOUR` | 게스트 제한 · 회원당 시간당 AI 대화 수 (기본 `true` / `60`) | — |
+| `POSTGRES_PASSWORD` · `GRAFANA_ADMIN_PASSWORD` | docker compose 용 | compose 가 시작을 거부 |
 
-서버가 막고(`401`), 화면은 잠긴 탭에 자물쇠를 표시하고 회원 안내 화면을 보여 줍니다. `backend/.env` 의 `MEMBER_ONLY=false` 면 게스트도 AI 대화·커뮤니티 읽기를 쓸 수 있습니다(글쓰기·쪽지는 항상 로그인).
+키가 없어도 `DEMO_MODE=true`(기본)면 **예시 데이터 · 추정값**으로 동작하고 화면에 '예시/추정'으로 표시합니다. 프론트 연결은 `frontend/.env` 의 `VITE_API_TARGET`(agent-api) · `VITE_CORE_TARGET`(core-api, `off` 면 전부 agent-api) 입니다.
 
-### API 키 발급·설정 (`backend/.env`)
-| 키 | 발급처 | 용도 |
+---
+
+## 🔒 게스트 / 회원
+| | 게스트 | 회원 |
 |---|---|---|
-| `KOPIS_API_KEY` | [KOPIS Open API](https://www.kopis.or.kr) 서비스키 | 공연 후보·회차·공연장 좌표 |
-| `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com/docs/ko/local/dev-guide) REST 키 | 장소 검색 · 주변 카페/맛집/볼거리 |
-| `TMAP_APP_KEY` | [TMAP API](https://tmapapi.sktelecom.com) appKey (+ [대중교통 API](https://transit.tmapmobility.com/guide/procedure) 사용 신청) | 보행 시간 · 버스·지하철 경로 |
-| `GMS_KEY` | **SSAFY GMS** 에서 받은 키 하나만 넣으면 됨 (엔드포인트는 GMS 가 기본값) | 의도 분석·Tool 선택·Worker 판단·진단 |
-| `SECRET_KEY` | 임의의 긴 문자열 | 로그인 토큰 서명 (운영 시 필수 변경) |
-| `MEMBER_ONLY` / `CHAT_PER_HOUR` | 기본 `true` / `60` | 게스트·회원 구분, 회원당 시간당 AI 대화 상한 |
+| 홈 · 도감 · 코스 보기/만들기 · 내 일정 · 성덕 카드 | ● | ● |
+| 토마 AI 대화 (LLM · 외부 API 비용) | 🔒 | ● (시간당 `CHAT_PER_HOUR`회) |
+| 커뮤니티 글 · 댓글 · 랭킹 (게스트는 게시판 이름 · 글 수만) | 🔒 | ● |
+| 글쓰기 · 코스 담기 보관함 · 쪽지 · 실시간 알림 | 🔒 | ● |
 
-프론트 연결(`frontend/.env`): `VITE_API_TARGET`(개발 서버가 넘겨줄 백엔드 주소, 기본 `http://127.0.0.1:8000`) · `VITE_API_BASE`(다른 도메인에 배포할 때 API 주소, 이때 `CORS_ORIGINS` 에 프론트 주소 추가) · `VITE_PORT`.
+<details>
+<summary><b>기능 전체 목록</b> (AI 코어 프로젝트 요구사항 F3001–F3023, NF3001–NF3007)</summary>
 
-- 키가 없고 `DEMO_MODE=true`(기본)이면 **예시 데이터와 직선거리 추정**으로 동작하며 화면에 '예시/추정'으로 표시됩니다. `DEMO_MODE=false`면 키 없는 Tool은 `KEY_MISSING`을 반환하고 화면이 설정 안내를 보여 줍니다.
-- LLM 키가 없으면 조건 추출·Tool 선택은 규칙 경로로, Worker 판단은 규칙 대체, 진단은 건너뜁니다.
-- 연결 점검: `pnpm check:api`
-- 구조 비교(단일 흐름 vs Planner·Worker): `pnpm compare:api`
-
-### 덕질 카테고리 (대분류 → 소분류)
-| 대분류 | 뜻 | 소분류 |
-|---|---|---|
-| **투어** | 장소를 도는 것 | 생카 투어 · 성지순례 · 촬영지 · 팝업·전시 |
-| **챌린지** | 목표를 정해 해내는 것 — 당일만이 아니라 몇 달·몇 년짜리도 | 당일 · 한 주 · 한 달 · 장기 (+ 기간 직접 표기: 100일, 12개월 …) |
-| **코스** | 하루~며칠 동선을 짠 것 (안에 투어 장소가 들어갈 수 있음) | 공연 날 동선 · 하루 코스 · 덕질 여행 |
-| **덕꾸** | 최애를 따라 하고 꾸미는 것 | 최애 조합(만들어 먹기) · 손민수 · 굿즈 꾸미기 |
-
-도감·홈·코스 만들기·커뮤니티 게시판이 모두 이 체계를 씁니다. 예전 6분류(생카 투어·성지순례·당일 챌린지·손민수·최애 조합·덕질 여행)로 저장된 데이터는 서버 시작 시 자동으로 새 체계로 바뀝니다.
-
-## 기능 (필수 ● / 심화 ◆)
 - ● Tool 9종 등록(외부 API 툴 6 + 로컬 서버 툴 3), 공통 `ok/data | ok=false/error` 응답
-- ● 카카오 로컬 + TMAP 연동: 코스 상세 **이동 경로**(구간마다 도보/버스·지하철, 출발지 지정, 교통비·환승, 카카오맵 길찾기 링크), 코스 만들기 **장소 검색**(좌표 저장), 토마 **길찾기·주변 장소·여행 코스 제안**(도감에 코스로 저장)
+- ● 카카오 로컬 + TMAP 연동: 코스 상세 **이동 경로**(구간마다 도보/버스 · 지하철, 출발지 지정, 교통비 · 환승, 카카오맵 길찾기 링크), 코스 만들기 **장소 검색**, 토마 **길찾기 · 주변 장소 · 여행 코스 제안**
 - ● 메인 Agent: 분석 → 계획 → 실행 → 판단 → (재계획) → 응답 (LangGraph), 대화 맥락 유지, 재계획 상한 3
-- ● 이벤트 발행 + 로깅 Agent(LLM 없이 세션별 SQLite 저장), 로그 목록·상세·삭제(수정 API 없음)
-- ● 계획 저장·조회·수정·삭제, 같은 날 겹침은 저장하되 알림
-- ● 대화/계획/로그 FastAPI, 대화·계획 화면, 실행 단계·Tool 이력·재계획 지점·오류/키 누락 안내
-- ● 토마 대화 탭 두 개 — **일반 채팅**(어디서 들어와도 기본, 바로 답함 · `mode=basic`) / **깊게 탐색하기**(할 일을 나눠 찾아보고 한 번 더 확인 · `mode=pw`, 데스크톱에서 '토마가 한 일' 패널). 탭마다 대화가 따로 이어지고, 일반 채팅의 답에서 '깊게 탐색하기로 다시 알아보기'로 같은 질문을 넘길 수 있음
+- ● 이벤트 발행 + 로깅 Agent(LLM 없이 세션별 저장), 로그 목록 · 상세 · 삭제(수정 API 없음)
+- ● 계획 저장 · 조회 · 수정 · 삭제, 같은 날 겹침은 저장하되 알림
+- ● 토마 대화 탭 두 개 — **일반 채팅**(바로 답함) / **깊게 탐색하기**(할 일을 나눠 찾아보고 한 번 더 확인)
 - ◆ F3020 이상 징후 판정(규칙) + 이상 시에만 LLM 진단(판정과 분리)
-- ◆ F3021 Planner·Worker 구조(Worker는 재시도 가능한 실패에서만 LLM), 로깅 Agent 검증→Planner 재구성, 전후 비교 스크립트
-- ◆ F3022 공지 근거 검색 Tool(Chroma + 해시 임베딩; 근거·출처·공지일, `NO_INDEX`/`NO_EVIDENCE`/충돌 시 '확인 필요')
-- ◆ F3023 캘린더 Tool(로컬 저장소 → Google Calendar 구현체 교체, `plan_id` 하나만 입력)
-- ● 커뮤니티: 회원가입/로그인, 게시판 5종(코스·투어·챌린지·덕꾸·자유 — 덕질 카테고리와 같음), 글 타입별 요약 박스(코스 동선·투어 장소/장면·챌린지 기간/규칙·덕꾸 재료/아이템), 에타식 익명 댓글·답글, 공감·담기·챌린지 참여, 점수 랭킹(글/성덕 × 주간/월간/전체), 코스만 모아 여러 개 담기/빼기, 쪽지, WebSocket 실시간(새 댓글·쪽지·입력 중·읽음·접속 상태·알림). 예시 계정 `tomaduck` / `duckduck`
-- 기획서 기능: 도감(대분류·소분류 필터, 코스 피드·반응·직접 추가), 내 일정으로 담기(원본/내 기록 분리), 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크→나도 도전, 도착 카드, 보여주기 카드(EN/JA/ZH)
+- ◆ F3021 Planner · Worker 구조(Worker 는 재시도 가능한 실패에서만 LLM), 전후 비교 스크립트
+- ◆ F3022 공지 근거 검색 Tool(Chroma + 해시 임베딩; 근거 · 출처 · 공지일, 충돌 시 '확인 필요')
+- ◆ F3023 캘린더 Tool(로컬 저장소 → Google Calendar 구현체 교체)
+- ● 커뮤니티: 게시판 5종(코스 · 투어 · 챌린지 · 덕꾸 · 자유), 글 타입별 요약 박스, 에타식 익명 댓글 · 답글, 공감 · 담기 · 챌린지 참여, 점수 랭킹(글/성덕 × 주간/월간/전체), 코스 여러 개 담기/빼기, 쪽지, WebSocket 실시간(새 댓글 · 쪽지 · 입력 중 · 읽음 · 접속 상태 · 알림)
+- 기획서 기능: 도감(대분류 · 소분류 필터), 내 일정으로 담기(원본/내 기록 분리), 성덕 카드(원본 · 오늘의 미션 이중 진행률), 공유 링크 → 나도 도전, 도착 카드, 보여주기 카드(EN/JA/ZH)
+</details>
 
-## 제출 문서
-| 산출물 | 위치 |
+## 📁 구성
+| 경로 | 내용 |
 |---|---|
-| 요구사항 정의서(도메인 근거·요구사항 대응표·기획 검증) | [docs/requirements.md](docs/requirements.md) |
-| Agent 설계 문서 · Tool 정의서 | [docs/agent-and-tools.md](docs/agent-and-tools.md) |
-| API 명세서 | [docs/api-spec.md](docs/api-spec.md) (+ 서버 `/docs`) |
-| 검증 결과(대표 시나리오 8건 · 전체 실행 로그 샘플 · 재계획 사례) | [docs/verification.md](docs/verification.md) — `pnpm verify:api` 로 다시 생성 |
-| 셀프 체크리스트 결과 | [docs/self-checklist.md](docs/self-checklist.md) |
-| 외부 API 출처·이용 조건 | [docs/api-sources.md](docs/api-sources.md) |
-| 성능 전후 측정 | [docs/bench-result.md](docs/bench-result.md) |
-
-## 개발자 모드
-앱 화면에는 개발 용어(Tool·API 키·Agent·로그)를 보이지 않습니다. 실행 로그·Tool 구조·키 상태·상세 실행 이력·시연 계정은 `?dev=1`(또는 `frontend/.env` 의 `VITE_DEV_TOOLS=true`)로 켜는 **개발자 모드**에서만 보입니다. 자세한 내용: [docs/dev-guide.md](docs/dev-guide.md)
+| `frontend/` | Vue 3 + Vite + Pinia (PWA, 모바일 탭바 ↔ 데스크톱 레일) — [frontend/README.md](frontend/README.md) |
+| `core-api/` | Spring Boot 4.2 — 회원 · 커뮤니티 · 쪽지 · 실시간, PostgreSQL · Flyway, 통합 테스트 |
+| `backend/` | FastAPI + LangGraph — 토마 에이전트 · Tool · 로깅 Agent · 코스 · 일정 — [backend/README.md](backend/README.md) |
+| `packages/design` · `packages/config` | 디자인 토큰 · 픽셀 스프라이트 · 컴포넌트 / 카테고리 · 상수 · Vite 프리셋 |
+| `docker/` · `docker-compose.yml` · `.github/workflows` | Nginx · Prometheus · Grafana · CI |
+| `docs/` | [API 명세](docs/api-spec.md) · [운영 문서](docs/ops/README.md) · [요구사항](docs/requirements.md) · [Agent/Tool 설계](docs/agent-and-tools.md) · [검증 결과](docs/verification.md) · [성능 전후](docs/bench-result.md) · [개발자 가이드](docs/dev-guide.md) |
 
 ## 알려진 한계
-- 시드(코스·공연·공지)는 시연용 **예시 데이터**입니다. 실제 행사 정보가 아닙니다.
-- 공연 회차·공지는 외부 API로 확인 불가한 값(대기 시간, 운영 여부)을 단정하지 않고 '조건부 가능/확인 필요'로 안내합니다.
-- 2회차 Vector DB 자체는 저장소에 없어, 공지 색인을 이 프로젝트에서 새로 구축했습니다(`NoticeIndex` 교체로 이식 가능).
-- 내 일정(계획)·코스 반응은 아직 기기 ID 기준이고, 커뮤니티·코스 담기·쪽지는 로그인 계정 기준입니다.
-- WebSocket 허브는 단일 프로세스 메모리에 있습니다. 서버를 여러 대로 늘리면 Redis pub/sub 같은 브로커가 필요합니다.
+- 시드(코스 · 공연 · 공지)는 시연용 **예시 데이터**입니다.
+- 외부 API 로 확인할 수 없는 값(대기 시간, 운영 여부)은 단정하지 않고 '조건부 가능 / 확인 필요'로 안내합니다.
+- 내 일정 · 코스 반응은 아직 기기 ID 기준입니다(커뮤니티 · 담기 · 쪽지는 계정 기준).
+- WebSocket 허브는 core-api 한 대의 메모리에 있습니다. 여러 대로 늘리면 Redis Pub/Sub 중계가 필요합니다 → [다음 단계](docs/ops/README.md#5-다음-단계).
+- 실제 서버 배포는 하지 않았습니다. 같은 구성을 docker compose 로 재현하고, CI 에서 이미지 빌드까지 확인합니다.
