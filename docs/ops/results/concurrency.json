@@ -1,0 +1,23 @@
+{
+  "naive_toggle" : {
+    "errors" : 11,
+    "requests" : 20
+  },
+  "service_toggle" : {
+    "errors" : 0,
+    "final" : 0,
+    "requests" : 20
+  },
+  "naive_counter" : {
+    "final" : 6,
+    "expected" : 100,
+    "errors" : 0,
+    "requests" : 100
+  },
+  "service_likes" : {
+    "final" : 100,
+    "expected" : 100,
+    "errors" : 0,
+    "requests" : 100
+  }
+}

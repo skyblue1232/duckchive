@@ -1,0 +1,203 @@
+{
+  "unprotected" : {
+    "calls" : [ {
+      "i" : 1,
+      "ms" : 2139,
+      "state" : "CLOSED",
+      "fallback" : false
+    }, {
+      "i" : 2,
+      "ms" : 2023,
+      "state" : "CLOSED",
+      "fallback" : false
+    }, {
+      "i" : 3,
+      "ms" : 2012,
+      "state" : "CLOSED",
+      "fallback" : false
+    }, {
+      "i" : 4,
+      "ms" : 2010,
+      "state" : "CLOSED",
+      "fallback" : false
+    }, {
+      "i" : 5,
+      "ms" : 2012,
+      "state" : "CLOSED",
+      "fallback" : false
+    } ],
+    "delay_ms" : 2000
+  },
+  "protected" : {
+    "calls" : [ {
+      "i" : 1,
+      "ms" : 809,
+      "state" : "CLOSED",
+      "fallback" : true
+    }, {
+      "i" : 2,
+      "ms" : 821,
+      "state" : "CLOSED",
+      "fallback" : true
+    }, {
+      "i" : 3,
+      "ms" : 803,
+      "state" : "CLOSED",
+      "fallback" : true
+    }, {
+      "i" : 4,
+      "ms" : 813,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 5,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 6,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 7,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 8,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 9,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 10,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 11,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 12,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 13,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 14,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 15,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 16,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 17,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 18,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 19,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    }, {
+      "i" : 20,
+      "ms" : 0,
+      "state" : "OPEN",
+      "fallback" : true
+    } ],
+    "agent_hits" : 4,
+    "delay_ms" : 2000
+  },
+  "recovery" : [ {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 507
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 1009
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 1516
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 2026
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 2536
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 3045
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 3550
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 4056
+  }, {
+    "i" : 1,
+    "ms" : 0,
+    "state" : "OPEN",
+    "fallback" : true,
+    "t_ms" : 4557
+  }, {
+    "i" : 1,
+    "ms" : 12,
+    "state" : "HALF_OPEN",
+    "fallback" : false,
+    "t_ms" : 5072
+  }, {
+    "i" : 1,
+    "ms" : 5,
+    "state" : "CLOSED",
+    "fallback" : false,
+    "t_ms" : 5577
+  } ]
+}
