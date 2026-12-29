@@ -14,9 +14,9 @@ const toast = usePxToast()
 const editId = route.query.edit ? Number(route.query.edit) : null
 
 const form = reactive({ board_id: route.query.board && BOARDS[route.query.board] ? route.query.board : 'course', title: '', body: '', anonymous: false, course_ids: [] })
-const challenge = reactive({ goal: '', duration: 'day', duration_label: '', place: '', rules: ['', '', ''], difficulty: 2, period: '', reward: '' })
-const place = reactive({ tour_type: 'sungji', work: '', work_type: 'mv', scene: '', place_name: '', address: '', tip: '' })
-const dukku = reactive({ kind: 'combo', target: '', source: '', items: ['', '', ''], tip: '' })
+const challenge = reactive({ goal: '', duration: 'day', place: '', difficulty: 2 })
+const place = reactive({ tour_type: 'sungji', work: '', work_type: 'mv', place_name: '' })
+const dukku = reactive({ kind: 'combo', target: '', items: ['', ''] })
 const sub = (id) => CATEGORIES.find((c) => c.id === id).subs.map((s) => ({ value: s.id, label: s.label }))
 const needsWork = computed(() => place.tour_type === 'filming')
 const allCourses = ref([])
@@ -31,7 +31,7 @@ const filtered = computed(() => {
   const q = pickQ.value.trim().toLowerCase()
   return q ? allCourses.value.filter((c) => (c.title + c.artist).toLowerCase().includes(q)) : allCourses.value
 })
-const payload = computed(() => (type.value === 'challenge' ? { ...challenge, rules: challenge.rules.filter((r) => r.trim()) }
+const payload = computed(() => (type.value === 'challenge' ? { ...challenge }
   : type.value === 'place' ? { ...place } : type.value === 'dukku' ? { ...dukku, items: dukku.items.filter((i) => i.trim()) } : {}))
 /** 미리보기: 서버와 같은 모양으로 만들어 PostSummaryBox 에 그대로 넣는다 */
 const preview = computed(() => ({
@@ -53,9 +53,9 @@ onMounted(async () => {
       const { post } = await api.getPost(editId)
       if (!post.author.is_me) throw new Error('내가 쓴 글만 고칠 수 있어요.')
       Object.assign(form, { board_id: post.board_id, title: post.title, body: post.body, anonymous: post.author.anonymous, course_ids: post.courses.map((c) => c.id) })
-      if (post.type === 'challenge') Object.assign(challenge, { ...post.payload, rules: [...post.payload.rules, '', '', ''].slice(0, Math.max(3, post.payload.rules.length)) })
+      if (post.type === 'challenge') Object.assign(challenge, post.payload)
       if (post.type === 'place') Object.assign(place, post.payload)
-      if (post.type === 'dukku') Object.assign(dukku, { ...post.payload, items: [...post.payload.items, '', ''].slice(0, Math.max(3, post.payload.items.length)) })
+      if (post.type === 'dukku') Object.assign(dukku, { ...post.payload, items: [...post.payload.items, '', ''].slice(0, Math.max(2, post.payload.items.length)) })
     }
   } catch (e) {
     error.value = e.message
@@ -110,20 +110,12 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
         <div class="dk-field">
           <span class="dk-field__label dk-pixel">기간</span>
           <PxSegmented v-model="challenge.duration" block :options="sub('challenge')" />
-          <input v-model="challenge.duration_label" class="dk-input" maxlength="20" aria-label="기간 직접 적기"
-            :placeholder="{ day: '예: 오늘 하루', week: '예: 7일 연속', month: '예: 30일', long: '예: 100일, 6개월, 1년' }[challenge.duration]" />
         </div>
-        <div class="grid-2"><PxField v-model="challenge.place" label="장소" placeholder="예: 북한산 백운대" /><PxField v-model="challenge.period" label="기간" placeholder="예: 11.20 ~ 11.30" /></div>
+        <PxField v-model="challenge.place" label="장소(선택)" placeholder="예: 북한산 백운대" />
         <div class="dk-field">
           <span class="dk-field__label dk-pixel">난이도</span>
-          <PxSegmented v-model="challenge.difficulty" :options="[{ value: 1, label: '★ 쉬움' }, { value: 2, label: '★★ 보통' }, { value: 3, label: '★★★ 어려움' }]" />
+          <PxSegmented v-model="challenge.difficulty" block :options="[{ value: 1, label: '쉬움' }, { value: 2, label: '보통' }, { value: 3, label: '어려움' }]" />
         </div>
-        <div class="dk-field">
-          <span class="dk-field__label dk-pixel">인증 규칙 (최대 5개)</span>
-          <input v-for="(_, i) in challenge.rules" :key="i" v-model="challenge.rules[i]" class="dk-input" maxlength="40" :placeholder="`규칙 ${i + 1}`" :aria-label="`규칙 ${i + 1}`" />
-          <PxButton v-if="challenge.rules.length < 5" size="sm" icon="plus" @click="challenge.rules.push('')">규칙 추가</PxButton>
-        </div>
-        <PxField v-model="challenge.reward" label="완료 보상(칭호)" placeholder="예: 정상라면 칭호" />
       </fieldset>
 
       <fieldset v-if="type === 'place'" class="box-form dk-card dk-card--flat dk-tone-pink">
@@ -132,10 +124,8 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
         <template v-if="needsWork || place.work">
           <div class="dk-field"><span class="dk-field__label dk-pixel">작품 종류</span><PxSegmented v-model="place.work_type" :options="WORK_TYPES" /></div>
           <PxField v-model="place.work" :label="needsWork ? '작품 이름' : '작품 이름(선택)'" placeholder="예: 여름의 끝" />
-          <PxField v-model="place.scene" label="장면" placeholder="예: 2화 계단 고백 장면" />
         </template>
-        <div class="grid-2"><PxField v-model="place.place_name" label="장소 이름" /><PxField v-model="place.address" label="주소(선택)" /></div>
-        <PxField v-model="place.tip" label="방문 팁" placeholder="예: 오전 10시 전이 한산" />
+        <PxField v-model="place.place_name" label="장소 이름" placeholder="예: 성수동 계단 카페" />
       </fieldset>
 
       <fieldset v-if="type === 'dukku'" class="box-form dk-card dk-card--flat dk-tone-coral">
@@ -143,13 +133,11 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
         <div class="dk-field"><span class="dk-field__label dk-pixel">종류</span><PxSegmented v-model="dukku.kind" block :options="sub('dukku')" /></div>
         <PxField v-model="dukku.target" :label="{ combo: '조합 이름', sonminsu: '따라 한 것', deco: '꾸민 굿즈' }[dukku.kind]" maxlength="60"
           :placeholder="{ combo: '예: 불닭 들기름 막국수', sonminsu: '예: 출국길 공항 패션', deco: '예: 포카 탑로더 꾸미기' }[dukku.kind]" />
-        <PxField v-model="dukku.source" label="출처(최애가 언제·어디서)" placeholder="예: 11월 3일 라이브 방송" />
         <div class="dk-field">
-          <span class="dk-field__label dk-pixel">{{ dukku.kind === 'combo' ? '재료' : '아이템' }} (최대 8개)</span>
+          <span class="dk-field__label dk-pixel">{{ dukku.kind === 'combo' ? '재료' : '아이템' }} (선택 · 최대 8개)</span>
           <input v-for="(_, i) in dukku.items" :key="i" v-model="dukku.items[i]" class="dk-input" maxlength="30" :aria-label="`항목 ${i + 1}`" :placeholder="`항목 ${i + 1}`" />
           <PxButton v-if="dukku.items.length < 8" size="sm" icon="plus" @click="dukku.items.push('')">추가</PxButton>
         </div>
-        <PxField v-model="dukku.tip" label="팁" placeholder="예: 면은 찬물에 두 번 헹구기" />
       </fieldset>
 
       <!-- 코스 첨부 (코스 게시판은 필수, 나머지는 선택) -->
@@ -158,7 +146,7 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
           <b class="dk-pixel"><PxIcon name="pin" :size="13" /> 코스 붙이기 {{ type === 'course' ? '(필수)' : '(선택)' }}</b>
           <PxButton size="sm" icon="plus" @click="picker = true">코스 고르기 {{ form.course_ids.length }}/5</PxButton>
         </div>
-        <p v-if="!picked.length" class="dk-small dk-muted dk-ko" style="margin: 0">도감 코스나 내가 만든 코스를 붙이면 읽는 사람이 바로 '코스 담기' 할 수 있어요. <router-link to="/create">새 코스 만들기 ›</router-link></p>
+        <p v-if="!picked.length" class="dk-small dk-muted dk-ko" style="margin: 0">도감 코스나 내가 만든 코스를 붙이면 읽는 사람이 바로 '나도 도전' 할 수 있어요. <router-link to="/create">새 코스 만들기 ›</router-link></p>
       </section>
 
       <div v-if="type !== 'free' || picked.length">
@@ -166,7 +154,7 @@ const catOf = (c) => CATEGORIES.find((x) => x.id === c.category) || CATEGORIES[0
         <PostSummaryBox :post="preview" />
       </div>
 
-      <PxToggle v-if="!editId" v-model="form.anonymous" label="익명으로 올리기 (랭킹 점수에는 들어가지 않아요)" />
+      <PxToggle v-if="!editId" v-model="form.anonymous" label="익명으로 올리기" />
       <p v-if="error" class="dk-banner dk-banner--danger dk-small">{{ error }}</p>
       <PxButton tone="tomato" block size="lg" :disabled="!valid" :loading="saving" @click="submit">{{ editId ? '저장하기' : '올리기' }}</PxButton>
     </div>

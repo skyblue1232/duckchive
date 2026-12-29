@@ -7,10 +7,9 @@ import CategoryChip from '../CategoryChip.vue'
 const props = defineProps({
   course: { type: Object, required: true },
   compact: Boolean,
-  savable: { type: Boolean, default: true },
-  busy: Boolean,
+  challengeable: { type: Boolean, default: true },
 })
-const emit = defineEmits(['open', 'toggle-save'])
+const emit = defineEmits(['open', 'challenge'])
 const cat = computed(() => categoryOf(props.course.category))
 const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10)
 </script>
@@ -28,8 +27,7 @@ const hours = computed(() => Math.round((props.course.total_min / 60) * 10) / 10
     </ol>
     <div v-if="!compact" class="cbox__foot">
       <span class="dk-small dk-muted dk-ko">by {{ course.creator }}</span>
-      <PxButton v-if="savable" size="sm" :tone="course.saved ? 'ink' : 'white'" :loading="busy" :icon="course.saved ? 'check' : 'bookmark'"
-        @click.stop="emit('toggle-save', course)">{{ course.saved ? '담음' : '코스 담기' }}</PxButton>
+      <PxButton v-if="challengeable" size="sm" tone="tomato" icon="flag" @click.stop="emit('challenge', course)">나도 도전</PxButton>
     </div>
   </div>
 </template>

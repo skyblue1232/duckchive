@@ -14,7 +14,6 @@ const auth = useAuthStore()
 const boards = ref([])
 const hot = ref([])
 const latest = ref([])
-const topUsers = ref([])
 const loading = ref(true)
 const error = ref('')
 
@@ -22,14 +21,12 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [b, h, l, r] = await Promise.all([
+    const [b, h, l] = await Promise.all([
       api.boards(), api.ranking({ scope: 'posts', period: 'week', limit: 3 }), api.posts({ limit: 8 }),
-      api.ranking({ scope: 'users', period: 'week', limit: 3 }),
     ])
     boards.value = b.boards
     hot.value = h.posts
     latest.value = l.posts
-    topUsers.value = r.users
   } catch (e) {
     error.value = e.message
   } finally {
@@ -54,7 +51,6 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
       </div>
       <div class="comm__head-acts">
         <AskTomaButton size="sm" label="커뮤니티" text="토마" />
-        <PxButton size="sm" icon="bookmark" @click="router.push('/community/saved')">코스 담기</PxButton>
         <InboxButton />
       </div>
     </header>
@@ -76,32 +72,17 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
       </PxCard>
     </section>
 
-    <div class="comm__cols">
-      <section class="section">
-        <div class="section__head">
-          <h2 class="dk-subtitle"><PxIcon name="fire" :size="16" /> 이번 주 HOT</h2>
-          <router-link to="/community/ranking" class="section__more">랭킹 ›</router-link>
-        </div>
-        <div class="dk-card dk-card--sm list-card">
-          <PxSkeleton v-if="loading && !hot.length" :height="160" />
-          <PostListItem v-for="p in hot" :key="p.id" :post="p" :rank="p.rank" show-board @open="openPost" @open-course="openCourse" />
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section__head">
-          <h2 class="dk-subtitle"><PxIcon name="crown" :size="16" /> 주간 성덕</h2>
-          <router-link :to="{ path: '/community/ranking', query: { scope: 'users' } }" class="section__more">전체 ›</router-link>
-        </div>
-        <div class="podium">
-          <button v-for="u in topUsers" :key="u.id" class="podium__item" :class="`podium__item--${u.rank}`" @click="router.push(`/community/u/${u.id}`)">
-            <PxAvatar :name="u.nickname" :size="u.rank === 1 ? 52 : 42" />
-            <b class="dk-pixel dk-small">{{ u.nickname }}</b>
-            <span class="podium__bar dk-pixel">{{ u.rank }}위 · {{ u.score }}</span>
-          </button>
-        </div>
-      </section>
-    </div>
+    <section class="section">
+      <div class="section__head">
+        <h2 class="dk-subtitle"><PxIcon name="fire" :size="16" /> 이번 주 인기 글</h2>
+        <router-link to="/community/popular" class="section__more">더 보기 ›</router-link>
+      </div>
+      <div class="dk-card dk-card--sm list-card">
+        <PxSkeleton v-if="loading && !hot.length" :height="160" />
+        <PostListItem v-for="p in hot" :key="p.id" :post="p" :rank="p.rank" show-board @open="openPost" @open-course="openCourse" />
+        <PxEmpty v-if="!loading && !hot.length" message="이번 주엔 아직 인기 글이 없어요." />
+      </div>
+    </section>
 
     <section class="section">
       <div class="section__head"><h2 class="dk-subtitle">방금 올라온 글</h2><router-link to="/community/b/all" class="section__more">전체 ›</router-link></div>
@@ -128,20 +109,13 @@ const openCourse = (c) => router.push(`/course/${c.id}`)
 .board-tile__latest li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-tile__latest time { flex: none; font-size: 11px; }
 .list-card { padding: 0; overflow: hidden; background: var(--dk-paper); }
-.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; }
-.podium__item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; color: var(--dk-ink); min-width: 0; }
-.podium__item b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.podium__item--1 { order: 2; } .podium__item--2 { order: 1; } .podium__item--3 { order: 3; }
-.podium__bar { width: 100%; text-align: center; border: 3px solid var(--dk-line); font-size: 12px; padding: 6px 0; background: var(--dk-paper); }
-.podium__item--1 .podium__bar { background: var(--dk-star); padding: 22px 0; box-shadow: var(--dk-shadow-sm); }
-.podium__item--2 .podium__bar { background: #e4e4ee; padding: 14px 0; }
-.podium__item--3 .podium__bar { background: #f3c79a; padding: 8px 0; }
 .write-fab { position: fixed; right: 16px; bottom: calc(var(--dk-tabbar-h) + var(--dk-safe-bottom) + 16px); z-index: 20; display: inline-flex; gap: 6px; align-items: center; padding: 12px 16px; background: var(--dk-ink); color: var(--dk-paper); border: 3px solid var(--dk-line); box-shadow: var(--dk-shadow-sm); cursor: pointer; }
+/* 폰: 아이콘만 남겨 글 카드를 덜 가리게 */
+@media (max-width: 480px) { .write-fab { padding: 12px; } .write-fab span { display: none; } }
 .write-fab:active { transform: translate(2px, 2px); box-shadow: var(--dk-shadow-press); }
 @media (min-width: 900px) {
   .board-grid { grid-template-columns: repeat(5, 1fr); }
   .board-grid > :last-child:nth-child(odd) { grid-column: auto; }
-  .comm__cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
   .write-fab { bottom: 28px; right: 28px; }
 }
 </style>

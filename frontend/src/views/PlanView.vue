@@ -1,12 +1,11 @@
 <script setup>
-import { APP, MISSION_KINDS } from '@duckchive/config'
+import { MISSION_KINDS } from '@duckchive/config'
 import { usePxConfirm, usePxToast } from '@duckchive/design'
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAccess } from '../lib/access'
 import { api } from '../api/client'
 import SungdeokCard from '../components/SungdeokCard.vue'
-import { fmtDate, fmtRange, haversineM } from '../lib/format'
+import { fmtDate, fmtRange } from '../lib/format'
 import { shrinkImage } from '../lib/image'
 import { useChatStore } from '../stores/chat'
 import { useLibraryStore } from '../stores/library'
@@ -24,7 +23,7 @@ const error = ref('')
 const open = ref('')              // 펼친 미션 id
 const started = reactive({})      // 이번 방문에서 '시작'한 미션 (기기에서만 쓰는 상태)
 const editSheet = ref(false)
-const edit = reactive({ title: '', visit_date: '', start_time: '', end_time: '', margin_min: 10 })
+const edit = reactive({ title: '', visit_date: '', start_time: '', end_time: '' })
 const busyId = ref('')
 
 async function load() {
@@ -78,45 +77,19 @@ function onNote(m, v) {
   noteTimer = setTimeout(() => patchMission(m, { note: v }), 500)
 }
 
-/* ───── 도착하면 미션 시작: 위치는 이 화면이 열려 있는 동안 기기에서만 비교하고, 서버로 보내거나 저장하지 않는다 ───── */
-const geo = reactive({ on: false, error: '', near: null })
-let watchId = null
-function stopGeo() {
-  if (watchId != null) navigator.geolocation.clearWatch(watchId)
-  watchId = null
-  geo.on = false
-  geo.near = null
-}
-function startGeo() {
-  if (!navigator.geolocation) { geo.error = '이 기기에서는 위치를 쓸 수 없어요. 직접 시작해 주세요.'; return }
-  geo.error = ''
-  geo.on = true
-  watchId = navigator.geolocation.watchPosition(
-    (p) => {
-      const me = { lat: p.coords.latitude, lng: p.coords.longitude }
-      const cand = sel.value.filter((m) => !st(m.id).done && m.lat != null && !started[m.id])
-        .map((m) => ({ m, d: haversineM(me, m) })).sort((a, b) => a.d - b.d)[0]
-      geo.near = cand && cand.d <= APP.arrivalRadiusM ? cand.m : null
-    },
-    () => { geo.error = '위치가 잡히지 않아요. 미션을 직접 시작해 주세요.'; stopGeo() },
-    { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 },
-  )
-}
-onBeforeUnmount(stopGeo)
 function startMission(m) {
   started[m.id] = true
   open.value = m.id
-  geo.near = null
 }
 
 function openEdit() {
-  Object.assign(edit, { title: plan.value.title, visit_date: plan.value.visit_date, start_time: plan.value.start_time || '', end_time: plan.value.end_time || '', margin_min: plan.value.margin_min })
+  Object.assign(edit, { title: plan.value.title, visit_date: plan.value.visit_date, start_time: plan.value.start_time || '', end_time: plan.value.end_time || '' })
   editSheet.value = true
 }
 const editSel = ref([])
 async function saveEdit() {
   try {
-    const body = { title: edit.title, visit_date: edit.visit_date, margin_min: Number(edit.margin_min) }
+    const body = { title: edit.title, visit_date: edit.visit_date }
     if (edit.start_time) body.start_time = edit.start_time
     if (edit.end_time) body.end_time = edit.end_time
     if (editSel.value.length) body.selected_ids = editSel.value
@@ -141,20 +114,6 @@ async function remove() {
     lib.removePlan(plan.value.id)
     toast.ok('지웠어요')
     router.replace('/plans')
-  } catch (e) {
-    toast.err(e.message)
-  }
-}
-const access = useAccess()
-async function registerCalendar() {
-  if (access.locked('calendar')) {
-    toast.info('캘린더 연동은 회원 전용이에요. 로그인해 주세요.')
-    return router.push({ path: '/login', query: { redirect: route.fullPath } })
-  }
-  try {
-    const r = await api.registerCalendar(plan.value.id)
-    if (r.ok) toast.ok(`캘린더에 등록했어요 (${r.data.event.start_time}~${r.data.event.end_time})`)
-    else toast.err(r.error?.message || '등록하지 못했어요.')
   } catch (e) {
     toast.err(e.message)
   }
@@ -192,7 +151,7 @@ function ask(m) {
       <PxCard :tone="complete ? 'pink' : 'mint'">
         <div class="meta-row"><PxChip small tone="white">{{ fmtDate(plan.visit_date, true) }}</PxChip><PxChip small tone="yellow"><PxIcon name="clock" :size="10" />{{ fmtRange(plan.start_time, plan.end_time) }}</PxChip></div>
         <h1 class="dk-title" style="margin: 8px 0 4px">{{ plan.title }}</h1>
-        <p v-if="plan.concert" class="dk-small dk-muted dk-ko" style="margin: 0 0 8px">공연 입장 {{ plan.concert.entry_time }} · 내 여유 {{ plan.margin_min }}분</p>
+        <p v-if="plan.concert" class="dk-small dk-muted dk-ko" style="margin: 0 0 8px">공연 입장 {{ plan.concert.entry_time }}</p>
         <div class="dk-stack" style="gap: 8px">
           <PxProgress :value="pr.origin_done" :max="pr.origin_total" tone="pink" label="원본 미션" />
           <PxProgress :value="pr.personal_done" :max="pr.personal_total" tone="green" label="내가 정한 오늘의 미션" />
@@ -203,18 +162,6 @@ function ask(m) {
         <PxIcon name="warn" :size="16" />
         <span class="dk-ko">같은 날 시간이 겹쳐요: <template v-for="c in conflicts" :key="c.id">{{ c.title }} ({{ c.start_time }}~{{ c.end_time }}) </template></span>
       </div>
-
-      <!-- 도착 카드 -->
-      <PxCard v-if="geo.near" tone="yellow" class="arrival" style="margin-top: 12px">
-        <div class="dk-label">도착했어요</div>
-        <p class="dk-pixel dk-ko" style="font-size: 17px; margin: 4px 0 10px">“{{ geo.near.title.split('·').pop().trim() }} 근처예요. 시작할까요?”</p>
-        <div class="dk-row"><PxButton tone="tomato" @click="startMission(geo.near)">미션 시작</PxButton><PxButton @click="geo.near = null">나중에</PxButton></div>
-      </PxCard>
-      <div class="dk-row" style="margin-top: 12px; justify-content: space-between; flex-wrap: wrap">
-        <PxToggle :model-value="geo.on" @update:model-value="(v) => (v ? startGeo() : stopGeo())">도착하면 알려주기</PxToggle>
-        <span class="dk-small dk-muted dk-ko">위치는 이 화면에서만 비교하고 저장하지 않아요.</span>
-      </div>
-      <p v-if="geo.error" class="dk-small" style="color: var(--dk-danger)">{{ geo.error }}</p>
 
       <section class="section">
         <div class="section__head"><h2 class="dk-subtitle">미션 체크리스트</h2><PxButton size="sm" icon="chat" @click="ask(nextMission)">지금 미션 묻기</PxButton></div>
@@ -258,7 +205,6 @@ function ask(m) {
         <SungdeokCard :title="plan.title" :progress="pr" :date="plan.visit_date" :sample="plan.origin.sample" :creator="plan.origin.creator.name" />
         <div class="dk-row" style="margin-top: 12px; flex-wrap: wrap">
           <PxButton tone="tomato" icon="share" @click="share">자랑하고 퍼뜨리기</PxButton>
-          <PxButton :icon="access.locked('calendar') ? 'lock' : 'calendar'" @click="registerCalendar">캘린더에 등록</PxButton>
         </div>
         <p class="dk-small dk-muted dk-ko">공유 링크에는 공개한 인증과 코스만 보여요. 내 일정·비공개 기록은 복사되지 않아요.</p>
       </section>
@@ -270,7 +216,6 @@ function ask(m) {
       <PxField v-model="edit.title" label="이름" maxlength="80" />
       <PxField v-model="edit.visit_date" label="방문일" type="date" />
       <div class="dk-row"><PxField v-model="edit.start_time" class="dk-grow" label="시작" type="time" /><PxField v-model="edit.end_time" class="dk-grow" label="종료" type="time" /></div>
-      <PxField v-model="edit.margin_min" label="내 여유(분)" type="number" inputmode="numeric" />
       <div class="dk-field"><span class="dk-field__label">내가 정한 미션</span>
         <div class="dk-rows"><label v-for="m in plan.missions" :key="m.id" class="dk-row-item" style="cursor: pointer"><input v-model="editSel" type="checkbox" :value="m.id" style="width: 20px; height: 20px; accent-color: #ff5b4a" /><span class="dk-ko">{{ m.title }}</span></label></div>
       </div>

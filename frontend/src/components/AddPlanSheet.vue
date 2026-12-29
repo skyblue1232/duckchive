@@ -19,7 +19,6 @@ const start = ref('12:00')
 const entry = ref('17:30')
 const margin = ref(APP.defaultMarginMin)
 const selected = ref([])
-const pinned = ref('')
 const busy = ref(false)
 const error = ref('')
 
@@ -29,13 +28,11 @@ watch(
   () => {
     if (!props.course) return
     selected.value = props.course.missions.map((m) => m.id)
-    pinned.value = ''
     error.value = ''
     if (!hasShow.value) { start.value = '10:00'; entry.value = '' }
   },
   { immediate: true },
 )
-watch(selected, (s) => { if (pinned.value && !s.includes(pinned.value)) pinned.value = '' })
 
 async function submit() {
   error.value = ''
@@ -45,7 +42,7 @@ async function submit() {
   try {
     const body = {
       course_id: props.course.id, visit_date: date.value, start_time: start.value || null,
-      selected_ids: selected.value, pinned_id: pinned.value || null, margin_min: Number(margin.value) || 0,
+      selected_ids: selected.value, margin_min: Number(margin.value) || 0,
     }
     if (hasShow.value && entry.value) {
       body.concert = { performance_id: props.course.performance_id, name: props.course.title, entry_time: entry.value }
@@ -68,14 +65,13 @@ async function submit() {
   <PxSheet :model-value="modelValue" title="내 일정으로 담기" @update:model-value="emit('update:modelValue', $event)">
     <div v-if="course" class="dk-stack">
       <p class="dk-muted dk-ko dk-small" style="margin: 0">
-        원본 코스는 그대로 두고, 내 방문일과 미션 선택을 담아요. 다른 팬의 사진·완료 체크는 가져오지 않아요.
+        언제 갈지와 할 미션만 고르면 돼요. 원본 코스와 다른 팬의 기록은 그대로 둬요.
       </p>
-      <PxField v-model="date" label="방문일" type="date" />
+      <!-- 입력은 날짜 · 미션만. 공연 코스일 때만 입장 시각(공연 전에 어디까지 갈 수 있는지 계산용). 시작 시각 · 여유는 기본값 -->
       <div class="dk-row">
-        <PxField v-model="start" class="dk-grow" label="출발 가능 시각" type="time" />
-        <PxField v-model="entry" class="dk-grow" :label="hasShow ? '공연 입장 마감' : '끝내야 할 시각'" type="time" />
+        <PxField v-model="date" class="dk-grow" label="방문일" type="date" />
+        <PxField v-if="hasShow" v-model="entry" class="dk-grow" label="공연 입장 시각" type="time" />
       </div>
-      <PxField v-model="margin" label="내 여유 시간(분)" type="number" inputmode="numeric" hint="입장 마감에서 이 시간만큼 앞서 끝내도록 계산해요." />
 
       <div class="dk-field">
         <span class="dk-field__label">할 미션 고르기</span>
@@ -88,18 +84,10 @@ async function submit() {
         </div>
       </div>
 
-      <div class="dk-field">
-        <span class="dk-field__label">꼭 하고 싶은 미션 하나 <span class="dk-muted">(일정이 짧아져도 지켜요)</span></span>
-        <div class="pill-scroll" style="margin: 0; padding: 2px 0 6px; flex-wrap: wrap; overflow: visible">
-          <PxChip v-for="m in course.missions.filter((x) => selected.includes(x.id))" :key="m.id" clickable :active="pinned === m.id" tone="yellow" @click="pinned = pinned === m.id ? '' : m.id">
-            <PxIcon v-if="pinned === m.id" name="flag" :size="12" />{{ m.title.split('·').pop().trim() }}
-          </PxChip>
-        </div>
-      </div>
       <div v-if="error" class="dk-banner dk-banner--danger" role="alert"><PxIcon name="warn" :size="14" />{{ error }}</div>
     </div>
     <template #footer>
-      <PxButton block tone="tomato" size="lg" :loading="busy" @click="submit">내 도감에 담기</PxButton>
+      <PxButton block tone="tomato" size="lg" :loading="busy" @click="submit">내 일정에 담기</PxButton>
     </template>
   </PxSheet>
 </template>

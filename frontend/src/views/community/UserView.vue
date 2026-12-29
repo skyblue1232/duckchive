@@ -40,9 +40,8 @@ function dm() {
         <PxButton v-if="!user.is_me" size="sm" icon="mail" @click="dm">쪽지</PxButton>
       </PxCard>
       <div class="prof-stats">
-        <div><b class="dk-pixel">{{ user.score }}</b><span class="dk-small">성덕 점수</span></div>
-        <div><b class="dk-pixel">{{ user.rank ? `${user.rank}위` : '-' }}</b><span class="dk-small">전체 랭킹</span></div>
         <div><b class="dk-pixel">{{ user.stats.posts }}</b><span class="dk-small">글</span></div>
+        <div><b class="dk-pixel">{{ user.stats.comments }}</b><span class="dk-small">댓글</span></div>
         <div><b class="dk-pixel">{{ user.stats.challenges_done }}</b><span class="dk-small">챌린지 완료</span></div>
       </div>
       <section class="section">
@@ -58,7 +57,7 @@ function dm() {
 
 <style scoped>
 .prof { display: flex; gap: 14px; align-items: center; }
-.prof-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.prof-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .prof-stats > div { display: grid; text-align: center; gap: 2px; padding: 10px 4px; border: 3px solid var(--dk-line); background: var(--dk-paper); }
 .prof-stats b { font-size: 18px; }
 </style>
