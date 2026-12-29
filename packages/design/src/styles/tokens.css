@@ -16,12 +16,15 @@
   --dk-star: #ffd84a;
   --dk-brown: #a06a3c;
 
-  /* tone cards (기획서 카드 색) */
-  --dk-pink: #ffd3e3;
-  --dk-yellow: #fff0a8;
-  --dk-mint: #cff3de;
-  --dk-lavender: #e1d9ff;
-  --dk-coral: #ffd0ca;
+  /* 면 색은 두 가지만: 기본(paper) · 강조(tint). 행동은 tomato, 선택됨은 ink.
+     카테고리는 색이 아니라 아이콘 · 이름으로 구분한다. 일러스트(스프라이트)만 자기 색을 가진다.
+     pink · yellow · mint · lavender · coral 은 예전 이름 호환용 별칭 — 새 코드에서는 tint / paper 를 쓴다. */
+  --dk-tint: #ffe4da;
+  --dk-pink: var(--dk-tint);
+  --dk-yellow: var(--dk-tint);
+  --dk-mint: var(--dk-tint);
+  --dk-coral: var(--dk-tint);
+  --dk-lavender: var(--dk-paper);
   --dk-white: #ffffff;
 
   /* feedback */
@@ -70,11 +73,7 @@
   --dk-ink-soft: #cfc6e6;
   --dk-ink-mute: #9c93bb;
   --dk-line: #f6eedf;
-  --dk-pink: #5a2f4c;
-  --dk-yellow: #5d5230;
-  --dk-mint: #254b46;
-  --dk-lavender: #403670;
-  --dk-coral: #623532;
+  --dk-tint: #4a2c3a;
   --dk-white: #2a2344;
   --dk-shadow: 5px 5px 0 #4a3f7e;
   --dk-shadow-sm: 3px 3px 0 #4a3f7e;
@@ -91,11 +90,7 @@
     --dk-ink-soft: #cfc6e6;
     --dk-ink-mute: #9c93bb;
     --dk-line: #f6eedf;
-    --dk-pink: #5a2f4c;
-    --dk-yellow: #5d5230;
-    --dk-mint: #254b46;
-    --dk-lavender: #403670;
-    --dk-coral: #623532;
+    --dk-tint: #4a2c3a;
     --dk-white: #2a2344;
     --dk-shadow: 5px 5px 0 #4a3f7e;
     --dk-shadow-sm: 3px 3px 0 #4a3f7e;

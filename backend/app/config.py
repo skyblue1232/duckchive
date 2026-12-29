@@ -7,7 +7,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+_BACKEND = Path(__file__).resolve().parent.parent
+load_dotenv(_BACKEND / ".env")              # backend/.env 가 있으면 먼저
+load_dotenv(_BACKEND.parent / ".env")       # 루트 .env (core-api·compose 와 공용) — 이미 있는 값은 덮지 않는다
 
 
 GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
@@ -33,8 +35,10 @@ class Settings:
     worker_retry_limit: int = field(default_factory=lambda: int(os.getenv("WORKER_RETRY_LIMIT", "2")))
     calendar_backend: str = field(default_factory=lambda: os.getenv("CALENDAR_BACKEND", "local"))
     db_path: str = field(default_factory=lambda: os.getenv("DB_PATH", "./data/duckchive.sqlite3"))
-    # 로그인 토큰 서명 키. 운영에서는 반드시 환경변수로 바꾼다.
-    secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY", "dev-only-duckchive-secret"))
+    # 로그인 토큰 서명 키. core-api(Spring)와 같은 값을 쓴다(JWT HS256, 32바이트 이상). 운영에서는 반드시 환경변수로.
+    secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY", "dev-only-duckchive-secret-change-me-0123456789"))
+    # core-api → 이 서버 내부 API(/internal/*) 호출용 공유 토큰
+    internal_token: str = field(default_factory=lambda: os.getenv("INTERNAL_TOKEN", "dev-internal-token"))
     token_ttl_hours: int = field(default_factory=lambda: int(os.getenv("TOKEN_TTL_HOURS", "336")))
     # 게스트/회원 구분: true 면 비용이 드는 기능(AI 대화·외부 캘린더)과 커뮤니티 글은 로그인한 회원만
     member_only: bool = field(default_factory=lambda: _bool("MEMBER_ONLY", True))

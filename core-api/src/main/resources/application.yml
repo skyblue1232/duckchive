@@ -1,0 +1,87 @@
+# 덕카이브 core-api (Spring Boot) — 회원 · 커뮤니티 · 쪽지 · 실시간
+# 비밀값·주소는 모두 환경변수로 덮어쓴다. 기본값은 로컬 개발용.
+spring:
+  application:
+    name: core-api
+  config:
+    # 로컬 실행 시 루트 .env(키를 한 곳에서 관리)를 읽는다. 컨테이너에서는 환경변수가 직접 들어온다.
+    import: "optional:file:../.env[.properties],optional:file:.env[.properties]"
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/duckchive}
+    username: ${DB_USER:duckchive}
+    password: ${DB_PASSWORD:duckchive}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-timeout: 3000
+      pool-name: core-db
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful           # 배포·재시작 때 처리 중인 요청은 끝내고 내려간다
+  tomcat:
+    threads:
+      max: 200
+  forward-headers-strategy: framework
+
+duckchive:
+  auth:
+    # FastAPI AI 서버와 같은 값을 써야 한다(HS256 공유 키, 32바이트 이상)
+    secret-key: ${SECRET_KEY:dev-only-duckchive-secret-change-me-0123456789}
+    token-ttl-hours: ${TOKEN_TTL_HOURS:336}
+    member-only: ${MEMBER_ONLY:true}
+  agent:
+    # AI 서버(FastAPI) 내부 API — 코스 정보 조회
+    base-url: ${AGENT_API_URL:http://127.0.0.1:8000}
+    internal-token: ${INTERNAL_TOKEN:dev-internal-token}
+    connect-timeout-ms: ${AGENT_CONNECT_TIMEOUT_MS:300}
+    read-timeout-ms: ${AGENT_READ_TIMEOUT_MS:800}
+    resilience-enabled: ${AGENT_RESILIENCE:true}
+    cache-ttl-seconds: ${COURSE_CACHE_TTL:300}
+    cache-enabled: ${COURSE_CACHE:true}
+  seed:
+    enabled: ${SEED_COMMUNITY:true}
+    location: classpath:seed/community-seed.json
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: core-api
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,200ms,500ms,1s
+
+# 운영(compose)에서는 LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs 로 JSON 로그를 낸다 (requestId 포함)
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+  level:
+    root: INFO
+    com.duckchive: INFO

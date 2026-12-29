@@ -7,6 +7,7 @@
 .dk-tone-lavender { --tone: var(--dk-lavender); }
 .dk-tone-coral { --tone: var(--dk-coral); }
 .dk-tone-white { --tone: var(--dk-paper); }
+.dk-tone-tint { --tone: var(--dk-tint); }
 .dk-tone-ink { --tone: var(--dk-ink); --tone-fg: var(--dk-cream); }
 .dk-tone-tomato { --tone: var(--dk-tomato); --tone-fg: #fff; }
 
@@ -81,7 +82,8 @@ button.dk-chip { min-height: 36px; cursor: pointer; }
 .dk-progress__track { height: 16px; border: 3px solid var(--dk-line); background: var(--dk-paper); position: relative; overflow: hidden; }
 .dk-progress__bar { height: 100%; background: var(--bar, var(--dk-heart)); transition: width .5s var(--dk-step);
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 4px, transparent 4px 8px); }
-.dk-progress--pink { --bar: #ff9fc4; } .dk-progress--yellow { --bar: var(--dk-star); } .dk-progress--green { --bar: var(--dk-leaf); } .dk-progress--lavender { --bar: #9b86ff; }
+/* 진행 막대도 두 가지: 주(tomato) · 보조(ink-soft). 예전 톤 이름은 둘 중 하나로 */
+.dk-progress--pink, .dk-progress--yellow { --bar: var(--dk-tomato); } .dk-progress--green, .dk-progress--lavender { --bar: var(--dk-ink-soft); }
 
 /* ───── sheet / dialog ───── */
 .dk-scrim { position: fixed; inset: 0; z-index: var(--dk-z-sheet); background: rgba(24, 18, 44, .5); display: flex; align-items: flex-end; justify-content: center; animation: dk-fade .18s ease-out; }

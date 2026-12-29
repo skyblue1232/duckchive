@@ -1,4 +1,15 @@
-# API 명세 (FastAPI, `/docs` 에서도 확인)
+# API 명세
+
+두 서버가 `/api` 를 나눠 맡는다. 경로 규칙은 `packages/config/src/vite.preset.js` 의 `CORE_PATHS`(개발 프록시)와 `docker/nginx/default.conf`(compose)가 같다.
+
+| 경로 | 서버 | 문서 |
+|---|---|---|
+| `/api/auth` · `/api/community` · `/api/messages` · `/api/ws` | **core-api** (Spring Boot, :8080) | 아래 인증 · 커뮤니티 · 쪽지 · WebSocket 절 |
+| 그 밖의 `/api/*` (대화 · 계획 · 코스 · 로그 · 메타 · 장소) | **agent-api** (FastAPI, :8000, Swagger `/docs`) | 아래 나머지 절 |
+| `/internal/*` | agent-api, **서버 간 전용** (외부 차단) | 맨 아래 '내부 API' |
+
+토큰은 core-api 가 발급하는 JWT(HS256, `iss=duckchive`, `sub=회원 ID`). agent-api 도 같은 `SECRET_KEY` 로 검증하니 한 토큰으로 두 서버를 쓴다. 모든 응답에 `X-Request-Id` 가 붙고, core-api → agent-api 호출에도 그대로 전달된다.
+오류 형식은 두 서버 모두 `{"detail": "..."}`, 입력 검증 실패는 422.
 
 헤더 `X-Device-Id`(선택): 반응 중복 방지용 기기 식별자. `Authorization: Bearer <token>`: 로그인 사용자(커뮤니티 쓰기·담기·쪽지).
 
@@ -82,3 +93,7 @@
 | `GET /api/trips/suggest?area=` | 지역 하루 코스 제안 → `{area, center, stops[name,category,kind,dwell_min,lat,lng], legs, stay_min, day_min, total_min}` |
 
 대화 응답(`POST /api/chat`)의 길찾기·주변·여행 의도는 `route` · `nearby` · `trip` · `trip_draft`(그대로 `POST /api/courses` 하면 도감에 저장) 필드를 함께 돌려준다.
+
+## 내부 API (agent-api, core-api 만 호출)
+`GET /internal/courses?ids=a,b,c` — 헤더 `X-Internal-Token` 필수(없거나 틀리면 401). 최대 200개, 요청한 순서대로 `{courses: [course_mini…]}`, 없는 ID 는 빠진다.
+core-api 는 이 결과를 캐시(기본 300초, 실패 시 24시간 지난 값까지)하고, 타임아웃(연결 300ms · 읽기 800ms)과 서킷브레이커로 감싼다. 조회가 안 되면 커뮤니티 응답의 코스 자리에 `{"id": "...", "unavailable": true}` 가 들어간다.

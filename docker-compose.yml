@@ -1,0 +1,90 @@
+# 덕카이브 전체 스택 — 로컬에서 운영과 같은 모양으로 띄운다.
+#   cp .env.example .env   # 비밀값 채우기 (SECRET_KEY 는 32바이트 이상)
+#   docker compose up -d --build
+#   웹 http://localhost:8088 · Grafana http://localhost:3000 · Prometheus http://localhost:9090
+# 브라우저가 닿는 곳은 web(Nginx) 하나. core-api · agent-api · postgres 는 내부 네트워크에만 있다.
+name: duckchive
+
+x-secrets: &secrets
+  SECRET_KEY: ${SECRET_KEY:?SECRET_KEY 를 .env 에 넣어 주세요 (32바이트 이상)}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:?INTERNAL_TOKEN 을 .env 에 넣어 주세요}
+  TOKEN_TTL_HOURS: ${TOKEN_TTL_HOURS:-336}
+  MEMBER_ONLY: ${MEMBER_ONLY:-true}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8088}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: duckchive
+      POSTGRES_USER: duckchive
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 를 .env 에 넣어 주세요}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duckchive -d duckchive"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  agent-api:
+    build: ./backend
+    environment:
+      <<: *secrets
+      GMS_KEY: ${GMS_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      KOPIS_API_KEY: ${KOPIS_API_KEY:-}
+      KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:-}
+      TMAP_APP_KEY: ${TMAP_APP_KEY:-}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      CHAT_PER_HOUR: ${CHAT_PER_HOUR:-60}
+    volumes: [agentdata:/data]
+    restart: unless-stopped
+
+  core-api:
+    build: ./core-api
+    environment:
+      <<: *secrets
+      DB_URL: jdbc:postgresql://postgres:5432/duckchive
+      DB_USER: duckchive
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      AGENT_API_URL: http://agent-api:8000
+      SEED_COMMUNITY: ${SEED_COMMUNITY:-true}
+    depends_on:
+      postgres: { condition: service_healthy }
+      agent-api: { condition: service_started }   # 코스 서버가 늦게 떠도 core-api 는 대체 카드로 동작한다
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits: { memory: 768m }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports: ["8088:80"]
+    depends_on: [core-api, agent-api]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [core-api]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/core-api.json
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:
+  agentdata:
