@@ -8,11 +8,15 @@
     "build": "pnpm --filter @duckchive/web build",
     "preview": "pnpm --filter @duckchive/web preview",
     "dev:api": "node scripts/py.mjs -m uvicorn app.main:app --reload --port 8000",
+    "dev:core": "node scripts/gradle.mjs bootRun",
     "test:api": "node scripts/py.mjs -m pytest -q",
+    "test:core": "node scripts/gradle.mjs test",
     "check:api": "node scripts/py.mjs scripts/check_connections.py",
     "compare:api": "node scripts/py.mjs scripts/compare_modes.py",
     "verify:api": "node scripts/py.mjs scripts/verify_scenarios.py --out ../docs/verification.md",
-    "bench:api": "node scripts/py.mjs scripts/bench_troubleshooting.py --out ../docs/bench-result.md"
+    "bench:api": "node scripts/py.mjs scripts/bench_troubleshooting.py --out ../docs/bench-result.md",
+    "capture": "node scripts/capture.mjs",
+    "docs:images": "node scripts/docs-images.mjs"
   },
   "packageManager": "pnpm@10.34.7",
   "engines": {
