@@ -1,0 +1,10 @@
+# 루트 컨텍스트(docker/web.Dockerfile)용
+**/node_modules
+frontend/dist
+core-api
+backend
+docs
+.git
+.github
+.env
+**/.env

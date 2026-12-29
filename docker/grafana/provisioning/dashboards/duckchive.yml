@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: duckchive
+    folder: DUCKCHIVE
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
