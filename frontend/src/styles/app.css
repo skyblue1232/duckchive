@@ -1,8 +1,8 @@
 /* 앱 전용 스타일 (공통 토큰/컴포넌트는 @duckchive/design) */
-.page { width: 100%; max-width: var(--dk-content-max); margin: 0 auto; padding: 0 var(--dk-4) var(--dk-6); }
+.page { width: 100%; max-width: var(--dk-content-max); margin: 0 auto; padding: var(--dk-1) var(--dk-4) var(--dk-10); }
 .page--wide { max-width: max(980px, var(--dk-content-max)); }
-.section { margin-top: var(--dk-6); }
-.section__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--dk-3); }
+.section { margin-top: var(--dk-8); }
+.section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--dk-3); margin-bottom: var(--dk-4); }
 .section__more { font-family: var(--dk-font-pixel); font-size: 13px; color: var(--dk-ink-soft); }
 
 /* 로고 타이틀: 잉크 글자 + 핑크 오프셋 그림자 (기획서 표지) */
@@ -14,23 +14,35 @@
 
 .course-card { text-align: left; }
 .course-card__title { margin: 6px 0 4px; font-family: var(--dk-font-pixel); font-size: 17px; line-height: 1.3; word-break: keep-all; }
-.meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sample-tag { font-family: var(--dk-font-mono); font-size: 10.5px; padding: 1px 6px; border: 2px dashed var(--dk-line); color: var(--dk-ink-soft); }
 
-.mission-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
+.mission-row { display: flex; gap: 14px; align-items: flex-start; padding: 16px; }
 .mission-row + .mission-row { border-top: 2px dashed var(--dk-line); }
 .mission-no { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: var(--dk-tint); color: #2a2340; border: 3px solid var(--dk-line); font-family: var(--dk-font-pixel); font-size: 13px; }
 .mission-no--done { background: var(--dk-leaf); color: #fff; }
 
-.sticky-cta { position: sticky; bottom: calc(var(--dk-tabbar-h) + var(--dk-safe-bottom) + 8px); z-index: 10; display: flex; gap: 8px; padding: 8px 0; }
-@media (min-width: 900px) { .sticky-cta { bottom: 12px; } }
+/* 아래 고정 버튼: 뒤 내용이 비치지 않게 바탕을 깔고, 내용과 한 칸 띄운다 */
+.sticky-cta { position: sticky; bottom: calc(var(--dk-tabbar-h) + var(--dk-safe-bottom)); z-index: 10; display: flex; gap: 10px; margin-top: var(--dk-6); padding: 14px 0 12px;
+  background: linear-gradient(to bottom, transparent, var(--dk-cream) 14px); }
+@media (min-width: 900px) { .sticky-cta { bottom: 0; } }
 
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13.5px; }
 .kv dt { color: var(--dk-ink-soft); } .kv dd { margin: 0; }
 .pill-scroll { display: flex; gap: 8px; overflow-x: auto; scroll-padding-inline: var(--dk-4); scrollbar-width: none; padding: 4px var(--dk-4) 10px; margin: 0 calc(var(--dk-4) * -1); }
 .pill-scroll::-webkit-scrollbar { display: none; }
 .pill-scroll > * { flex: none; }
-.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .slot { aspect-ratio: 1; display: grid; place-items: center; background: var(--dk-paper); border: 3px solid var(--dk-line); box-shadow: var(--dk-shadow-sm); }
 .slot--empty { background: var(--dk-cream-dot); box-shadow: none; color: var(--dk-ink-mute); font-family: var(--dk-font-pixel); font-size: 22px; opacity: .8; }
 .tilt { transform: rotate(-1.2deg); }
+.mission-rel { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; }
+.nowrap { white-space: nowrap; }
+
+/* 작은 폰(≤380px): 좌우 여백은 조금 줄이고, 카드 안 여백은 유지 */
+@media (max-width: 380px) {
+  .page { padding-left: var(--dk-3); padding-right: var(--dk-3); }
+  .pill-scroll { padding-inline: var(--dk-3); margin: 0 calc(var(--dk-3) * -1); }
+  .slot-grid { gap: 8px; }
+  .sticky-cta { gap: 8px; }
+}

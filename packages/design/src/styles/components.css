@@ -154,7 +154,7 @@ button.dk-chip { min-height: 36px; cursor: pointer; }
 .dk-navbar--scrolled .dk-navbar__title, .dk-navbar--inline .dk-navbar__title { opacity: 1; transform: none; }
 .dk-navbar__side { min-width: 44px; display: flex; gap: 2px; }
 .dk-navbar__side--end { justify-content: flex-end; }
-.dk-large-title { padding: var(--dk-2) var(--dk-4) var(--dk-3); max-width: var(--dk-content-max); margin: 0 auto; }
+.dk-large-title { padding: var(--dk-2) var(--dk-4) var(--dk-5); max-width: var(--dk-content-max); margin: 0 auto; }
 
 /* ───── segmented / field / toggle ───── */
 .dk-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 3px solid var(--dk-line); background: var(--dk-paper); box-shadow: var(--dk-shadow-sm); }
