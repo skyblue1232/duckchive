@@ -1,7 +1,9 @@
 """회원가입·로그인과 토큰.
 
 - 비밀번호: PBKDF2-HMAC-SHA256 (사용자별 salt, 12만 회). 평문·해시는 응답에 절대 싣지 않는다.
-- 토큰: `<user_id>.<만료 epoch>.<HMAC 서명>` — 외부 의존성 없이 서명만 검증한다(JWT와 같은 무상태 방식).
+- 토큰: 회원·커뮤니티는 core-api(Spring)로 옮겼고, 로그인 토큰은 core-api 가 발급하는 JWT(HS256)다.
+  이 서버는 같은 SECRET_KEY 로 서명·만료·발급자만 검증한다(무상태, 서버 간 세션 공유 없음 — `verify_jwt`).
+  예전 형식 `<user_id>.<만료 epoch>.<HMAC 서명>` 은 이관 기간·테스트용으로 계속 받는다.
 - HTTP는 `Authorization: Bearer <token>`, WebSocket은 `?token=` 으로 전달한다.
 """
 from __future__ import annotations
@@ -9,6 +11,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import time
@@ -47,10 +50,38 @@ def issue_token(user_id: str) -> str:
     return f"{body}.{_sign(body)}"
 
 
+def _b64d(part: str) -> bytes:
+    return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+
+
+def verify_jwt(token: str | None) -> str | None:
+    """core-api 가 발급한 JWT(HS256) 검증. 유효하면 sub(user_id), 아니면 None. 외부 라이브러리 없이 표준 라이브러리로."""
+    if not token or token.count(".") != 2:
+        return None
+    try:
+        h64, p64, s64 = token.split(".")
+        header = json.loads(_b64d(h64))
+        if header.get("alg") != "HS256":
+            return None          # alg=none 등 다른 알고리즘은 거부
+        mac = hmac.new(settings.secret_key.encode(), f"{h64}.{p64}".encode(), hashlib.sha256).digest()
+        if not hmac.compare_digest(mac, _b64d(s64)):
+            return None
+        claims = json.loads(_b64d(p64))
+    except (ValueError, TypeError):
+        return None
+    if claims.get("iss") != "duckchive" or not isinstance(claims.get("exp"), (int, float)) or claims["exp"] < time.time():
+        return None
+    sub = claims.get("sub")
+    return sub if isinstance(sub, str) and sub else None
+
+
 def verify_token(token: str | None) -> str | None:
-    """유효하면 user_id, 아니면 None."""
+    """유효하면 user_id, 아니면 None. JWT(core-api) 먼저, 아니면 예전 형식."""
     if not token:
         return None
+    uid = verify_jwt(token)
+    if uid:
+        return uid
     try:
         uid, exp, sig = token.rsplit(".", 2)
     except ValueError:
@@ -125,7 +156,12 @@ def _bearer(authorization: str | None) -> str | None:
 
 
 def optional_user(authorization: str | None = Header(default=None)) -> str | None:
-    uid = verify_token(_bearer(authorization))
+    token = _bearer(authorization)
+    # 회원 정보는 core-api 에 있으므로 JWT 는 서명만 믿는다. 예전 형식 토큰은 이 서버 DB 의 회원이어야 한다.
+    uid = verify_jwt(token)
+    if uid:
+        return uid
+    uid = verify_token(token)
     return uid if uid and get_user(uid) else None
 
 

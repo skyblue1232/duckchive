@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import logging
+import re
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -15,7 +17,7 @@ from .domain import courses
 from .community.auth import AuthError
 from .community.posts import CommunityError
 from .community.seed import seed_community_if_empty
-from .routers import auth, chat, community, logs, messages, meta, places, plans, ws
+from .routers import auth, chat, community, internal, logs, messages, meta, places, plans, ws
 from .routers import courses as courses_router
 from .tools import notices
 
@@ -38,8 +40,25 @@ app = FastAPI(title="덕카이브 API", version="1.0.0", lifespan=lifespan,
               description="덕질 코스 도우미 Agent 백엔드 — 대화·계획·실행 로그·코스 피드·커뮤니티·쪽지(WebSocket)")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 for r in (chat.router, plans.router, courses_router.router, logs.router, meta.router,
-          auth.router, community.router, messages.router, places.router, ws.router):
+          auth.router, community.router, messages.router, places.router, ws.router, internal.router):
     app.include_router(r)
+
+_RID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+access_log = logging.getLogger("duckchive.access")
+
+
+@app.middleware("http")
+async def request_id(request: Request, call_next):
+    """X-Request-Id 를 이어받는다(core-api·Nginx 가 붙인 값). 두 서버 로그를 같은 id 로 이어 볼 수 있다."""
+    rid = request.headers.get("x-request-id", "")
+    if not _RID.match(rid):
+        rid = uuid.uuid4().hex[:16]
+    request.state.request_id = rid
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = rid
+    if request.url.path.startswith("/internal"):
+        access_log.info("[%s] %s %s -> %s", rid, request.method, request.url.path, response.status_code)
+    return response
 
 
 @app.exception_handler(AuthError)
