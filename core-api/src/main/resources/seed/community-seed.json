@@ -1,0 +1,1485 @@
+{
+ "exported_at": "2026-12-29T07:37:02.260814+00:00",
+ "source": "fastapi-sqlite",
+ "users": [
+  {
+   "id": "u-combo",
+   "username": "combo_master",
+   "nickname": "조합장인",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "최애 조합 먹기 장인",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-dramafan",
+   "username": "drama_spot",
+   "nickname": "촬영지헌터",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "드라마·영화 촬영지만 찾아다녀요",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-hangang",
+   "username": "hangang_sunset",
+   "nickname": "한강노을",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "성지순례 기록 중",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-new",
+   "username": "newbie_duck",
+   "nickname": "입덕3일차",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "아직 모르는 게 많아요",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-photo",
+   "username": "photocard_kim",
+   "nickname": "포카교환소",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "포카 교환은 쪽지로",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-ramen",
+   "username": "summit_ramen",
+   "nickname": "정상라면",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "산 정상에서 컵라면 먹는 덕후",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-toma",
+   "username": "tomaduck",
+   "nickname": "토마덕",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "생카 투어 전문 · 성덕 Lv.3",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": "u-trip",
+   "username": "duck_trip",
+   "nickname": "원정덕",
+   "password_hash": "ea4022e2d4e32ddc326b0fa4060eb52eaf8368ec4e29b7650b989cb452879c76",
+   "salt": "d0c0ffeed0c0ffeed0c0ffeed0c0ffee",
+   "bio": "주말마다 원정 가요",
+   "created_at": "2026-11-29T07:37:02.055348+00:00"
+  }
+ ],
+ "posts": [
+  {
+   "id": 1,
+   "board_id": "course",
+   "user_id": "u-toma",
+   "type": "course",
+   "title": "공연 전 생카 4곳 완주했어요 (동선 공유)",
+   "body": "17:30 입장인데 13시에 시작해서 여유 있게 다 돌았어요. 카페 라라는 웨이팅 20분 있었고 책방 방명록은 꼭 가세요!",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 185,
+   "created_at": "2026-12-28T07:37:02.055348+00:00",
+   "updated_at": "2026-12-28T07:37:02.055348+00:00"
+  },
+  {
+   "id": 2,
+   "board_id": "course",
+   "user_id": "u-hangang",
+   "type": "course",
+   "title": "뮤비 성지 성수 골목 40분 컷",
+   "body": "2절 카페는 평일 오전이 한산해요. 옥상은 해 질 녘 추천.",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 57,
+   "created_at": "2026-12-27T07:37:02.055348+00:00",
+   "updated_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "id": 3,
+   "board_id": "course",
+   "user_id": "u-combo",
+   "type": "course",
+   "title": "불닭 들기름 막국수 조합 코스 후기",
+   "body": "생각보다 맛있음… 최애 입맛 존중합니다.",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 242,
+   "created_at": "2026-12-25T07:37:02.055348+00:00",
+   "updated_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "id": 4,
+   "board_id": "course",
+   "user_id": "u-trip",
+   "type": "course",
+   "title": "부산 영화 촬영지 당일치기 원정 코스",
+   "body": "KTX 첫차 타면 해변 엔딩 장면 사람 없을 때 찍을 수 있어요.",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 309,
+   "created_at": "2026-12-20T07:37:02.055348+00:00",
+   "updated_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "id": 5,
+   "board_id": "challenge",
+   "user_id": "u-ramen",
+   "type": "challenge",
+   "title": "[챌린지] 정상 가서 라면 먹기 🍜",
+   "body": "응원봉 들고 정상 인증 + 하산해서 최애 라면 먹기. 인증샷은 댓글로!",
+   "payload": "{\"goal\": \"정상 가서 라면 먹기\", \"duration\": \"day\", \"duration_kind_label\": \"당일\", \"duration_label\": \"당일\", \"place\": \"북한산 백운대\", \"rules\": [\"응원봉 들고 정상 인증샷\", \"쓰레기는 모두 되가져오기\", \"하산 후 라면 인증\"], \"difficulty\": 3, \"period\": \"11.15 ~ 11.30\", \"reward\": \"정상라면 칭호\"}",
+   "anonymous": 0,
+   "views": 45,
+   "created_at": "2026-12-28T04:37:02.055348+00:00",
+   "updated_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "id": 6,
+   "board_id": "challenge",
+   "user_id": "u-photo",
+   "type": "challenge",
+   "title": "[챌린지] 하루에 생카 5곳 돌기",
+   "body": "컵홀더 5종 모으면 성공. 동선 짜는 것도 실력!",
+   "payload": "{\"goal\": \"하루에 생카 5곳\", \"duration\": \"day\", \"duration_kind_label\": \"당일\", \"duration_label\": \"당일\", \"place\": \"서울 어디든\", \"rules\": [\"컵홀더 5종 인증\", \"음료는 최소 2잔만\"], \"difficulty\": 2, \"period\": \"생일 주간\", \"reward\": \"생카 마스터 배지\"}",
+   "anonymous": 0,
+   "views": 369,
+   "created_at": "2026-12-26T07:37:02.055348+00:00",
+   "updated_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "id": 7,
+   "board_id": "challenge",
+   "user_id": "u-new",
+   "type": "challenge",
+   "title": "[챌린지] 최애 노래 들으며 한강 5km 걷기",
+   "body": "입덕 기념으로 만들어 봤어요. 같이 걸어요!",
+   "payload": "{\"goal\": \"최애 앨범 한 바퀴 들으며 5km\", \"duration\": \"week\", \"duration_kind_label\": \"한 주\", \"duration_label\": \"7일 연속\", \"place\": \"반포 한강공원\", \"rules\": [\"앨범 전곡 재생\", \"인증은 걸음 수 캡처\"], \"difficulty\": 1, \"period\": \"언제든\", \"reward\": \"\"}",
+   "anonymous": 0,
+   "views": 308,
+   "created_at": "2026-12-24T07:37:02.055348+00:00",
+   "updated_at": "2026-12-24T07:37:02.055348+00:00"
+  },
+  {
+   "id": 8,
+   "board_id": "tour",
+   "user_id": "u-dramafan",
+   "type": "place",
+   "title": "'여름의 끝' 2화 계단 장면 그 계단",
+   "body": "구도는 계단 세 번째 칸에서 위로 올려 찍으면 똑같아요. 주민분들 계시니 조용히!",
+   "payload": "{\"tour_type\": \"filming\", \"tour_type_label\": \"촬영지\", \"work\": \"여름의 끝\", \"work_type\": \"drama\", \"work_type_label\": \"드라마\", \"scene\": \"2화 계단 고백 장면\", \"place_name\": \"이화 벽화마을 계단\", \"address\": \"서울 종로구\", \"tip\": \"오전 10시 전이 한산\"}",
+   "anonymous": 0,
+   "views": 238,
+   "created_at": "2026-12-27T02:37:02.055348+00:00",
+   "updated_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "id": 9,
+   "board_id": "tour",
+   "user_id": "u-trip",
+   "type": "place",
+   "title": "영화 '파도 너머' 엔딩 해변",
+   "body": "엔딩 크레딧 직전 장면. 일출 시간 맞추면 색감 그대로예요.",
+   "payload": "{\"tour_type\": \"filming\", \"tour_type_label\": \"촬영지\", \"work\": \"파도 너머\", \"work_type\": \"movie\", \"work_type_label\": \"영화\", \"scene\": \"엔딩 해변 롱테이크\", \"place_name\": \"청사포 해변\", \"address\": \"부산 해운대구\", \"tip\": \"일출 30분 전 도착\"}",
+   "anonymous": 0,
+   "views": 144,
+   "created_at": "2026-12-23T07:37:02.055348+00:00",
+   "updated_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "id": 10,
+   "board_id": "tour",
+   "user_id": "u-hangang",
+   "type": "place",
+   "title": "아이브 뮤비 옥상 장소 찾았어요",
+   "body": "후렴 부분 옥상이에요. 입장료가 있어요.",
+   "payload": "{\"tour_type\": \"sungji\", \"tour_type_label\": \"성지순례\", \"work\": \"아이브 뮤비\", \"work_type\": \"mv\", \"work_type_label\": \"뮤비\", \"scene\": \"후렴 옥상 군무\", \"place_name\": \"옥상 전망대\", \"address\": \"서울 성동구\", \"tip\": \"주말 노을 시간 인기\"}",
+   "anonymous": 0,
+   "views": 195,
+   "created_at": "2026-12-17T07:37:02.055348+00:00",
+   "updated_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "id": 11,
+   "board_id": "free",
+   "user_id": "u-new",
+   "type": "free",
+   "title": "생카 처음 가는데 준비물 뭐 챙겨요?",
+   "body": "컵홀더 받으려면 음료 꼭 사야 하나요? 현금도 필요한가요?",
+   "payload": "{}",
+   "anonymous": 1,
+   "views": 104,
+   "created_at": "2026-12-29T02:37:02.055348+00:00",
+   "updated_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "id": 12,
+   "board_id": "free",
+   "user_id": "u-photo",
+   "type": "free",
+   "title": "포카 교환 구해요 (쪽지 주세요)",
+   "body": "아이브 앨범 포카 A ↔ B 교환 원해요. 쪽지 주세요!",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 194,
+   "created_at": "2026-12-27T23:37:02.055348+00:00",
+   "updated_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "id": 13,
+   "board_id": "free",
+   "user_id": "u-combo",
+   "type": "free",
+   "title": "덕질 가계부 쓰시는 분?",
+   "body": "이번 달 생카만 7만 원 썼네요…",
+   "payload": "{}",
+   "anonymous": 1,
+   "views": 158,
+   "created_at": "2026-12-21T07:37:02.055348+00:00",
+   "updated_at": "2026-12-21T07:37:02.055348+00:00"
+  },
+  {
+   "id": 14,
+   "board_id": "course",
+   "user_id": "u-hangang",
+   "type": "course",
+   "title": "한로로 콘서트 날 합정·홍대 동선 공유",
+   "body": "레코드샵에서 앨범 사고, 북카페에서 가사 필사하고 공연장 가면 딱 좋아요.",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 394,
+   "created_at": "2026-12-28T22:37:02.055348+00:00",
+   "updated_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "id": 15,
+   "board_id": "course",
+   "user_id": "u-new",
+   "type": "course",
+   "title": "윤마치 노래 들으며 망원 산책했어요",
+   "body": "노을 질 때 한강에서 앨범 한 바퀴. 혼자 가도 전혀 안 심심해요!",
+   "payload": "{}",
+   "anonymous": 0,
+   "views": 201,
+   "created_at": "2026-12-27T19:37:02.055348+00:00",
+   "updated_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "id": 16,
+   "board_id": "tour",
+   "user_id": "u-trip",
+   "type": "place",
+   "title": "BTS 부산 성지 하루 코스 다녀왔어요",
+   "body": "바다 앞 정류장은 아침 일찍 가야 사람 없이 찍을 수 있어요.",
+   "payload": "{\"tour_type\": \"sungji\", \"tour_type_label\": \"성지순례\", \"work\": \"\", \"work_type\": \"etc\", \"work_type_label\": \"\", \"scene\": \"\", \"place_name\": \"부산 바닷가 정류장\", \"address\": \"부산 해운대구\", \"tip\": \"오전 8시 전 도착 추천\"}",
+   "anonymous": 0,
+   "views": 86,
+   "created_at": "2026-12-26T03:37:02.055348+00:00",
+   "updated_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "id": 17,
+   "board_id": "challenge",
+   "user_id": "u-toma",
+   "type": "challenge",
+   "title": "[챌린지] 매년 6월 13일 데뷔 기념 기록",
+   "body": "해마다 한 가지씩 쌓는 기념일 챌린지. 올해도 같이 해요!",
+   "payload": "{\"goal\": \"데뷔 기념일마다 기록 하나\", \"duration\": \"long\", \"duration_kind_label\": \"장기\", \"duration_label\": \"매년\", \"place\": \"어디서나\", \"rules\": [\"정주행 인증\", \"축하 메시지 한 줄\"], \"difficulty\": 1, \"period\": \"매년 6월 13일\", \"reward\": \"기념일 지킴이\"}",
+   "anonymous": 0,
+   "views": 90,
+   "created_at": "2026-12-23T07:37:02.055348+00:00",
+   "updated_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "id": 18,
+   "board_id": "tour",
+   "user_id": "u-photo",
+   "type": "place",
+   "title": "아이브 성수 팝업 오픈런 후기",
+   "body": "오픈 30분 전에 갔는데 이미 줄이 길었어요. 한정 굿즈는 오전에 거의 품절!",
+   "payload": "{\"tour_type\": \"popup\", \"tour_type_label\": \"팝업·전시\", \"work\": \"\", \"work_type\": \"etc\", \"work_type_label\": \"\", \"scene\": \"\", \"place_name\": \"성수 팝업스토어\", \"address\": \"서울 성동구 성수동\", \"tip\": \"오픈 1시간 전 도착\"}",
+   "anonymous": 0,
+   "views": 26,
+   "created_at": "2026-12-28T11:37:02.055348+00:00",
+   "updated_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "id": 19,
+   "board_id": "dukku",
+   "user_id": "u-hangang",
+   "type": "dukku",
+   "title": "한로로 포카 탑로더 꾸미기 완성",
+   "body": "가사 스티커가 포인트예요. 재료는 문구점에서 만 원 안쪽!",
+   "payload": "{\"kind\": \"deco\", \"kind_label\": \"굿즈 꾸미기\", \"target\": \"포카 탑로더 & 키링\", \"source\": \"공연 날 받은 포카\", \"items\": [\"탑로더\", \"가사 스티커\", \"비즈 키링\", \"리본\"], \"tip\": \"스티커는 탑로더 안쪽에 붙이면 안 떨어져요\"}",
+   "anonymous": 0,
+   "views": 234,
+   "created_at": "2026-12-27T07:37:02.055348+00:00",
+   "updated_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "id": 20,
+   "board_id": "dukku",
+   "user_id": "u-combo",
+   "type": "dukku",
+   "title": "최애 라이브 방송 속 불닭 들기름 막국수 재현",
+   "body": "비율은 불닭소스 1 : 들기름 2. 김가루 듬뿍이 포인트예요. 생각보다 고소함!",
+   "payload": "{\"kind\": \"combo\", \"kind_label\": \"최애 조합\", \"target\": \"불닭 들기름 막국수\", \"source\": \"11월 3일 라이브 방송\", \"items\": [\"메밀면 1인분\", \"불닭소스 1큰술\", \"들기름 2큰술\", \"김가루\", \"통깨\"], \"tip\": \"면은 찬물에 두 번 헹구기\"}",
+   "anonymous": 0,
+   "views": 368,
+   "created_at": "2026-12-28T05:37:02.055348+00:00",
+   "updated_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "id": 21,
+   "board_id": "dukku",
+   "user_id": "u-photo",
+   "type": "dukku",
+   "title": "공항 패션 손민수 완료 (버킷햇 찾음)",
+   "body": "똑같은 버킷햇 찾느라 편집숍 세 군데 돌았어요. 음료까지 맞춤!",
+   "payload": "{\"kind\": \"sonminsu\", \"kind_label\": \"손민수\", \"target\": \"출국길 공항 패션\", \"source\": \"공항 사진\", \"items\": [\"검정 후드\", \"베이지 버킷햇\", \"흰 스니커즈\", \"아이스 바닐라라떼\"], \"tip\": \"버킷햇은 편집숍 온라인 재고 먼저 확인\"}",
+   "anonymous": 0,
+   "views": 126,
+   "created_at": "2026-12-27T01:37:02.055348+00:00",
+   "updated_at": "2026-12-27T01:37:02.055348+00:00"
+  },
+  {
+   "id": 22,
+   "board_id": "challenge",
+   "user_id": "u-trip",
+   "type": "challenge",
+   "title": "[챌린지] 1년 동안 매달 생카 한 곳 (12개월)",
+   "body": "한 달에 한 번이라 부담 없어요. 같이 1년 채워요!",
+   "payload": "{\"goal\": \"매달 최애 생카 한 곳\", \"duration\": \"long\", \"duration_kind_label\": \"장기\", \"duration_label\": \"12개월\", \"place\": \"전국 어디든\", \"rules\": [\"달마다 컵홀더 인증\", \"같은 카페는 한 번만\"], \"difficulty\": 2, \"period\": \"2026.01 ~ 2026.12\", \"reward\": \"연간 생카러\"}",
+   "anonymous": 0,
+   "views": 20,
+   "created_at": "2026-12-25T07:37:02.055348+00:00",
+   "updated_at": "2026-12-25T07:37:02.055348+00:00"
+  }
+ ],
+ "post_courses": [
+  {
+   "post_id": 1,
+   "course_id": "course-saengka-3",
+   "position": 0
+  },
+  {
+   "post_id": 2,
+   "course_id": "course-mv-seongsu",
+   "position": 0
+  },
+  {
+   "post_id": 2,
+   "course_id": "course-sungji-1",
+   "position": 1
+  },
+  {
+   "post_id": 3,
+   "course_id": "course-combo-1",
+   "position": 0
+  },
+  {
+   "post_id": 4,
+   "course_id": "course-movie-busan",
+   "position": 0
+  },
+  {
+   "post_id": 5,
+   "course_id": "course-summit-ramen",
+   "position": 0
+  },
+  {
+   "post_id": 8,
+   "course_id": "course-sungji-drama",
+   "position": 0
+  },
+  {
+   "post_id": 9,
+   "course_id": "course-movie-busan",
+   "position": 0
+  },
+  {
+   "post_id": 14,
+   "course_id": "course-hanroro-hongdae",
+   "position": 0
+  },
+  {
+   "post_id": 15,
+   "course_id": "course-yoonmarch-mangwon",
+   "position": 0
+  },
+  {
+   "post_id": 16,
+   "course_id": "course-bts-busan",
+   "position": 0
+  },
+  {
+   "post_id": 17,
+   "course_id": "course-bts-0613",
+   "position": 0
+  },
+  {
+   "post_id": 18,
+   "course_id": "course-ive-popup",
+   "position": 0
+  },
+  {
+   "post_id": 19,
+   "course_id": "course-hanroro-deco",
+   "position": 0
+  },
+  {
+   "post_id": 20,
+   "course_id": "course-combo-1",
+   "position": 0
+  },
+  {
+   "post_id": 21,
+   "course_id": "course-sonminsu-airport",
+   "position": 0
+  },
+  {
+   "post_id": 22,
+   "course_id": "course-year-saengka",
+   "position": 0
+  }
+ ],
+ "post_likes": [
+  {
+   "post_id": 1,
+   "user_id": "u-photo",
+   "created_at": "2026-12-28T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 1,
+   "user_id": "u-combo",
+   "created_at": "2026-12-28T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-new",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-trip",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-photo",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 2,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 3,
+   "user_id": "u-toma",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 3,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 3,
+   "user_id": "u-trip",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 3,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 4,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-toma",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-new",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-toma",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-new",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 7,
+   "user_id": "u-photo",
+   "created_at": "2026-12-24T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-photo",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-new",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-trip",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 9,
+   "user_id": "u-photo",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-photo",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-new",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-toma",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-trip",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 10,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-17T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-photo",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-toma",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-trip",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 11,
+   "user_id": "u-combo",
+   "created_at": "2026-12-29T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-new",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 12,
+   "user_id": "u-trip",
+   "created_at": "2026-12-27T23:37:02.055348+00:00"
+  },
+  {
+   "post_id": 13,
+   "user_id": "u-new",
+   "created_at": "2026-12-21T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 13,
+   "user_id": "u-trip",
+   "created_at": "2026-12-21T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 13,
+   "user_id": "u-toma",
+   "created_at": "2026-12-21T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 13,
+   "user_id": "u-photo",
+   "created_at": "2026-12-21T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-combo",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-new",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-photo",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-trip",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 15,
+   "user_id": "u-photo",
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "post_id": 15,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-new",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-photo",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-toma",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-photo",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-new",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-trip",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-combo",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-trip",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-new",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-new",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-trip",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-photo",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-new",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-trip",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-toma",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 21,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-27T01:37:02.055348+00:00"
+  },
+  {
+   "post_id": 21,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T01:37:02.055348+00:00"
+  },
+  {
+   "post_id": 21,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-27T01:37:02.055348+00:00"
+  },
+  {
+   "post_id": 21,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T01:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-photo",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-toma",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  }
+ ],
+ "post_saves": [
+  {
+   "post_id": 4,
+   "user_id": "u-toma",
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 4,
+   "user_id": "u-photo",
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 4,
+   "user_id": "u-new",
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 4,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 8,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "post_id": 9,
+   "user_id": "u-photo",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 9,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-toma",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 14,
+   "user_id": "u-photo",
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "post_id": 15,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "post_id": 15,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "post_id": 15,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-dramafan",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-photo",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 16,
+   "user_id": "u-ramen",
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-toma",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 18,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-new",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-combo",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-toma",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 19,
+   "user_id": "u-photo",
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-toma",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-hangang",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "post_id": 20,
+   "user_id": "u-trip",
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  }
+ ],
+ "challenge_joins": [
+  {
+   "post_id": 5,
+   "user_id": "u-hangang",
+   "status": "done",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-new",
+   "status": "joined",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-toma",
+   "status": "done",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-dramafan",
+   "status": "joined",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 5,
+   "user_id": "u-photo",
+   "status": "done",
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-combo",
+   "status": "done",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-hangang",
+   "status": "joined",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-ramen",
+   "status": "done",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-toma",
+   "status": "joined",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-new",
+   "status": "done",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 6,
+   "user_id": "u-dramafan",
+   "status": "joined",
+   "created_at": "2026-12-26T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 7,
+   "user_id": "u-dramafan",
+   "status": "done",
+   "created_at": "2026-12-24T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 7,
+   "user_id": "u-combo",
+   "status": "joined",
+   "created_at": "2026-12-24T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 7,
+   "user_id": "u-photo",
+   "status": "done",
+   "created_at": "2026-12-24T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-ramen",
+   "status": "done",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-trip",
+   "status": "joined",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 17,
+   "user_id": "u-combo",
+   "status": "done",
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-combo",
+   "status": "done",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  },
+  {
+   "post_id": 22,
+   "user_id": "u-hangang",
+   "status": "joined",
+   "created_at": "2026-12-25T07:37:02.055348+00:00"
+  }
+ ],
+ "comments": [
+  {
+   "id": 1,
+   "post_id": 1,
+   "user_id": "u-new",
+   "parent_id": null,
+   "body": "동선 진짜 깔끔하네요 담아 갑니다!",
+   "anonymous": 1,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 2,
+   "post_id": 1,
+   "user_id": "u-photo",
+   "parent_id": null,
+   "body": "카페 라라 웨이팅 정보 감사해요",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 3,
+   "post_id": 1,
+   "user_id": "u-toma",
+   "parent_id": null,
+   "body": "다들 즐덕하세요~",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 4,
+   "post_id": 5,
+   "user_id": "u-trip",
+   "parent_id": null,
+   "body": "저 참여합니다 다음 주 토요일!",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 5,
+   "post_id": 5,
+   "user_id": "u-hangang",
+   "parent_id": null,
+   "body": "정상에서 라면 물은 어떻게 끓여요?",
+   "anonymous": 1,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 6,
+   "post_id": 5,
+   "user_id": "u-ramen",
+   "parent_id": 5,
+   "body": "보온병에 뜨거운 물 담아 가요!",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 7,
+   "post_id": 8,
+   "user_id": "u-hangang",
+   "parent_id": null,
+   "body": "구도 팁 최고예요",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 8,
+   "post_id": 8,
+   "user_id": "u-new",
+   "parent_id": null,
+   "body": "주민분들 배려 꼭!",
+   "anonymous": 1,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 9,
+   "post_id": 11,
+   "user_id": "u-toma",
+   "parent_id": null,
+   "body": "현금은 거의 필요 없어요. 음료 구매 시 증정이 대부분!",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 10,
+   "post_id": 11,
+   "user_id": "u-photo",
+   "parent_id": null,
+   "body": "에코백 하나 챙기면 좋아요",
+   "anonymous": 1,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 11,
+   "post_id": 2,
+   "user_id": "u-dramafan",
+   "parent_id": null,
+   "body": "옥상 노을 시간 꿀팁 감사",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 12,
+   "post_id": 9,
+   "user_id": "u-hangang",
+   "parent_id": null,
+   "body": "일출 30분 전이 포인트군요",
+   "anonymous": 0,
+   "deleted": 0,
+   "created_at": "2026-12-29T07:37:02.055348+00:00"
+  }
+ ],
+ "messages": [
+  {
+   "id": 1,
+   "sender_id": "u-photo",
+   "receiver_id": "u-toma",
+   "body": "안녕하세요! 생카 동선 보고 쪽지 드려요 :)",
+   "created_at": "2026-12-29T06:47:02.055348+00:00",
+   "read_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 2,
+   "sender_id": "u-toma",
+   "receiver_id": "u-photo",
+   "body": "넵 반가워요! 궁금한 거 있으세요?",
+   "created_at": "2026-12-29T06:52:02.055348+00:00",
+   "read_at": "2026-12-29T07:37:02.055348+00:00"
+  },
+  {
+   "id": 3,
+   "sender_id": "u-photo",
+   "receiver_id": "u-toma",
+   "body": "카페 라라 몇 시쯤 가셨어요?",
+   "created_at": "2026-12-29T06:57:02.055348+00:00",
+   "read_at": null
+  },
+  {
+   "id": 4,
+   "sender_id": "u-new",
+   "receiver_id": "u-toma",
+   "body": "입덕 3일차인데 코스 따라가도 될까요?",
+   "created_at": "2026-12-29T07:27:02.055348+00:00",
+   "read_at": null
+  }
+ ],
+ "saved_courses": [
+  {
+   "user_id": "u-toma",
+   "course_id": "course-movie-busan",
+   "source_post_id": 4,
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-photo",
+   "course_id": "course-movie-busan",
+   "source_post_id": 4,
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-new",
+   "course_id": "course-movie-busan",
+   "source_post_id": 4,
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-dramafan",
+   "course_id": "course-movie-busan",
+   "source_post_id": 4,
+   "created_at": "2026-12-20T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-dramafan",
+   "course_id": "course-summit-ramen",
+   "source_post_id": 5,
+   "created_at": "2026-12-28T04:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-combo",
+   "course_id": "course-sungji-drama",
+   "source_post_id": 8,
+   "created_at": "2026-12-27T02:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-toma",
+   "course_id": "course-hanroro-hongdae",
+   "source_post_id": 14,
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-photo",
+   "course_id": "course-hanroro-hongdae",
+   "source_post_id": 14,
+   "created_at": "2026-12-28T22:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-toma",
+   "course_id": "course-yoonmarch-mangwon",
+   "source_post_id": 15,
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-hangang",
+   "course_id": "course-yoonmarch-mangwon",
+   "source_post_id": 15,
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-ramen",
+   "course_id": "course-yoonmarch-mangwon",
+   "source_post_id": 15,
+   "created_at": "2026-12-27T19:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-dramafan",
+   "course_id": "course-bts-busan",
+   "source_post_id": 16,
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-photo",
+   "course_id": "course-bts-busan",
+   "source_post_id": 16,
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-ramen",
+   "course_id": "course-bts-busan",
+   "source_post_id": 16,
+   "created_at": "2026-12-26T03:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-hangang",
+   "course_id": "course-bts-0613",
+   "source_post_id": 17,
+   "created_at": "2026-12-23T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-toma",
+   "course_id": "course-ive-popup",
+   "source_post_id": 18,
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-hangang",
+   "course_id": "course-ive-popup",
+   "source_post_id": 18,
+   "created_at": "2026-12-28T11:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-new",
+   "course_id": "course-hanroro-deco",
+   "source_post_id": 19,
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-combo",
+   "course_id": "course-hanroro-deco",
+   "source_post_id": 19,
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-toma",
+   "course_id": "course-hanroro-deco",
+   "source_post_id": 19,
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-photo",
+   "course_id": "course-hanroro-deco",
+   "source_post_id": 19,
+   "created_at": "2026-12-27T07:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-toma",
+   "course_id": "course-combo-1",
+   "source_post_id": 20,
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-hangang",
+   "course_id": "course-combo-1",
+   "source_post_id": 20,
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  },
+  {
+   "user_id": "u-trip",
+   "course_id": "course-combo-1",
+   "source_post_id": 20,
+   "created_at": "2026-12-28T05:37:02.055348+00:00"
+  }
+ ]
+}
