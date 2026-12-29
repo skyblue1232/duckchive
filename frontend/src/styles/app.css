@@ -19,7 +19,7 @@
 
 .mission-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
 .mission-row + .mission-row { border-top: 2px dashed var(--dk-line); }
-.mission-no { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: var(--dk-star); color: #2a2340; border: 3px solid var(--dk-line); font-family: var(--dk-font-pixel); font-size: 13px; }
+.mission-no { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: var(--dk-tint); color: #2a2340; border: 3px solid var(--dk-line); font-family: var(--dk-font-pixel); font-size: 13px; }
 .mission-no--done { background: var(--dk-leaf); color: #fff; }
 
 .sticky-cta { position: sticky; bottom: calc(var(--dk-tabbar-h) + var(--dk-safe-bottom) + 8px); z-index: 10; display: flex; gap: 8px; padding: 8px 0; }

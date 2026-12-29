@@ -16,16 +16,16 @@ export const BRAND = {
  *   코스   하루~며칠 동선을 짠 것 · 덕꾸   최애를 따라·꾸미는 것(최애 조합·손민수·꾸미기)
  */
 export const CATEGORIES = [
-  { id: 'tour', label: '투어', icon: 'pin', tone: 'pink', desc: '생카·성지순례·촬영지, 장소를 돌아요',
+  { id: 'tour', label: '투어', icon: 'pin', tone: 'white', desc: '생카·성지순례·촬영지, 장소를 돌아요',
     subs: [{ id: 'saengka', label: '생카 투어', icon: 'cup' }, { id: 'sungji', label: '성지순례', icon: 'pin' },
       { id: 'filming', label: '촬영지', icon: 'film' }, { id: 'popup', label: '팝업·전시', icon: 'sparkle' }] },
-  { id: 'challenge', label: '챌린지', icon: 'mountain', tone: 'mint', desc: '당일부터 몇 달·몇 년까지, 목표를 해내요',
+  { id: 'challenge', label: '챌린지', icon: 'mountain', tone: 'white', desc: '당일부터 몇 달·몇 년까지, 목표를 해내요',
     subs: [{ id: 'day', label: '당일', icon: 'clock' }, { id: 'week', label: '한 주', icon: 'calendar' },
       { id: 'month', label: '한 달', icon: 'calendar' }, { id: 'long', label: '장기', icon: 'flag' }] },
-  { id: 'course', label: '코스', icon: 'list', tone: 'yellow', desc: '공연 날 동선·하루 코스·덕질 여행',
+  { id: 'course', label: '코스', icon: 'list', tone: 'white', desc: '공연 날 동선·하루 코스·덕질 여행',
     subs: [{ id: 'concert', label: '공연 날 동선', icon: 'note' }, { id: 'oneday', label: '하루 코스', icon: 'clock' },
       { id: 'trip', label: '덕질 여행', icon: 'globe' }] },
-  { id: 'dukku', label: '덕꾸', icon: 'heart', tone: 'coral', desc: '최애 조합 만들어 먹기·손민수·굿즈 꾸미기',
+  { id: 'dukku', label: '덕꾸', icon: 'heart', tone: 'white', desc: '최애 조합 만들어 먹기·손민수·굿즈 꾸미기',
     subs: [{ id: 'combo', label: '최애 조합', icon: 'apple' }, { id: 'sonminsu', label: '손민수', icon: 'heart' },
       { id: 'deco', label: '굿즈 꾸미기', icon: 'sparkle' }] },
 ]
@@ -87,11 +87,11 @@ export const CHAT_TABS = {
 
 /** 커뮤니티 게시판 표시 정보 (백엔드 boards 와 같은 id). */
 export const BOARDS = {
-  course: { label: '코스', icon: 'list', tone: 'yellow', type: 'course' },
-  tour: { label: '투어', icon: 'pin', tone: 'pink', type: 'place' },
-  challenge: { label: '챌린지', icon: 'mountain', tone: 'mint', type: 'challenge' },
-  dukku: { label: '덕꾸', icon: 'heart', tone: 'coral', type: 'dukku' },
-  free: { label: '자유', icon: 'chat', tone: 'lavender', type: 'free' },
+  course: { label: '코스', icon: 'list', tone: 'white', type: 'course' },
+  tour: { label: '투어', icon: 'pin', tone: 'white', type: 'place' },
+  challenge: { label: '챌린지', icon: 'mountain', tone: 'white', type: 'challenge' },
+  dukku: { label: '덕꾸', icon: 'heart', tone: 'white', type: 'dukku' },
+  free: { label: '자유', icon: 'chat', tone: 'white', type: 'free' },
 }
 
 export const WORK_TYPES = [
