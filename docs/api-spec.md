@@ -38,7 +38,7 @@
 | `GET /api/badges` | 카테고리별 완주 집계 |
 
 ## 코스
-`GET /api/courses?category=tour|challenge|course|dukku&sub=&q=` (응답 `categories` = 대분류·소분류 트리, 예전 6분류 값도 허용) · `GET /api/courses/{id}` · `POST /api/courses` · `POST /api/courses/{id}/reactions {kind: want|helpful}`(토글)
+`GET /api/courses?category=tour|challenge|course|dukku&sub=&q=` (응답 `categories` = 대분류·소분류 트리, 예전 6분류 값도 허용) — 코스마다 `challengers`(이 코스로 만든 일정 수 = '도전한 사람', 화면의 인기 기준) · `GET /api/courses/{id}` · `POST /api/courses` · `POST /api/courses/{id}/reactions {kind: want|helpful}`(토글)
 
 ## 실행 로그 (수정 API 없음)
 `GET /api/logs` 세션 목록 · `GET /api/logs/{session}` 이벤트(실행 순서)+판정 · `GET /api/logs/runs/{run}/verdict` · `DELETE /api/logs/{session}`

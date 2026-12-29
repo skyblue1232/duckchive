@@ -292,3 +292,13 @@ def test_api_flow(client):
     assert client.get("/api/meta/tools").json()["tools"]
     rr = client.post("/api/courses/course-daily-1/reactions", json={"kind": "want"}, headers={"X-Device-Id": "d1"}).json()
     assert rr["my_reactions"] == ["want"]
+
+
+def test_course_challengers_counts_plans(client):
+    before = client.get("/api/courses/course-daily-1").json()["challengers"]
+    r = client.post("/api/plans", json={"course_id": "course-daily-1", "visit_date": "2026-12-20"})
+    assert r.status_code == 201
+    assert client.get("/api/courses/course-daily-1").json()["challengers"] == before + 1
+    listed = {c["id"]: c for c in client.get("/api/courses").json()["courses"]}
+    assert listed["course-daily-1"]["challengers"] == before + 1
+    client.delete(f"/api/plans/{r.json()['plan']['id']}")
