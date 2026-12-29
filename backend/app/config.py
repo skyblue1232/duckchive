@@ -7,7 +7,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+_BACKEND = Path(__file__).resolve().parent.parent
+load_dotenv(_BACKEND / ".env")              # backend/.env 가 있으면 먼저
+load_dotenv(_BACKEND.parent / ".env")       # 루트 .env (core-api·compose 와 공용) — 이미 있는 값은 덮지 않는다
 
 
 GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"

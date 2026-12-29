@@ -3,6 +3,9 @@
 spring:
   application:
     name: core-api
+  config:
+    # 로컬 실행 시 루트 .env(키를 한 곳에서 관리)를 읽는다. 컨테이너에서는 환경변수가 직접 들어온다.
+    import: "optional:file:../.env[.properties],optional:file:.env[.properties]"
   threads:
     virtual:
       enabled: false
