@@ -45,11 +45,14 @@ def _with_reactions(course: dict, device_id: str | None = None) -> dict:
     with tx() as c:
         counts = {k: base[k] + c.execute("SELECT COUNT(*) FROM reactions WHERE course_id=? AND kind=?",
                                          (course["id"], k)).fetchone()[0] for k in REACTION_KINDS}
+        # 도전한 수 = 이 코스로 만든 일정 수 (+ 시연용 시드 기준값). 화면의 인기 기준은 이 숫자 하나다.
+        challengers = base["helpful"] + c.execute("SELECT COUNT(*) FROM plans WHERE course_id=?",
+                                                  (course["id"],)).fetchone()[0]
         mine = []
         if device_id:
             mine = [r["kind"] for r in c.execute("SELECT kind FROM reactions WHERE course_id=? AND device_id=?",
                                                  (course["id"], device_id))]
-    return {**course, "reactions": counts, "my_reactions": mine}
+    return {**course, "reactions": counts, "my_reactions": mine, "challengers": challengers}
 
 
 def list_courses(category: str | None = None, q: str | None = None, device_id: str | None = None,

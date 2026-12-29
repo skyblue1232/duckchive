@@ -79,7 +79,6 @@ export const api = {
   courses: (q = {}) => api.get('/courses?' + new URLSearchParams(Object.entries(q).filter(([, v]) => v))),
   course: (id) => api.get(`/courses/${id}`),
   createCourse: (b) => api.post('/courses', b),
-  react: (id, kind) => api.post(`/courses/${id}/reactions`, { kind }),
 
   plans: () => api.get('/plans'),
   plan: (id) => api.get(`/plans/${id}`),
@@ -116,10 +115,6 @@ export const api = {
   deleteComment: (cid) => api.del(`/community/comments/${cid}`),
   ranking: (q = {}) => api.get('/community/ranking?' + qs(q)),
   profile: (uid) => api.get(`/community/users/${uid}`),
-  communityCourses: (q = {}) => api.get('/community/courses?' + qs(q)),
-  savedCourses: () => api.get('/community/saved-courses'),
-  addSaved: (course_ids, source_post_id) => api.post('/community/saved-courses', { course_ids, source_post_id }),
-  removeSaved: (course_ids) => api.post('/community/saved-courses/remove', { course_ids }),
 
   // 장소·이동 (카카오 로컬 + TMAP, 회원 전용)
   placesSearch: (q) => api.get('/places/search?' + qs({ q })),

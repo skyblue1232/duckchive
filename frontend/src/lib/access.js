@@ -1,8 +1,8 @@
 /**
  * 게스트 / 회원 구분 (서버 MEMBER_ONLY 와 같은 규칙, 실제 차단은 서버가 한다)
  *
- *  게스트  홈 · 도감 · 코스 보기/만들기 · 내 일정(기기 저장) · 성덕·공유·보여주기 카드
- *  회원    + 토마 AI 대화(LLM·외부 API 비용) · 캘린더 연동 · 실행 로그 · 커뮤니티 글·댓글·랭킹·코스 담기·쪽지
+ *  게스트  홈 · 도감 · 코스 보기/만들기 · 내 일정(기기 저장) · 성덕·공유
+ *  회원    + 토마 AI 대화(LLM·외부 API 비용) · 실행 로그 · 커뮤니티 글·댓글·쪽지
  *
  * 라우트 meta.member = 기능 키(아래 FEATURES) → 게스트면 화면 대신 <MemberGate> 를 보여 준다.
  * 라우트 meta.auth   = MEMBER_ONLY 와 상관없이 항상 로그인 필요(글쓰기·담기·쪽지).
@@ -18,8 +18,8 @@ export const FEATURES = {
   calendar: { title: '캘린더 연동', icon: 'calendar', why: '내 캘린더와 연결하는 기능이에요.' },
 }
 
-export const GUEST_CAN = ['홈 · 도감 둘러보기', '코스 보기 · 직접 만들기', '내 일정 담기 (이 기기에 저장)', '성덕 카드 · 공유 · 보여주기 카드']
-export const MEMBER_CAN = ['토마 AI 대화 (공연 전 동선 · 공지 확인)', '캘린더 연동', '커뮤니티 글 · 댓글 · 랭킹', '코스 담기 보관함 · 쪽지']
+export const GUEST_CAN = ['홈 · 도감 둘러보기', '코스 보기 · 직접 만들기', '내 일정 담기 (이 기기에 저장)', '성덕 카드 · 공유']
+export const MEMBER_CAN = ['토마 AI 대화 (공연 전 동선 · 공지 확인)', '커뮤니티 글 · 댓글 · 나도 도전', '쪽지']
 
 export function useAccess() {
   const app = useAppStore()

@@ -39,7 +39,7 @@ img { max-width: 100%; display: block; }
 .dk-ko { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 레이아웃 보조 */
-.dk-stack { display: flex; flex-direction: column; gap: var(--dk-3); }
+.dk-stack { display: flex; flex-direction: column; gap: var(--dk-4); }
 .dk-row { display: flex; align-items: center; gap: var(--dk-2); }
 .dk-grow { flex: 1; min-width: 0; }
 .dk-scroll-x { display: flex; gap: var(--dk-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--dk-4); scrollbar-width: none; padding: 2px var(--dk-4) 8px; margin: 0 calc(var(--dk-4) * -1); }

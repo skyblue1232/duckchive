@@ -55,7 +55,7 @@ function demo() {
     <div class="auth__hero">
       <PxMascot :size="96" mood="wink" :bubble="mode === 'login' ? '다시 왔구나!' : '같이 덕질하자!'" />
       <h1 class="logo" style="font-size: 34px; margin-top: 12px">{{ BRAND.name }}</h1>
-      <p class="dk-small dk-muted dk-ko" style="margin: 4px 0 0">로그인하면 글·댓글·코스 담기·쪽지를 쓸 수 있어요</p>
+      <p class="dk-small dk-muted dk-ko" style="margin: 4px 0 0">로그인하면 글·댓글·나도 도전·쪽지를 쓸 수 있어요</p>
     </div>
     <PxSegmented v-model="mode" block :options="[{ value: 'login', label: '로그인' }, { value: 'signup', label: '회원가입' }]" />
     <form class="dk-card dk-card--pad auth__form" @submit.prevent="submit">

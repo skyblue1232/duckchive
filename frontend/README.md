@@ -46,7 +46,6 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | 시트·토스트 | 아래에서 올라오는 시트(코스 고르기·일정 담기), 스택 토스트, 확인 대화상자 |
 | 고정 입력창 | 댓글·쪽지·대화 입력창이 탭바 위에 붙어 있음(에타·메신저 패턴) |
 | 실시간 | 새 댓글이 **민트색으로 반짝이며** 들어오고, 쪽지는 '입력 중…' 점 애니메이션·읽음 표시·접속 상태 점 |
-| 다중 선택 | 코스 담기 화면: 픽셀 체크박스 → 아래에서 **선택 바**가 떠서 담기/빼기/일정 만들기 |
 | 게스트/회원 | 잠긴 탭(토마·커뮤니티)에 자물쇠 배지, 들어가면 `MemberGate` 가 게스트·회원 비교와 로그인/가입 버튼을 보여 줌 (`lib/access.js`, 라우트 `meta.member`) |
 | 테마 | 라이트/다크/자동. 다크에서도 하드 섀도가 보이도록 보라 그림자 |
 | 픽셀 아이덴티콘 | 닉네임으로 5×5 대칭 아바타 생성(익명은 `?` 블록) |
@@ -61,9 +60,9 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 |---|---|---|---|
 | ![](../docs/screenshots/m-community.png) | ![](../docs/screenshots/m-board-course.png) | ![](../docs/screenshots/m-post-challenge.png) | ![](../docs/screenshots/m-post-place.png) |
 
-| 덕꾸 글(최애 조합) | 랭킹 | 코스 담기(다중 선택) | 쪽지(실시간) |
+| 덕꾸 글(최애 조합) | 이번 주 인기 글 | 내 덕카이브 | 쪽지(실시간) |
 |---|---|---|---|
-| ![](../docs/screenshots/m-post-dukku.png) | ![](../docs/screenshots/m-ranking.png) | ![](../docs/screenshots/m-saved-select.png) | ![](../docs/screenshots/m-dm.png) |
+| ![](../docs/screenshots/m-post-dukku.png) | ![](../docs/screenshots/m-popular.png) | ![](../docs/screenshots/m-me.png) | ![](../docs/screenshots/m-dm.png) |
 
 | 글쓰기(챌린지 박스) | 다크 · 홈 | 다크 · 게시글 | 내 일정 |
 |---|---|---|---|
@@ -88,30 +87,28 @@ pnpm preview      # 빌드 결과 확인 (서비스워커 동작)
 | ● F3018 | 대화 화면 / 계획 화면 | `ChatView`, `PlansView` |
 | ● F3019 | 실행 단계·Tool 이력·재계획 지점·오류/키 누락 안내 | 사용자: '토마가 한 일'(`StepTimeline`, 쉬운 말 단계) · 개발자 모드: 상세 이력, `KeyBanner`, `LogsView` |
 | ◆ F3020 | 이상 징후 판정 + (이상일 때만) 진단 표시 | 개발자 모드: `StepTimeline` 상세·`LogDetailView` |
-| ◆ F3021 | 단일 흐름 vs Planner·Worker 비교, Worker LLM on/off | `ChatView` 답변 방식(빠른 답변 / 꼼꼼하게 분석), 커뮤니티에서 물어보면 빠른 답변 · 개발자 모드: Worker LLM 토글, `DevView` |
+| ◆ F3021 | 단일 흐름 vs Planner·Worker 비교, Worker LLM on/off | `ChatView` 입력창 옆 '꼼꼼히 탐색' 토글(끔=basic / 켬=pw), 어디서 들어와도 토글 상태 그대로 · 개발자 모드: Worker LLM 토글, `DevView` |
 | ◆ F3022 | 공지 근거·출처·공지일, 충돌 시 '확인 필요' | `ChatMessage` 공지 근거 블록 |
-| ◆ F3023 | 계획 확정 → 캘린더 등록 | `PlanView` '캘린더에 등록' |
+| ◆ F3023 | 계획 확정 → 캘린더 등록 | 서버 Tool(`calendar_register_plan`)만 유지, 화면 버튼은 단순화하며 뺌 |
 | NF3001·3002 | 키 값 미노출(존재 여부만), 친화적 오류 문장 | `api/client.js` (서버 원본 오류 비표시) |
 | NF3006 | 프론트·디자인 시스템·설정 분리 | `packages/design`, `packages/config` |
 
 ### 기획서 기능
 | 기능 | 화면 |
 |---|---|
-| 도감: 대분류 탭(투어·챌린지·코스·덕꾸) → 소분류 칩, 코스 피드·반응·직접 추가(챌린지 기간 입력) | `DexView`, `CourseView`, `CreateCourseView`, `CategoryChip` |
+| 도감: 대분류 탭(투어·챌린지·코스·덕꾸) → 소분류 칩, 코스 피드·도전 수·직접 추가(챌린지 기간 입력) | `DexView`, `CourseView`, `CreateCourseView`, `CategoryChip` |
 | 코스 이동 경로(도보/버스·지하철, 출발지, 교통비·환승, 카카오맵 길찾기) · 코스 만들기 장소 검색(좌표 저장) | `CourseRoute`, `RouteLegs`, `PlaceSearch` (카카오 로컬 + TMAP, 회원 전용) |
 | 토마 길찾기·주변 장소·여행 코스 제안 → 도감에 코스로 저장 | `ChatMessage` 이동 경로·주변·하루 코스 카드 |
 | 내 일정으로 담기(원본/내 기록 분리), 오늘의 미션 | `AddPlanSheet`, `PlanView` |
 | 성덕 카드(원본·오늘의 미션 이중 진행률), 공유 링크 → 나도 도전 | `SungdeokCard`, `SharedCardView` |
-| 도착 카드, 보여주기 카드(EN/JA/ZH) | `PlanView`, `ShowCardView` |
 
 ### 커뮤니티 (추가 요구)
 | 요구 | 구현 |
 |---|---|
-| 코스·자랑 공유, 점수 높은 순 랭킹 | `CommunityView`(HOT·주간 성덕 시상대), `RankingView`(글/성덕 × 주간/월간/전체, 점수 산식 공개) |
+| 코스·자랑 공유, 인기 글 | `CommunityView`(이번 주 인기 글 3개), `PopularView`(최근 7일 · 조회 · 공감 · 댓글 · 스크랩 · 참여 합산 점수 순, 산식 공개) |
 | 게시판 = 덕질 카테고리 | 코스 · 투어 · 챌린지 · 덕꾸 · 자유 (`BOARDS` in `@duckchive/config`) |
 | 글 종류에 맞는 요약 박스 | `PostSummaryBox` → `CourseMiniBox`(장소 흐름 A→B→C) · `PlaceBox`(투어: 필름 스트립·종류·작품·장면·장소) · `ChallengeBox`(기간 배지 당일~장기·난이도·규칙·참여/완료) · `DukkuBox`(최애 조합·손민수·꾸미기, 재료/아이템 태그) |
-| 코스 담기 연동 | 글의 '코스 담기' → 보관함 저장, 코스 상세 북마크 버튼, MY 메뉴 |
-| 코스만 보는 담기 화면, 다중 선택 담기/빼기 | `SavedCoursesView` (담은 코스 / 커뮤니티 코스, 전체 선택, 선택 바) |
+| 글의 코스로 도전 | 글에 붙은 코스 박스의 '나도 도전' → 코스 화면에서 '내 일정으로 담기' 시트 (담기는 이 한 가지로 통일) |
 | 에타식 게시판·댓글 | `BoardView`(최신/점수순, 검색, 무한 스크롤), `PostView` + `CommentThread`(익명 번호, 글쓴이 표시, 답글, 삭제 자리 유지) |
 | 맨 위 쪽지 | `InboxButton`(안 읽은 수 배지) → `InboxView` → `ThreadView` |
 | WebSocket 실시간 | `lib/realtime.js` (재연결·구독 복구), `stores/inbox.js` (쪽지·알림·입력 중·접속 상태) |
@@ -131,7 +128,7 @@ src/
   components/                          CourseCard · SungdeokCard · StepTimeline · ChatMessage · …
   components/community/                PostSummaryBox · CourseMiniBox · ChallengeBox · PlaceBox · PostListItem · CommentThread · InboxButton
   views/                               홈·도감·코스·대화·일정·MY·로그·개발자
-  views/community/                     커뮤니티·게시판·글·글쓰기·랭킹·코스 담기·쪽지함·쪽지방·로그인·프로필
+  views/community/                     커뮤니티·게시판·글·글쓰기·인기 글·쪽지함·쪽지방·로그인·프로필
 ```
 - 디자인 시스템: `packages/design` — 토큰(`tokens.css`), 픽셀 스프라이트, `Px*` 컴포넌트(AppShell·Button·Card·Chip·Sheet·Segmented·Field·Toggle·Check·Avatar·…), 테마.
 - 에이전트 하네스: [`CLAUDE.md`](CLAUDE.md), 서브 에이전트 [`.claude/agents/`](.claude/agents/).

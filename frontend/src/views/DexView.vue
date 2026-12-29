@@ -18,10 +18,7 @@ async function load() {
   await lib.loadCourses({ category: cat.value, sub: sub.value, q: q.value })
   router.replace({ query: { ...(cat.value && { cat: cat.value }), ...(sub.value && { sub: sub.value }) } })
 }
-onMounted(() => {
-  load()
-  lib.loadPlans()
-})
+onMounted(load)
 watch(cat, () => {
   sub.value = ''
   load()
@@ -29,10 +26,6 @@ watch(cat, () => {
 watch(sub, load)
 watch(q, () => { clearTimeout(t); t = setTimeout(load, 250) })
 
-// MY 도감: 카테고리 뱃지 8칸 (기획서) — 완주한 카테고리부터 채움
-const SLOT_ICONS = ['heart', 'star', 'cat', 'apple', 'note', 'film', 'dog', 'cup']
-const earned = computed(() => Object.values(lib.badges).filter((b) => b.completed > 0).length + lib.completedPlans.length)
-const slots = computed(() => SLOT_ICONS.map((ic, i) => ({ ic, on: i < Math.min(8, earned.value) })))
 </script>
 
 <template>
@@ -41,13 +34,6 @@ const slots = computed(() => SLOT_ICONS.map((ic, i) => ({ ic, on: i < Math.min(8
   </PxNavBar>
   <div class="page">
     <section>
-      <div class="section__head"><span class="dk-label">MY 도감 · {{ Math.min(8, earned) }}/8</span></div>
-      <div class="slot-grid">
-        <div v-for="(s, i) in slots" :key="i" class="slot" :class="{ 'slot--empty': !s.on }"><PxIcon v-if="s.on" :name="s.ic" :size="38" /><span v-else>?</span></div>
-      </div>
-    </section>
-
-    <section class="section">
       <PxField v-model="q" placeholder="최애, 코스 이름으로 찾기" type="search" />
       <div class="cat-tabs" role="tablist" aria-label="덕질 카테고리">
         <button role="tab" class="cat-tab" :class="{ on: !cat }" :aria-selected="!cat" @click="cat = ''"><PxIcon name="book" :size="18" /><span>전체</span></button>

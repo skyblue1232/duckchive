@@ -22,7 +22,6 @@ const post = ref(null)
 const comments = ref([])
 const error = ref('')
 const busy = ref('')
-const busyCourse = ref('')
 const draft = ref('')
 const anonymous = ref(true)
 const replyTo = ref(null)
@@ -96,7 +95,6 @@ async function act(kind) {
     if (kind === 'like') post.value = await api.likePost(id)
     if (kind === 'save') {
       post.value = await api.savePost(id)
-      if (post.value.courses.length) toast.ok(post.value.me.saved ? `코스 ${post.value.courses.length}개를 담았어요` : '담기를 취소했어요')
     }
   } catch (e) {
     toast.err(e.message)
@@ -109,7 +107,7 @@ async function challenge(status) {
   busy.value = 'challenge'
   try {
     post.value = { ...(await api.challenge(id, status)), participants: post.value.participants }
-    toast.ok(status === 'done' ? '챌린지 완료! 성덕 점수 +5' : status ? '챌린지 참여!' : '참여를 취소했어요')
+    toast.ok(status === 'done' ? '챌린지 완료! 성덕이 됐어요' : status ? '챌린지 참여!' : '참여를 취소했어요')
     load()
   } catch (e) {
     toast.err(e.message)
@@ -117,19 +115,9 @@ async function challenge(status) {
     busy.value = ''
   }
 }
-async function toggleCourse(c) {
-  if (needLogin()) return
-  busyCourse.value = c.id
-  try {
-    if (c.saved) await api.removeSaved([c.id])
-    else await api.addSaved([c.id], id)
-    c.saved = !c.saved
-    toast.ok(c.saved ? '내 코스 보관함에 담았어요' : '보관함에서 뺐어요')
-  } catch (e) {
-    toast.err(e.message)
-  } finally {
-    busyCourse.value = ''
-  }
+/** 글에 붙은 코스로 바로 도전 — 코스 화면에서 '내 일정으로 담기' 시트를 연다 */
+function challengeCourse(c) {
+  router.push({ path: `/course/${c.id}`, query: { add: '1' } })
 }
 
 // ---- 댓글 ----
@@ -209,7 +197,7 @@ function message(author) {
           <span v-if="post.hot" class="post__hot dk-pixel"><PxIcon name="fire" :size="12" />HOT</span>{{ post.title }}
         </h1>
         <p class="post__body dk-ko">{{ post.body }}</p>
-        <PostSummaryBox :post="post" :busy-course="busyCourse" @open-course="router.push(`/course/${$event.id}`)" @toggle-course="toggleCourse" />
+        <PostSummaryBox :post="post" @open-course="router.push(`/course/${$event.id}`)" @challenge-course="challengeCourse" />
 
         <div v-if="post.type === 'challenge'" class="post__challenge">
           <template v-if="!post.me.joined"><PxButton tone="mint" block icon="flag" :loading="busy === 'challenge'" @click="challenge('joined')">나도 도전</PxButton></template>
@@ -228,10 +216,10 @@ function message(author) {
         <footer class="post__acts">
           <PxButton :tone="post.me.liked ? 'pink' : 'white'" icon="heart" :loading="busy === 'like'" @click="act('like')">공감 {{ post.counts.likes }}</PxButton>
           <PxButton :tone="post.me.saved ? 'ink' : 'white'" icon="bookmark" :loading="busy === 'save'" @click="act('save')">
-            {{ post.courses.length ? (post.me.saved ? '코스 담음' : '코스 담기') : (post.me.saved ? '스크랩됨' : '스크랩') }} {{ post.counts.saves }}
+            {{ post.me.saved ? '스크랩됨' : '스크랩' }} {{ post.counts.saves }}
           </PxButton>
           <AskTomaButton size="sm" :course-id="post.courses[0]?.id || ''" :label="post.title" />
-          <span class="post__score dk-pixel" title="공감×3 + 담기×4 + 댓글×2 + 참여×3 + 완료×5 + 조회÷10">{{ post.score }}점</span>
+          <span class="post__score dk-pixel" title="공감×3 + 스크랩×4 + 댓글×2 + 참여×3 + 완료×5 + 조회÷10">{{ post.score }}점</span>
         </footer>
       </article>
 

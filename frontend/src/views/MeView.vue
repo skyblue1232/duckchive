@@ -1,5 +1,4 @@
 <script setup>
-import { CATEGORIES } from '@duckchive/config'
 import { setTheme, theme } from '@duckchive/design'
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -20,12 +19,10 @@ onMounted(() => {
   app.loadMeta()
 })
 
-const rows = computed(() =>
-  CATEGORIES.map((c) => {
-    const b = lib.badges[c.id]
-    return { ...c, plans: b?.plans || 0, done: b?.completed || 0 }
-  }).filter((r) => r.plans),
-)
+// MY 도감 스티커 8칸 (기획서) — 완주한 카테고리 · 일정만큼 채움. 카테고리별 진행률 막대 대신 이것 하나로 보여 준다.
+const SLOT_ICONS = ['heart', 'star', 'cat', 'apple', 'note', 'film', 'dog', 'cup']
+const earned = computed(() => Object.values(lib.badges).filter((b) => b.completed > 0).length + lib.completedPlans.length)
+const slots = computed(() => SLOT_ICONS.map((ic, i) => ({ ic, on: i < Math.min(8, earned.value) })))
 const themes = [{ value: 'auto', label: '자동' }, { value: 'light', label: '라이트' }, { value: 'dark', label: '다크' }]
 const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' }
 </script>
@@ -39,12 +36,14 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
         <b class="dk-pixel" style="font-size: 18px">{{ auth.user.nickname }}</b>
         <div class="dk-small dk-muted">@{{ auth.user.username }}</div>
       </div>
-      <PxButton size="sm" @click="router.push(`/community/u/${auth.user.id}`)">내 프로필</PxButton>
-      <PxButton size="sm" tone="ghost" @click="auth.logout(); inbox.reset()">로그아웃</PxButton>
+      <div class="me-account__actions">
+        <PxButton size="sm" @click="router.push(`/community/u/${auth.user.id}`)">내 프로필</PxButton>
+        <PxButton size="sm" tone="ghost" @click="auth.logout(); inbox.reset()">로그아웃</PxButton>
+      </div>
     </PxCard>
     <PxCard v-else dashed class="me-account">
       <PxIcon name="user" :size="28" />
-      <div class="dk-ko" style="flex: 1"><b class="dk-pixel">지금은 게스트 모드예요</b><div class="dk-small dk-muted">로그인하면 토마 AI 대화 · 커뮤니티 · 코스 담기 · 쪽지</div></div>
+      <div class="dk-ko" style="flex: 1"><b class="dk-pixel">지금은 게스트 모드예요</b><div class="dk-small dk-muted">로그인하면 토마 AI 대화 · 커뮤니티 · 쪽지</div></div>
       <PxButton tone="tomato" size="sm" @click="router.push({ path: '/login', query: { redirect: '/me' } })">로그인</PxButton>
     </PxCard>
     <div class="me-grid">
@@ -59,20 +58,18 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
       </section>
 
       <section>
-        <div class="section__head"><h2 class="dk-subtitle">도감 진행률</h2></div>
-        <PxCard v-if="rows.length" class="dk-stack">
-          <PxProgress v-for="(r, i) in rows" :key="r.id" :value="r.done" :max="r.plans" :tone="['pink', 'yellow', 'green', 'lavender'][i % 4]" :label="r.label" />
-        </PxCard>
-        <p v-else class="dk-muted dk-small">담은 코스가 생기면 카테고리별 진행률이 보여요.</p>
+        <div class="section__head"><h2 class="dk-subtitle">MY 도감</h2><span class="dk-small dk-muted">{{ Math.min(8, earned) }}/8</span></div>
+        <div class="slot-grid">
+          <div v-for="(s, i) in slots" :key="i" class="slot" :class="{ 'slot--empty': !s.on }"><PxIcon v-if="s.on" :name="s.ic" :size="38" /><span v-else>?</span></div>
+        </div>
+        <p class="dk-muted dk-small dk-ko" style="margin: 8px 0 0">코스를 끝까지 해내면 스티커가 하나씩 채워져요.</p>
 
         <div class="section__head" style="margin-top: 24px"><h2 class="dk-subtitle">설정</h2></div>
         <div class="dk-rows">
           <div class="dk-row-item"><div class="dk-grow"><div class="dk-row-item__title">화면 테마</div><div class="dk-row-item__sub">자동은 기기 설정을 따라가요</div></div><PxSegmented :model-value="theme" :options="themes" @update:model-value="setTheme" /></div>
         </div>
         <div class="dk-rows" style="margin-top: 16px">
-          <PxListRow clickable chevron icon="bookmark" title="코스 담기 보관함" sub="커뮤니티에서 담은 코스 · 여러 개 골라 담기/빼기" @click="router.push('/community/saved')" />
           <PxListRow clickable chevron icon="mail" title="쪽지함" :sub="inbox.unread ? `안 읽은 쪽지 ${inbox.unread}개` : '실시간 1:1 쪽지'" @click="router.push(auth.loggedIn ? '/messages' : { path: '/login', query: { redirect: '/messages' } })" />
-          <PxListRow clickable chevron icon="globe" title="보여주기 카드" sub="큰 한국어 문장 + 내 언어" @click="router.push('/show')" />
         </div>
 
         <!-- 개발자 모드(?dev=1 또는 VITE_DEV_TOOLS=true)에서만: 과제 시연·디버깅용 -->
@@ -92,7 +89,10 @@ const keyNames = { llm: 'LLM', kopis: 'KOPIS', kakao: '카카오', tmap: 'TMAP' 
 </template>
 
 <style scoped>
-.me-grid { display: grid; gap: var(--dk-6); }
+.me-grid { display: grid; gap: var(--dk-8); }
 @media (min-width: 860px) { .me-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
-.me-account { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.me-account { display: flex; gap: 12px 14px; align-items: center; flex-wrap: wrap; margin-bottom: var(--dk-8); }
+.me-account__actions { display: flex; gap: 8px; }
+/* 폰: 버튼은 이름 아래 한 줄로 내려 이름을 가리지 않게 */
+@media (max-width: 480px) { .me-account__actions { flex-basis: 100%; } .me-account__actions > * { flex: 1; } }
 </style>

@@ -1,63 +1,62 @@
-import { CHAT_TABS } from '@duckchive/config'
+import { CHAT_MODES } from '@duckchive/config'
 import { defineStore } from 'pinia'
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import { useAppStore } from './app'
 
 /**
- * 토마 대화 — 탭 두 개가 각자 대화를 이어 간다.
- *  general (일반 채팅)      어디서 들어와도 기본. 서버 mode=basic
- *  deep    (깊게 탐색하기)  할 일을 나눠 찾아보고 한 번 더 확인. 서버 mode=pw
- * 문맥(코스·계획)은 두 탭이 함께 쓴다.
+ * 토마 대화 — 한 갈래 대화 + '꼼꼼히 탐색' 토글.
+ *  토글 끔  일반 답 (서버 mode=basic): 짧게 바로 답한다.
+ *  토글 켬  꼼꼼히 탐색 (서버 mode=pw): 할 일을 나눠 찾아보고 한 번 더 확인한다.
+ * 메시지마다 어떤 방식으로 답했는지(deep)를 남겨, 꼼꼼히 탐색한 답에만 시각표·근거·확정·토마가 한 일을 보여 준다.
  */
-const KEY = 'duckchive:chat:v2'
-const OLD_KEY = 'duckchive:chat'
+const KEY = 'duckchive:chat:v3'
+const OLD_KEYS = ['duckchive:chat:v2', 'duckchive:chat']
 const newSession = () => 's-' + Math.random().toString(36).slice(2, 10)
 const newId = () => crypto.randomUUID?.() || String(Math.random())
 
 function load() {
   try {
-    const v2 = JSON.parse(sessionStorage.getItem(KEY) || 'null')
-    if (v2) return v2
-    const old = JSON.parse(sessionStorage.getItem(OLD_KEY) || 'null')   // 예전 한 갈래 대화 → 일반 채팅으로
-    if (old) return { tab: 'general', context: {}, threads: { general: { sessionId: old.sessionId, messages: old.messages || [] } } }
+    const v3 = JSON.parse(sessionStorage.getItem(KEY) || 'null')
+    if (v3) return v3
+    for (const k of OLD_KEYS) {
+      const old = JSON.parse(sessionStorage.getItem(k) || 'null')
+      if (!old) continue
+      // 예전 탭 두 개(general·deep) 대화는 일반 쪽을 이어 간다
+      const t = old.threads?.general || old
+      return { deep: false, context: old.context || {}, sessionId: t.sessionId, messages: t.messages || [] }
+    }
   } catch { /* 깨진 값은 버린다 */ }
   return null
 }
 
 export const useChatStore = defineStore('chat', () => {
   const saved = load()
-  const tab = ref(saved?.tab in CHAT_TABS ? saved.tab : 'general')
-  const context = ref(saved?.context || {})          // { plan_id, course_id, mission_id, label }
-  const threads = reactive(Object.fromEntries(Object.keys(CHAT_TABS).map((k) => [k, {
-    sessionId: saved?.threads?.[k]?.sessionId || newSession(),
-    messages: saved?.threads?.[k]?.messages || [],
-    activeRun: null,                                   // 우측 패널/시트에 보여 줄 실행 기록
-  }])))
+  const deep = ref(Boolean(saved?.deep))               // '꼼꼼히 탐색' 토글
+  const context = ref(saved?.context || {})            // { plan_id, course_id, mission_id, label }
+  const sessionId = ref(saved?.sessionId || newSession())
+  const messages = ref(saved?.messages || [])
+  const activeRun = ref(null)                          // 우측 패널/시트에 보여 줄 실행 기록
   const sending = ref(false)
-  const sendingTab = ref(null)
   let controller = null
 
-  const thread = computed(() => threads[tab.value])
-  const messages = computed(() => thread.value.messages)
-  const sessionId = computed(() => thread.value.sessionId)
-  const activeRun = computed({ get: () => thread.value.activeRun, set: (v) => { thread.value.activeRun = v } })
   const lastAi = computed(() => [...messages.value].reverse().find((m) => m.role === 'ai' && !m.error))
+  const lastDeepRun = computed(() => [...messages.value].reverse().find((m) => m.role === 'ai' && m.deep && m.steps?.length))
 
   function persist() {
     try {
       // steps 는 길어서 최근 8개 메시지만 남긴다
-      const slim = (list) => list.map((m, i, a) => (m.role === 'ai' && i < a.length - 8 ? { ...m, steps: undefined } : m)).slice(-30)
-      sessionStorage.setItem(KEY, JSON.stringify({
-        tab: tab.value, context: context.value,
-        threads: Object.fromEntries(Object.entries(threads).map(([k, t]) => [k, { sessionId: t.sessionId, messages: slim(t.messages) }])),
-      }))
+      const slim = messages.value.map((m, i, a) => (m.role === 'ai' && i < a.length - 8 ? { ...m, steps: undefined } : m)).slice(-30)
+      sessionStorage.setItem(KEY, JSON.stringify({ deep: deep.value, context: context.value, sessionId: sessionId.value, messages: slim }))
     } catch { /* 용량 초과 등은 무시 */ }
   }
 
-  function setTab(t) {
-    if (!(t in CHAT_TABS) || t === tab.value) return
-    tab.value = t
+  /** 토글을 바꾸면 토마가 한마디 알려 준다 (서버에는 보내지 않는 안내 말풍선) */
+  function setDeep(v) {
+    v = Boolean(v)
+    if (v === deep.value) return
+    deep.value = v
+    messages.value.push({ id: newId(), role: 'ai', notice: true, deep: v, text: CHAT_MODES[v ? 'deep' : 'general'].hello })
     persist()
   }
 
@@ -67,59 +66,47 @@ export const useChatStore = defineStore('chat', () => {
     if (!same) persist()
   }
 
-  /** 다른 화면에서 토마로 들어올 때: 기본은 일반 채팅 */
-  function open({ context: c, tab: t = 'general' } = {}) {
+  /** 다른 화면에서 토마로 들어올 때 */
+  function open({ context: c } = {}) {
     if (c) setContext(c)
-    setTab(t)
   }
 
-  async function send(text, { to = tab.value } = {}) {
+  async function send(text) {
     const msg = text.trim()
     if (!msg || sending.value) return
     const app = useAppStore()
-    const th = threads[to]
-    th.messages.push({ id: newId(), role: 'user', text: msg })
+    const isDeep = deep.value
+    messages.value.push({ id: newId(), role: 'user', text: msg, deep: isDeep })
     sending.value = true
-    sendingTab.value = to
     controller = new AbortController()
     try {
       const { label, ...ctx } = context.value
-      const r = await api.chat({ session_id: th.sessionId, message: msg, context: ctx, mode: CHAT_TABS[to].mode, worker_llm: app.settings.workerLlm }, { signal: controller.signal })
-      const m = { id: r.meta?.run_id || newId(), role: 'ai', text: r.reply, data: r, steps: r.steps, tab: to, question: msg }
-      th.messages.push(m)
-      th.activeRun = m
+      const r = await api.chat({ session_id: sessionId.value, message: msg, context: ctx, mode: CHAT_MODES[isDeep ? 'deep' : 'general'].mode, worker_llm: app.settings.workerLlm }, { signal: controller.signal })
+      const m = { id: r.meta?.run_id || newId(), role: 'ai', text: r.reply, data: r, steps: r.steps, deep: isDeep, question: msg }
+      messages.value.push(m)
+      if (isDeep) activeRun.value = m
     } catch (e) {
       if (e?.name === 'AbortError') return
-      th.messages.push({ id: newId(), role: 'ai', error: true, retry: msg, text: e.message || '지금은 답을 만들지 못했어요.' })
+      messages.value.push({ id: newId(), role: 'ai', error: true, retry: msg, text: e.message || '지금은 답을 만들지 못했어요.' })
     } finally {
       sending.value = false
-      sendingTab.value = null
       persist()
     }
-  }
-
-  /** 일반 채팅에서 받은 질문을 깊게 탐색하기에서 다시 알아본다 */
-  async function deepen(question) {
-    setTab('deep')
-    await send(question, { to: 'deep' })
   }
 
   function cancel() {
     controller?.abort()
     sending.value = false
-    sendingTab.value = null
   }
 
-  /** 지금 탭의 대화만 새로 시작한다 */
   async function reset() {
     cancel()
-    const th = thread.value
-    try { await api.resetMemory(th.sessionId) } catch { /* 서버 기억이 없어도 무방 */ }
-    th.sessionId = newSession()
-    th.messages = []
-    th.activeRun = null
+    try { await api.resetMemory(sessionId.value) } catch { /* 서버 기억이 없어도 무방 */ }
+    sessionId.value = newSession()
+    messages.value = []
+    activeRun.value = null
     persist()
   }
 
-  return { tab, threads, thread, sessionId, messages, context, sending, sendingTab, activeRun, lastAi, send, deepen, cancel, reset, setContext, setTab, open }
+  return { deep, context, sessionId, messages, activeRun, lastAi, lastDeepRun, sending, send, cancel, reset, setContext, setDeep, open }
 })

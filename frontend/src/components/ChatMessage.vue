@@ -7,7 +7,7 @@ import RouteLegs from './RouteLegs.vue'
 import { devMode } from '../lib/devmode'
 
 const props = defineProps({ msg: { type: Object, required: true }, latest: Boolean, deep: Boolean })
-const emit = defineEmits(['send', 'confirm', 'run', 'showcard', 'retry', 'deepen'])
+const emit = defineEmits(['send', 'confirm', 'run', 'retry'])
 const d = computed(() => props.msg.data || {})
 const openBasis = ref(false)
 const router = useRouter()
@@ -29,12 +29,9 @@ async function saveTrip() {
 const tripPoints = computed(() => (d.value.trip?.stops || []).map((s) => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng })))
 const tl = computed(() => d.value.timeline)
 const followups = computed(() => {
-  if (!props.latest || !d.value.proposal) return []
+  if (!props.deep || !props.latest || !d.value.proposal) return []
   return ['한 곳만 더 줄여 줘', '포토존은 꼭 가고 한 곳만 줄여 줘', '이 코스 다음 주에도 할 수 있어?']
 })
-/** 일반 채팅의 답 중 시간·동선·공지를 맞춰 볼 만한 것은 '깊게 탐색하기'로 이어서 알아볼 수 있게 */
-const DEEPEN_INTENTS = new Set(['plan_before_show', 'adjust_course', 'check_next_week', 'live_replan', 'notice_qa', 'trip_suggest', 'route_guide', 'nearby'])
-const canDeepen = computed(() => !props.deep && props.latest && props.msg.question && !d.value.needs_clarification && DEEPEN_INTENTS.has(d.value.intent))
 /** 근거 출처를 사용자 말로 */
 const SOURCE = { kopis_get_performance_detail: '공연 정보', kopis_search_performances: '공연 정보', tmap_walk_route: '길찾기',
   tmap_transit_route: '길찾기', kakao_search_places: '장소 정보', kakao_category_search: '장소 정보', calendar_list_events: '내 캘린더',
@@ -46,10 +43,15 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
 </script>
 
 <template>
-  <div class="msg" :class="[`msg--${msg.role}`, { 'msg--error': msg.error }]">
+  <!-- 토글을 바꿨을 때 토마의 한마디 -->
+  <div v-if="msg.notice" class="notice dk-ko" role="status">
+    <PxIcon :name="msg.deep ? 'search' : 'chat'" :size="12" /> <span>{{ msg.text }}</span>
+  </div>
+  <div v-else class="msg" :class="[`msg--${msg.role}`, { 'msg--error': msg.error }]">
     <PxMascot v-if="msg.role === 'ai'" :size="34" :bob="false" class="msg__avatar" />
     <div class="msg__col">
       <div class="msg__bubble dk-selectable dk-ko" :class="msg.role === 'ai' ? 'msg__bubble--ai' : 'msg__bubble--me'">
+        <span v-if="msg.role === 'ai' && deep && !msg.error" class="msg__tag dk-pixel"><PxIcon name="search" :size="10" /> 꼼꼼히 탐색</span>
         <span style="white-space: pre-line">{{ msg.text }}</span>
         <PxButton v-if="msg.error" size="sm" style="margin-top: 8px" @click="emit('retry', msg.retry)">다시 시도</PxButton>
       </div>
@@ -62,6 +64,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           <PxChip v-for="c in d.clarification.choices" :key="c.value" clickable tone="yellow" @click="emit('send', c.label)">{{ c.label }}</PxChip>
         </div>
 
+        <!-- 꼼꼼히 탐색한 답에만: 시각표 · 줄이기 비교 · 뺀 곳 · 공지 근거 -->
+        <template v-if="deep">
         <!-- 시각표 -->
         <PxCard v-if="d.feasible?.length && d.feasible[0].arrive" tone="white" small class="blk">
           <div class="blk__head"><b class="dk-pixel">가능한 미션 {{ d.feasible.length }}곳 <PxChip v-if="JUDGE_LABEL[d.judgement]" small :tone="judgeTone">{{ JUDGE_LABEL[d.judgement] }}</PxChip></b><span v-if="d.criteria" class="dk-small">늦어도 출발 <b class="dk-pixel">{{ d.criteria.last_departure_limit }}</b></span></div>
@@ -96,8 +100,9 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
         <PxCard v-if="d.evidence?.length" tone="white" small class="blk">
           <div class="blk__head"><b class="dk-pixel">근거 공지</b><PxChip v-if="JUDGE_LABEL[d.notice_verdict]" small :tone="judgeTone">{{ JUDGE_LABEL[d.notice_verdict] }}</PxChip></div>
           <blockquote v-for="e in d.evidence" :key="e.notice_id + e.text" class="quote dk-ko">“{{ e.text }}”<footer class="dk-small dk-muted">{{ e.source }} · {{ e.date }}</footer></blockquote>
-          <PxButton v-if="d.show_card" size="sm" tone="mint" icon="globe" @click="emit('showcard', d.show_card)">보여주기 카드로 물어보기</PxButton>
         </PxCard>
+
+        </template>
 
         <!-- 길찾기 -->
         <PxCard v-if="d.route?.legs?.length" tone="white" small class="blk">
@@ -129,6 +134,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           </div>
         </PxCard>
 
+        <!-- 꼼꼼히 탐색한 답에만: 판단 근거 · 확정 · 토마가 한 일 -->
+        <template v-if="deep">
         <!-- 근거/판단 기준 -->
         <div v-if="d.basis?.length" class="blk">
           <button class="dk-chip dk-chip--sm" @click="openBasis = !openBasis"><PxIcon :name="openBasis ? 'up' : 'down'" :size="10" />판단 근거 {{ d.basis.length }}</button>
@@ -147,12 +154,11 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
           <div v-for="c in d.saved_plan.conflicts" :key="c.id" class="dk-small dk-ko">⚠ 겹치는 일정: {{ c.title }} ({{ c.start_time }}~{{ c.end_time }})</div>
         </PxCard>
 
-        <PxButton v-if="canDeepen" size="sm" tone="white" icon="search" class="deepen" @click="emit('deepen', msg.question)">깊게 탐색하기로 다시 알아보기</PxButton>
-
         <button v-if="msg.steps?.length" class="run-link dk-small" @click="emit('run', msg)">
           <PxIcon name="list" :size="11" /> 토마가 한 일 보기<template v-if="d.replans"> · 코스 {{ d.replans }}번 다시 짬</template>
           <PxChip v-if="devMode && d.verdict?.verdict?.status === 'anomaly'" small tone="coral">이상 징후</PxChip>
         </button>
+        </template>
       </template>
     </div>
   </div>
@@ -180,6 +186,8 @@ const judgeTone = computed(() => ({ ok: 'mint', registered: 'mint', checked: 'la
 .why { padding: 3px 0; font-size: 14px; }
 .quote { margin: 0 0 6px; padding: 4px 0 4px 10px; border-left: 4px solid var(--dk-line); font-size: 14px; }
 .quote footer { margin-top: 2px; }
-.deepen { align-self: flex-start; }
+.notice { display: flex; gap: 6px; align-items: flex-start; justify-content: center; margin: 18px auto; max-width: 40ch; padding: 8px 12px; font-size: 13px; color: var(--dk-ink-soft); background: var(--dk-tint); border: 2px dashed var(--dk-line); }
+.notice :deep(svg) { flex: none; margin-top: 3px; }
+.msg__tag { display: flex; width: fit-content; gap: 3px; align-items: center; font-size: 10.5px; color: var(--dk-ink-soft); margin-bottom: 4px; }
 .run-link { display: inline-flex; gap: 6px; align-items: center; color: var(--dk-ink-soft); padding: 2px 0; text-decoration: underline dashed; text-underline-offset: 3px; }
 </style>

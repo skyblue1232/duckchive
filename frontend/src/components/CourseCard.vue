@@ -24,8 +24,7 @@ const minutes = computed(() => props.course.missions.reduce((s, m) => s + (m.dwe
       <span class="dk-ko">by {{ course.creator.name }}</span>
     </div>
     <div class="meta-row dk-small" style="margin-top: 8px">
-      <span class="cc-stat"><PxIcon name="heart" mono :size="12" /> {{ course.reactions.want }}</span>
-      <span class="cc-stat"><PxIcon name="check" :size="11" /> {{ course.reactions.helpful }}</span>
+      <span class="cc-stat"><PxIcon name="flag" :size="11" /> {{ course.challengers }}명 도전</span>
     </div>
   </PxCard>
 </template>
