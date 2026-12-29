@@ -23,7 +23,8 @@ const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 // ───────── 디자인 토큰 (packages/design/src/styles/tokens.css 와 같은 값)
 const C = {
   cream: '#fff4e5', dot: '#f2dfc4', ink: '#2a2340', soft: '#5b5478',
-  pink: '#ffd3e3', yellow: '#fff0a8', mint: '#cff3de', lavender: '#e1d9ff', coral: '#ffd0ca',
+  // 앱과 같은 규칙: 면은 흰색 · 강조 tint 두 가지만 (pink 는 제목 그림자용)
+  tint: '#ffe4da', pink: '#ffd3e3',
   tomato: '#ff5b4a',
   // 차트 시리즈 2색 — dataviz validator 통과(흰 카드 위, CVD ΔE 24.7)
   bad: '#e8483a', good: '#5b4bc4',
@@ -91,11 +92,11 @@ function hero() {
       <div class="tag">덕질을 잘하면, 성덕이 된다.</div>
       <div class="sub">덕질을 코스 · 미션으로 바꿔 기록하고, 자랑하고, 퍼뜨리는 모바일 웹앱</div>
       <div class="chips">
-        <span class="chip" style="background:${C.pink}">${sprite('pinColor', 2)} 투어</span>
-        <span class="chip" style="background:${C.mint}">${sprite('mountain', 2)} 챌린지</span>
-        <span class="chip" style="background:${C.yellow}">${sprite('flag', 2)} 코스</span>
-        <span class="chip" style="background:${C.coral}">${sprite('heart', 2)} 덕꾸</span>
-        <span class="chip" style="background:${C.lavender}">${sprite('chat', 2)} AI 토마</span>
+        <span class="chip">${sprite('pinColor', 2)} 투어</span>
+        <span class="chip">${sprite('mountain', 2)} 챌린지</span>
+        <span class="chip">${sprite('flag', 2)} 코스</span>
+        <span class="chip">${sprite('heart', 2)} 덕꾸</span>
+        <span class="chip">${sprite('chat', 2)} AI 토마</span>
       </div>
     </div>
     <div class="right">
@@ -112,12 +113,12 @@ function hero() {
 // ───────────────────────────────────────── 1) 사용 설명서
 function manual() {
   const steps = [
-    ['m-dex', C.pink, '도감에서 코스 고르기', '투어 · 챌린지 · 코스 · 덕꾸. 누군가 만든 덕질 코스를 골라요.', 'book'],
-    ['m-course', C.yellow, '미션 보고 나도 도전', '코스마다 미션이 순서대로. 마음에 들면 [나도 도전]!', 'flag'],
-    ['m-chat', C.mint, '토마에게 물어보기', 'AI 토마가 동선 · 시간 · 근처 맛집까지 같이 짜 줘요.', 'chat'],
-    ['m-plan', C.lavender, '현장에서 미션 체크', '일정에 담고, 가서 하나씩 체크. 내가 정한 미션도 추가!', 'check'],
-    ['m-me', C.coral, '성덕 카드 받기', '다 해내면 성덕 카드가 쌓여요. 여기가 자랑하는 곳.', 'star'],
-    ['m-community', C.pink, '커뮤니티에 퍼뜨리기', '코스를 공유하고 챌린지에 같이 참여해요. 쪽지는 실시간!', 'users'],
+    ['m-dex', C.tint, '도감에서 코스 고르기', '투어 · 챌린지 · 코스 · 덕꾸. 누군가 만든 덕질 코스를 골라요.', 'book'],
+    ['m-course', C.tint, '미션 보고 나도 도전', '코스마다 미션이 순서대로. 마음에 들면 [나도 도전]!', 'flag'],
+    ['m-chat', C.tint, '토마에게 물어보기', 'AI 토마가 동선 · 시간 · 근처 맛집까지 같이 짜 줘요.', 'chat'],
+    ['m-plan', C.tint, '현장에서 미션 체크', '일정에 담고, 가서 하나씩 체크. 내가 정한 미션도 추가!', 'check'],
+    ['m-me', C.tint, '성덕 카드 받기', '다 해내면 성덕 카드가 쌓여요. 여기가 자랑하는 곳.', 'star'],
+    ['m-community', C.tint, '커뮤니티에 퍼뜨리기', '코스를 공유하고 챌린지에 같이 참여해요. 쪽지는 실시간!', 'users'],
   ]
   const css = `
   header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
@@ -135,7 +136,7 @@ function manual() {
   .banner { margin-top: 44px; display: flex; align-items: center; gap: 28px; padding: 24px 32px; background: ${C.ink}; color: #fff;
             box-shadow: 6px 6px 0 ${C.tomato}; }
   .banner strong { font-family: Galmuri11; font-weight: 700; font-size: 30px; }
-  .banner span { display: block; margin-top: 6px; font-family: Galmuri11; font-size: 16px; color: ${C.yellow}; }
+  .banner span { display: block; margin-top: 6px; font-family: Galmuri11; font-size: 16px; color: ${C.tint}; }
   .banner .icons { display: flex; gap: 14px; margin-left: auto; align-items: center; }
   .banner .demo { font-family: Galmuri11; font-size: 15px; border: 2px solid #fff; padding: 8px 12px; line-height: 1.5; }
   `
@@ -208,13 +209,13 @@ function architecture() {
       ${arrow('M300,508 C300,420 500,420 574,420', true)}
     </svg>
 
-    <div class="card box" style="left:0;top:96px;width:200px;background:${C.pink}">
+    <div class="card box" style="left:0;top:96px;width:200px;background:#fff">
       <h3>${sprite('user', 3)} 브라우저</h3>
       <div class="sub">모바일 우선 PWA</div>
       <ul><li><b>Vue 3</b> + Vite</li><li>@duckchive/design<br>픽셀 디자인 시스템</li></ul>
     </div>
 
-    <div class="card box" style="left:262px;top:70px;width:234px;background:${C.yellow}">
+    <div class="card box" style="left:262px;top:70px;width:234px;background:#fff">
       <h3>${sprite('share', 3)} 라우터</h3>
       <div class="sub">Vite proxy (dev) · Nginx (compose)</div>
       <ul>
@@ -224,7 +225,7 @@ function architecture() {
       </ul>
     </div>
 
-    <div class="card box" style="left:578px;top:40px;width:312px;background:${C.lavender}">
+    <div class="card box" style="left:578px;top:40px;width:312px;background:${C.tint}">
       <h3>${sprite('bolt', 3)} core-api</h3>
       <div class="sub">Spring Boot 4.2 · Java 21</div>
       <ul>
@@ -236,7 +237,7 @@ function architecture() {
       </ul>
     </div>
 
-    <div class="card box" style="left:1060px;top:40px;width:340px;background:${C.mint}">
+    <div class="card box" style="left:1060px;top:40px;width:340px;background:#fff">
       <h3>${sprite('chat', 3)} agent-api</h3>
       <div class="sub">FastAPI · LangGraph</div>
       <ul>
@@ -261,7 +262,7 @@ function architecture() {
       <ul><li>LLM(GMS) · KOPIS · Kakao · TMAP</li><li>SQLite — 코스 · 일정 · 대화</li></ul>
     </div>
 
-    <div class="card box" style="left:0;top:510px;width:410px;background:${C.coral}">
+    <div class="card box" style="left:0;top:510px;width:410px;background:#fff">
       <h3>${sprite('eye', 3)} 관측</h3>
       <div class="sub">Prometheus → Grafana 대시보드</div>
       <ul>
@@ -327,9 +328,9 @@ function opsResults() {
   const half = rec.find((r) => r.state === 'HALF_OPEN')?.t_ms ?? 5000
   const closed = rec.find((r) => r.state === 'CLOSED')?.t_ms ?? 5500
   const strip = `<svg width="${RW + 10}" height="92">
-    <rect x="0" y="10" width="${tx(half) - 2}" height="34" rx="4" fill="${C.coral}" stroke="${C.ink}" stroke-width="2"/>
-    <rect x="${tx(half)}" y="10" width="${tx(closed) - tx(half) - 2}" height="34" rx="4" fill="${C.yellow}" stroke="${C.ink}" stroke-width="2"/>
-    <rect x="${tx(closed)}" y="10" width="${RW - tx(closed)}" height="34" rx="4" fill="${C.mint}" stroke="${C.ink}" stroke-width="2"/>
+    <rect x="0" y="10" width="${tx(half) - 2}" height="34" rx="4" fill="${C.tint}" stroke="${C.ink}" stroke-width="2"/>
+    <rect x="${tx(half)}" y="10" width="${tx(closed) - tx(half) - 2}" height="34" rx="4" fill="${C.tint}" stroke="${C.ink}" stroke-width="2"/>
+    <rect x="${tx(closed)}" y="10" width="${RW - tx(closed)}" height="34" rx="4" fill="${C.tint}" stroke="${C.ink}" stroke-width="2"/>
     <text x="12" y="33" class="st">OPEN · 원격 호출 차단, 캐시/대체 카드</text>
     <text x="${tx(closed) + 8}" y="33" class="st">CLOSED</text>
     ${rec.map((r) => `<circle cx="${tx(r.t_ms)}" cy="58" r="4" fill="${C.ink}"/>`).join('')}
@@ -372,10 +373,10 @@ function opsResults() {
     ${sprite('tomatoWink', 6)}
   </div>
   <div class="tiles">
-    <div class="card tile" style="background:${C.lavender}"><div class="k">core-api 통합 테스트</div><div class="v">25 / 25</div><div class="s">임베디드 PG · 실제 HTTP · WebSocket</div></div>
-    <div class="card tile" style="background:${C.mint}"><div class="k">agent-api pytest</div><div class="v">92 / 92</div><div class="s">기존 89 + 연동 계약 3</div></div>
-    <div class="card tile" style="background:${C.yellow}"><div class="k">동시 좋아요 100건</div><div class="v">${cc.service_likes.final} / ${cc.service_likes.expected}</div><div class="s">유실 0 · 오류 ${cc.service_likes.errors}</div></div>
-    <div class="card tile" style="background:${C.pink}"><div class="k">코스 서버 장애 20회</div><div class="v">${hits} / 20</div><div class="s">실제로 원격까지 간 호출 (나머지 차단)</div></div>
+    <div class="card tile" style="background:${C.tint}"><div class="k">core-api 통합 테스트</div><div class="v">25 / 25</div><div class="s">임베디드 PG · 실제 HTTP · WebSocket</div></div>
+    <div class="card tile" style="background:${C.tint}"><div class="k">agent-api pytest</div><div class="v">92 / 92</div><div class="s">기존 89 + 연동 계약 3</div></div>
+    <div class="card tile" style="background:${C.tint}"><div class="k">동시 좋아요 100건</div><div class="v">${cc.service_likes.final} / ${cc.service_likes.expected}</div><div class="s">유실 0 · 오류 ${cc.service_likes.errors}</div></div>
+    <div class="card tile" style="background:${C.tint}"><div class="k">코스 서버 장애 20회</div><div class="v">${hits} / 20</div><div class="s">실제로 원격까지 간 호출 (나머지 차단)</div></div>
   </div>
   <div class="row">
     <div class="card panel">

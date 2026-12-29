@@ -34,8 +34,12 @@ async function main() {
   const courses = (await api('GET', '/courses', null, token)).json.courses
   const course = courses.find((c) => (c.missions?.length || c.mission_count || 0) >= 2) || courses[0]
   const today = new Date().toISOString().slice(0, 10)
-  const planRes = await api('POST', '/plans', { course_id: course.id, visit_date: today, start_time: '13:00', end_time: '16:00' }, token)
-  const plan = planRes.json?.plan
+  // 여러 번 돌려도 일정이 쌓이지 않게: 같은 코스 일정이 있으면 하나만 남기고 다시 쓴다
+  const mine = ((await api('GET', '/plans', null, token)).json?.plans || []).filter((p) => p.course_id === course.id)
+  for (const extra of mine.slice(1)) await api('DELETE', `/plans/${extra.id}`, null, token)
+  const plan = mine[0]
+    ? (await api('GET', `/plans/${mine[0].id}`, null, token)).json?.plan
+    : (await api('POST', '/plans', { course_id: course.id, visit_date: today, start_time: '13:00', end_time: '16:00' }, token)).json?.plan
   if (plan) {
     for (const m of plan.missions || []) {
       await api('PATCH', `/plans/${plan.id}/missions/${m.id}`, { done: true, note: '해냈다!' }, token)
