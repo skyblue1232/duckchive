@@ -115,10 +115,10 @@ function manual() {
   const steps = [
     ['m-dex', C.tint, '도감에서 코스 고르기', '투어 · 챌린지 · 코스 · 덕꾸. 누군가 만든 덕질 코스를 골라요.', 'book'],
     ['m-course', C.tint, '미션 보고 나도 도전', '코스마다 미션이 순서대로. 마음에 들면 [나도 도전]!', 'flag'],
-    ['m-chat', C.tint, '토마에게 물어보기', 'AI 토마가 동선 · 시간 · 근처 맛집까지 같이 짜 줘요.', 'chat'],
+    ['m-chat', C.tint, '토마에게 물어보기', '편하게 물어보고, [꼼꼼히 탐색]을 켜면 시간 · 동선까지 맞춰 줘요.', 'chat'],
     ['m-plan', C.tint, '현장에서 미션 체크', '일정에 담고, 가서 하나씩 체크. 내가 정한 미션도 추가!', 'check'],
     ['m-me', C.tint, '성덕 카드 받기', '다 해내면 성덕 카드가 쌓여요. 여기가 자랑하는 곳.', 'star'],
-    ['m-community', C.tint, '커뮤니티에 퍼뜨리기', '코스를 공유하고 챌린지에 같이 참여해요. 쪽지는 실시간!', 'users'],
+    ['m-community', C.tint, '커뮤니티에 퍼뜨리기', '코스를 공유하고 챌린지에 같이 참여해요. 이번 주 인기 글도 한눈에!', 'users'],
   ]
   const css = `
   header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
@@ -173,107 +173,103 @@ function manual() {
 }
 
 // ───────────────────────────────────────── 2) 아키텍처
+/** 기술 로고 (simple-icons, CC0 · scripts/assets/logos) — 브랜드 색으로 칠한다 */
+const LOGO_COLORS = {
+  springboot: '#6DB33F', fastapi: '#009688', postgresql: '#4169E1', nginx: '#009639', docker: '#2496ED',
+  prometheus: '#E6522C', grafana: '#F46800', githubactions: '#2088FF', github: '#181717', vuedotjs: '#4FC08D',
+  amazonec2: '#FF9900', amazonwebservices: '#232F3E', flyway: '#CC0200', sqlite: '#003B57',
+}
+function logo(name, size = 26) {
+  const svg = readFileSync(join(ROOT, 'scripts/assets/logos', name + '.svg'), 'utf8')
+  return svg.replace('<svg ', `<svg width="${size}" height="${size}" fill="${LOGO_COLORS[name]}" style="flex:none" `).replace(/<title>.*?<\/title>/, '')
+}
+
 function architecture() {
-  // 박스는 절대 좌표, 화살표는 같은 좌표계의 SVG 한 장으로 그린다.
+  // EC2 한 대 위 Docker Compose 배포 구성. 박스는 절대 좌표, 화살표는 같은 좌표계의 SVG 한 장.
+  const AWS = '#FF9900'
   const css = `
-  .stage { position: relative; width: 1424px; height: 720px; }
-  .box { position: absolute; padding: 14px 16px; }
-  .box h3 { font-family: Galmuri11; font-weight: 700; font-size: 21px; display: flex; align-items: center; gap: 10px; }
-  .box .sub { font-size: 13.5px; color: ${C.soft}; margin: 4px 0 10px; }
-  .box ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-  .box li { font-size: 14px; line-height: 1.35; padding: 6px 9px; background: #fff; border: 2px solid ${C.ink}; }
-  .box li b { font-family: Galmuri11; font-weight: 700; }
-  .tag { position: absolute; font-family: Galmuri11; font-size: 13px; background: ${C.cream}; padding: 2px 6px; color: ${C.ink}; white-space: nowrap; }
-  .legend { display: flex; gap: 22px; font-size: 14px; color: ${C.soft}; margin-top: 18px; align-items: center; }
+  .stage { position: relative; width: 1424px; height: 850px; }
+  .box { position: absolute; padding: 12px 14px; }
+  .box h3 { font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 9px; }
+  .box .sub { font-size: 13px; color: ${C.soft}; margin: 3px 0 9px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .box li { font-size: 13px; line-height: 1.35; padding: 4px 8px; background: #f7f6fb; border: 1.5px solid #d9d6e6; }
+  .box li b { font-weight: 700; }
+  .card { box-shadow: 4px 4px 0 ${C.ink}; }
+  .zone { position: absolute; border: 3px dashed ${AWS}; background: rgba(255,153,0,.04); }
+  .zone--ec2 { border-style: solid; background: rgba(255,255,255,.55); }
+  .zone__label { position: absolute; left: 14px; top: 10px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+  .zone__label small { font-weight: 400; font-size: 13px; color: ${C.soft}; }
+  .tag { position: absolute; font-size: 12px; font-weight: 700; background: ${C.cream}; padding: 1px 5px; color: ${C.ink}; white-space: nowrap; line-height: 1.3; }
+  .legend { display: flex; gap: 22px; font-size: 14px; color: ${C.soft}; margin-top: 18px; align-items: center; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 34px; height: 0; border-top: 3px solid ${C.ink}; vertical-align: middle; margin-right: 6px; }
   .legend i.d { border-top-style: dashed; }
+  .legend i.a { border-top: 3px dashed ${AWS}; }
+  h1 { text-shadow: none; }
   `
   const arrow = (d, dash = false) =>
-    `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="3" ${dash ? 'stroke-dasharray="8 6"' : ''} marker-end="url(#ah)"/>`
+    `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="2.5" ${dash ? 'stroke-dasharray="7 5"' : ''} marker-end="url(#ah)"/>`
+  const box = (x, y, w, h, inner) => `<div class="card box" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:#fff">${inner}</div>`
   const body = `
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px">
-    <div><div class="eyebrow">DUCKCHIVE · ARCHITECTURE</div><h1>전체 구조</h1>
-    <p style="font-size:18px;margin-top:10px">회원·커뮤니티·실시간은 <b>Spring core-api</b>, AI·코스는 <b>FastAPI agent</b>. 계약은 HTTP JSON 뿐.</p></div>
-    ${sprite('tomato', 6)}
+  <div style="margin-bottom:22px">
+    <div class="eyebrow">DUCKCHIVE · SERVER ARCHITECTURE</div><h1>서버 구조</h1>
+    <p style="font-size:18px;margin-top:10px">AWS EC2 한 대에 <b>Docker Compose</b> 로 운영. Nginx 가 경로로 <b>Spring Boot core-api</b> 와 <b>FastAPI agent-api</b> 에 나누고, Prometheus · Grafana 로 지켜본다.</p>
   </div>
   <div class="stage">
-    <svg width="1424" height="720" style="position:absolute;inset:0">
+    <div class="zone" style="left:280px;top:0;width:930px;height:850px"><div class="zone__label">${logo('amazonwebservices', 30)} AWS Cloud</div></div>
+    <div class="zone zone--ec2" style="left:310px;top:50px;width:870px;height:785px"><div class="zone__label">${logo('amazonec2', 24)} EC2 ${logo('docker', 24)} Docker Compose <small>· 한 네트워크 · 볼륨 pgdata / agentdata</small></div></div>
+
+    <svg width="1424" height="850" style="position:absolute;inset:0">
       <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="${C.ink}"/></marker></defs>
-      ${arrow('M200,170 L258,170')}
-      ${arrow('M496,120 L574,120')}
-      ${arrow('M380,68 L380,16 L1230,16 L1230,36')}
-      ${arrow('M892,290 L1054,290')}
-      ${arrow('M734,458 L734,504')}
-      ${arrow('M1230,324 L1230,504')}
-      ${arrow('M300,508 C300,420 500,420 574,420', true)}
+      ${arrow('M120,130 L120,196')}
+      ${arrow('M120,372 L120,436')}
+      ${arrow('M240,490 L306,490')}
+      ${arrow('M240,735 L336,735')}
+      ${arrow('M590,610 L606,610 L606,250 L626,250')}
+      ${arrow('M465,560 L465,98 L1055,98 L1055,116')}
+      ${arrow('M880,250 L936,250')}
+      ${arrow('M755,410 L755,446')}
+      ${arrow('M1055,410 L1055,446')}
+      ${arrow('M1160,250 L1236,250')}
+      ${arrow('M880,690 L908,690 L908,340 L884,340', true)}
+      ${arrow('M880,750 L936,750')}
     </svg>
 
-    <div class="card box" style="left:0;top:96px;width:200px;background:#fff">
-      <h3>${sprite('user', 3)} 브라우저</h3>
-      <div class="sub">모바일 우선 PWA</div>
-      <ul><li><b>Vue 3</b> + Vite</li><li>@duckchive/design<br>픽셀 디자인 시스템</li></ul>
-    </div>
+    ${box(0, 40, 240, 90, `<h3>${logo('github')} GitHub</h3><div class="sub">main 브랜치 · PR</div>`)}
+    <span class="tag" style="left:128px;top:158px">push</span>
+    ${box(0, 200, 240, 172, `<h3>${logo('githubactions')} GitHub Actions</h3><div class="sub">CI 4 job → 이미지 빌드</div>
+      <ul><li>pytest · Gradle test<br>(임베디드 PostgreSQL)</li><li>pnpm build · compose build</li></ul>`)}
+    <span class="tag" style="left:128px;top:398px">image push</span>
+    ${box(0, 440, 240, 100, `<h3>${logo('docker')} Docker Hub</h3><div class="sub">core-api · agent-api · web 이미지</div>`)}
+    <span class="tag" style="left:250px;top:462px">pull</span>
+    ${box(0, 665, 240, 130, `<h3>${logo('vuedotjs')} 사용자</h3><div class="sub">브라우저 · 모바일 PWA</div><ul><li><b>Vue 3</b> + Vite · Pinia</li></ul>`)}
+    <span class="tag" style="left:250px;top:705px">HTTPS :443</span>
 
-    <div class="card box" style="left:262px;top:70px;width:234px;background:#fff">
-      <h3>${sprite('share', 3)} 라우터</h3>
-      <div class="sub">Vite proxy (dev) · Nginx (compose)</div>
-      <ul>
-        <li><b>/api/auth · community<br>· messages · ws</b><br>→ core-api :8080</li>
-        <li><b>/api/*</b> 나머지<br>→ agent-api :8000</li>
-        <li><b>/internal/*</b> 외부 차단</li>
-      </ul>
-    </div>
+    ${box(340, 560, 250, 250, `<h3>${logo('nginx')} Nginx</h3><div class="sub">:80 · :443 · 리버스 프록시</div>
+      <ul><li>Vue 정적 파일 (web)</li><li><b>/api/auth · community<br>· messages · ws</b> → :8080</li><li><b>/api/*</b> 나머지 → :8000</li><li><b>/internal/*</b> 외부 차단</li></ul>`)}
 
-    <div class="card box" style="left:578px;top:40px;width:312px;background:${C.tint}">
-      <h3>${sprite('bolt', 3)} core-api</h3>
-      <div class="sub">Spring Boot 4.2 · Java 21</div>
-      <ul>
-        <li><b>JWT HS256</b> · Spring Security (stateless)</li>
-        <li><b>쓰기</b> JPA · <b>읽기</b> JdbcClient 집계 쿼리<br>토글은 UPSERT, 수는 행 COUNT</li>
-        <li><b>WebSocket</b> 허브 — 커밋 후(AFTER_COMMIT) 이벤트만 전송</li>
-        <li><b>CourseCatalog</b> — 타임아웃 300/800ms<br>· Resilience4j 서킷 · Caffeine 캐시 + 24h stale</li>
-        <li>Flyway · Actuator · Micrometer</li>
-      </ul>
-    </div>
+    ${box(630, 120, 250, 290, `<h3>${logo('springboot')} core-api</h3><div class="sub">Spring Boot 4.2 · Java 21 · :8080</div>
+      <ul><li><b>Spring Security</b> + JWT (stateless)</li><li>쓰기 <b>JPA</b> · 읽기 <b>JdbcClient</b></li><li><b>WebSocket</b> · 커밋 후 전송</li><li><b>Resilience4j</b> 서킷 · <b>Caffeine</b> 캐시</li><li>Flyway · Actuator · Micrometer</li></ul>`)}
+    <span class="tag" style="left:883px;top:214px">/internal</span>
 
-    <div class="card box" style="left:1060px;top:40px;width:340px;background:#fff">
-      <h3>${sprite('chat', 3)} agent-api</h3>
-      <div class="sub">FastAPI · LangGraph</div>
-      <ul>
-        <li><b>토마 에이전트</b> — 채팅 · 깊게 탐색(LangGraph)</li>
-        <li>코스 · 일정 · 미션 · 도감</li>
-        <li><b>/internal/courses</b> — X-Internal-Token,<br>배치 조회(최대 200)</li>
-        <li>Spring JWT 를 같은 SECRET_KEY 로 검증</li>
-      </ul>
-    </div>
-    <span class="tag" style="left:898px;top:214px">GET /internal/<br>courses<br>+ X-Request-Id</span>
-    <span class="tag" style="left:560px;top:4px">/api/* 나머지 (코스 · 일정 · 토마)</span>
+    ${box(940, 120, 220, 290, `<h3>${logo('fastapi')} agent-api</h3><div class="sub">FastAPI · :8000</div>
+      <ul><li>${'<b>LangGraph</b>'} 토마 에이전트<br>Planner · Worker · 검증</li><li>코스 · 일정 · 미션 · 도감</li><li><b>/internal/courses</b><br>X-Internal-Token</li><li>같은 키로 JWT 검증</li></ul>`)}
 
-    <div class="card box" style="left:578px;top:510px;width:312px;background:#fff">
-      <h3>${sprite('book', 3)} PostgreSQL</h3>
-      <div class="sub">회원 · 글 · 댓글 · 반응 · 쪽지</div>
-      <ul><li>복합 PK 로 중복 반응 차단<br>테스트는 임베디드 PG 로 실제 DB 검증</li></ul>
-    </div>
+    ${box(630, 450, 250, 110, `<h3>${logo('postgresql')} PostgreSQL 16</h3><div class="sub">회원 · 글 · 댓글 · 반응 · 쪽지<br>${'Flyway'} 마이그레이션 · pgdata</div>`)}
+    ${box(940, 450, 220, 110, `<h3>${logo('sqlite')} SQLite</h3><div class="sub">코스 · 일정 · 대화 기억<br>agentdata 볼륨</div>`)}
 
-    <div class="card box" style="left:1060px;top:510px;width:340px;background:#fff">
-      <h3>${sprite('globe', 3)} 외부 API · 저장소</h3>
-      <div class="sub">agent 만 접근</div>
-      <ul><li>LLM(GMS) · KOPIS · Kakao · TMAP</li><li>SQLite — 코스 · 일정 · 대화</li></ul>
-    </div>
+    ${box(630, 640, 250, 170, `<h3>${logo('prometheus')} Prometheus</h3><div class="sub">:9090 · 10초마다 수집</div>
+      <ul><li>p95 지연 · 서킷 상태</li><li>캐시 hit/miss/stale · WS 접속</li></ul>`)}
+    <span class="tag" style="left:858px;top:600px">scrape</span>
+    ${box(940, 640, 220, 170, `<h3>${logo('grafana')} Grafana</h3><div class="sub">:3000 · 대시보드 자동 등록</div>
+      <ul><li>지연 · 오류율 · 서킷</li><li>X-Request-Id 로 두 서버 추적</li></ul>`)}
 
-    <div class="card box" style="left:0;top:510px;width:410px;background:#fff">
-      <h3>${sprite('eye', 3)} 관측</h3>
-      <div class="sub">Prometheus → Grafana 대시보드</div>
-      <ul>
-        <li>/actuator/prometheus — p95 지연, 서킷 상태,<br>코스 캐시 hit/miss/stale, WS 접속 수</li>
-        <li>X-Request-Id 를 로그 MDC 로 Spring ↔ FastAPI 추적</li>
-      </ul>
-    </div>
-    <span class="tag" style="left:420px;top:452px">scrape<br>/actuator/prometheus</span>
+    ${box(1240, 120, 184, 290, `<h3>외부 API</h3><div class="sub">agent-api 만 호출</div>
+      <ul><li>LLM (GMS)</li><li>KOPIS 공연</li><li>Kakao 장소</li><li>TMAP 길찾기</li><li>Google 캘린더 (선택)</li></ul>`)}
   </div>
-  <div class="legend"><span><i></i>요청 흐름</span><span><i class="d"></i>메트릭 수집</span>
-    <span>· 코스 서버가 죽어도 커뮤니티는 캐시/대체 카드로 응답 (서킷 OPEN 시 0ms)</span></div>`
+  <div class="legend"><span><i></i>요청 흐름</span><span><i class="d"></i>메트릭 수집</span><span><i class="a"></i>AWS 영역</span>
+    <span>· CI 를 통과한 이미지만 EC2 에서 <b>docker compose pull &amp;&amp; up -d</b> · 코스 서버가 죽어도 커뮤니티는 캐시/대체 카드로 응답</span></div>`
   return page(1520, css, body)
 }
 

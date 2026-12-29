@@ -1,6 +1,6 @@
 # 운영 문서 — core-api
 
-배포 서버는 없지만, 운영에서 문제가 되는 상황(동시 요청, 다른 서버 장애, 느린 클라이언트, 재시작)을 **실제 PostgreSQL · 실제 HTTP 위에서 재현하고 측정**했습니다. 같은 구성을 `docker compose` 로 한 번에 띄워 볼 수 있습니다.
+운영에서 문제가 되는 상황(동시 요청, 다른 서버 장애, 느린 클라이언트, 재시작)을 **실제 PostgreSQL · 실제 HTTP 위에서 재현하고 측정**했습니다. 같은 구성을 `docker compose` 로 한 번에 띄워 볼 수 있습니다.
 
 ![운영 검증 결과](../images/ops-results.png)
 
@@ -71,4 +71,4 @@ docker compose up -d --build
 - **WebSocket 수평 확장**: 지금 허브는 인스턴스 메모리에 있어 한 대일 때만 맞습니다. 여러 대로 늘리면 Redis Pub/Sub 로 인스턴스 간 이벤트를 중계하고, Nginx 에는 sticky 대신 브로커 구독으로 처리합니다.
 - **부하 테스트**: k6 로 같은 시나리오를 FastAPI(SQLite)와 Spring(PostgreSQL)에 돌려 처리량 · p95 비교.
 - **알림**: 위 운영 기준을 Grafana alert rule 로 옮기기.
-- **배포**: 이미지를 GHCR 에 올리고 단일 VM 에 compose 로 배포 → 이후 무중단 배포(블루/그린).
+- **배포**: 지금은 CI 통과 이미지 → Docker Hub → EC2 한 대에서 compose 로 교체. 다음은 무중단 배포(블루/그린)와 DB 를 RDS 로 분리.

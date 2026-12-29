@@ -30,7 +30,7 @@
 | F3014 | `routers/logs.py` (목록·상세·삭제, 수정 없음) | `test_log_api_has_no_update_route` |
 | F3015/16 | `domain/plans.py`, `routers/plans.py` | `test_plan_overlap_saved_but_reported_then_edit_delete` |
 | F3017 | FastAPI `/api/chat,/api/plans,/api/logs` (+Swagger `/docs`) | `test_api_flow` |
-| F3018/19 | `frontend` Vue 화면, `StepTimeline`, 대화 탭(일반 채팅=`basic` / 깊게 탐색하기=`pw`) | 스크린샷 검증 |
+| F3018/19 | `frontend` Vue 화면, `StepTimeline`, '꼼꼼히 탐색' 토글(끔=`basic` / 켬=`pw`) | 스크린샷 검증 |
 | F3020 | `logging_agent.evaluate_events` + 진단 분리 | `test_anomaly_detection_rules`, `test_diagnosis_only_for_anomaly...` |
 | F3021 | Planner·Worker·검증 루프, `scripts/compare_modes.py` | `test_worker_llm_only_for_retryable_failures` |
 | F3022 | `tools/notices.py` | `test_notice_conflict_and_evidence_fields` |
@@ -62,10 +62,10 @@
 | 요구 | 백엔드 | 프론트 | 검증 |
 |---|---|---|---|
 | 로그인·회원가입 | `community/auth.py`, `routers/auth.py` | `AuthView`, `stores/auth.js`, 라우터 가드 | `test_signup_login_me_and_errors`, `test_write_requires_login` |
-| 코스·자랑 공유, 점수 높은 순 랭킹 | `posts.ranking_posts/ranking_users` (AGG_CTE 집계) | `CommunityView`, `RankingView` | `test_like_challenge_and_ranking_order` |
+| 코스·자랑 공유, 점수 높은 순 랭킹 | `posts.ranking_posts/ranking_users` (AGG_CTE 집계) | `CommunityView`, `PopularView`(이번 주 인기 글) | `test_like_challenge_and_ranking_order` |
 | 덕질 카테고리 투어·챌린지·코스·덕꾸 (→ 소분류, 챌린지 기간 당일~장기) | `domain/categories.py`, `courses.migrate_categories` | `DexView` 대분류 탭·소분류 칩, `CreateCourseView`, `CategoryChip` | `test_category_tree_filter_and_legacy_values`, `test_create_course_with_new_and_legacy_category`, `test_legacy_stored_courses_and_boards_are_migrated` |
 | 글 종류별 요약 박스(코스·투어·챌린지·덕꾸) | `posts._clean_payload`, `course_mini` | `PostSummaryBox`·`CourseMiniBox`·`PlaceBox`·`ChallengeBox`·`DukkuBox` | `test_boards_and_typed_summary_boxes`, `test_dukku_and_tour_and_long_challenge_payloads` |
-| 코스 담기 연동 | `posts.toggle_save`, `library.*` (`saved_courses.source_post_id`) | `PostView`, `CourseView` 북마크, `SavedCoursesView` | `test_save_course_post_links_saved_courses_and_bulk_add_remove` |
+| 코스 담기 연동 | `posts.toggle_save`, `library.*` (`saved_courses.source_post_id`) | 화면은 '나도 도전 → 내 일정으로 담기' 하나로 통합(보관함 API 는 유지) | `test_save_course_post_links_saved_courses_and_bulk_add_remove` |
 | 코스만 보는 담기 화면 · 다중 선택 담기/빼기 | `GET /community/courses`, `POST /saved-courses(/remove)` | `SavedCoursesView` | 위 테스트 + 스크린샷 |
 | 에타식 게시판·댓글 | `posts.list_comments` (익명 번호·답글·삭제 자리) | `BoardView`, `CommentThread` | `test_eta_style_anonymous_comments_and_replies` |
 | 상단 쪽지 | `community/messages.py` | `InboxButton`, `InboxView`, `ThreadView` | `test_messages_threads_unread_and_read` |

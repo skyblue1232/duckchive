@@ -20,10 +20,9 @@
 ## 2. 사용자 화면의 말 ↔ 내부 이름
 | 사용자에게 보이는 말 | 내부 |
 |---|---|
-| 대화 탭: **일반 채팅** / **깊게 탐색하기** (`CHAT_TABS` in `@duckchive/config`) | `mode=basic` (단일 흐름) / `mode=pw` (Planner·Worker + 로깅 Agent 검증). 탭마다 `session_id` 가 따로라 대화 맥락도 따로 |
-| 어디서든 '토마에게 물어보기'(게시판·글·코스·일정·홈) · 탭바 토마 버튼 | `chat.open()` → 항상 일반 채팅 탭으로 연다. `/chat?tab=deep` 이면 깊게 탐색하기 |
-| 일반 채팅 답 아래 '깊게 탐색하기로 다시 알아보기' | `chat.deepen(question)` — 같은 질문을 `mode=pw` 로 다시 보냄 (의도가 동선·줄이기·공지·길찾기·주변·여행일 때만) |
-| '토마가 한 일' 데스크톱 오른쪽 패널 | 깊게 탐색하기 탭에서만. 일반 채팅은 답 아래 '토마가 한 일 보기' 시트로 |
+| 입력창 옆 **꼼꼼히 탐색** 토글 (`CHAT_MODES` in `@duckchive/config`) | 끔=`mode=basic` (단일 흐름) / 켬=`mode=pw` (Planner·Worker + 로깅 Agent 검증). 대화(`session_id`)는 하나로 이어지고 메시지마다 `deep` 을 남긴다. 토글을 바꾸면 토마 안내 말풍선(`notice`, 서버로 안 보냄) |
+| 어디서든 '토마에게 물어보기'(게시판·글·코스·일정·홈) · 탭바 토마 버튼 | `chat.open({ context })` — 토글 상태는 건드리지 않는다. 예전 주소 `/chat?tab=deep` 은 토글을 켠다 |
+| 시각표 · 판단 근거 · '이 코스로 확정' · '토마가 한 일' | 꼼꼼히 탐색한 답(`m.deep`)에만. 데스크톱은 토글이 켜져 있을 때 오른쪽 패널, 모바일은 '토마가 한 일 보기' 시트 |
 | 토마가 한 일: 질문 이해하기 · 공연 회차·공연장 확인 · 장소 위치 찾기 · 이동 시간 계산 · 버스·지하철 경로 찾기 · 주변 장소 찾기 · 주최 공지 확인 · 내 일정과 겹치는지 확인 · 시간 맞춰 보기 · 코스 다시 짜기 · 답변 정리하기 | `analyze` · `kopis_*` · `kakao_search_places` · `tmap_walk_route` · `tmap_transit_route` · `kakao_category_search` · `notice_search` · `calendar_list_events` · `judge` · `replan` · `respond` |
 | 이동 경로: 알아서 / 걷기 / 대중교통, '예상' 칩 | `mode=auto\|walk\|transit`, `estimated` (직선거리 계산) |
 | "지금 일부 정보를 불러올 수 없어서, 확인된 내용만 알려 드렸어요." | `setup_hint` (KEY_MISSING / KEY_INVALID) |
@@ -42,6 +41,6 @@
 pnpm test:api      # 백엔드 83개
 pnpm bench:api     # 트러블슈팅 전후 측정 → docs/bench-result.md
 pnpm check:api     # 외부 API 연결 확인 (키 필요) — 카카오 키워드·카테고리, TMAP 도보·대중교통 포함
-pnpm compare:api   # 일반 채팅(basic) vs 깊게 탐색하기(pw) 비교
+pnpm compare:api   # 꼼꼼히 탐색 끔(basic) vs 켬(pw) 비교
 pnpm verify:api    # 대표 시나리오 8건 실행 → docs/verification.md (실행 로그 샘플·재계획 사례 포함)
 ```

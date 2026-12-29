@@ -57,14 +57,14 @@ async function main() {
     ['m-me', '/me'],
     ['m-community', '/community'],
     ['m-post-challenge', `/community/p/${challenge.id}`],
-    ['m-ranking', '/community/ranking'],
-    ['m-saved', '/community/saved'],
+    ['m-popular', '/community/popular'],
+    ['m-write', '/community/write?board=challenge'],
     ['m-dm', '/messages'],
   ].filter(([name]) => !only.length || only.some((o) => name.includes(o)))
 
   // 2) 브라우저
   const cdp = await openBrowser()
-  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1.5, mobile: true })
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: Number(process.env.CAPTURE_WIDTH || 390), height: 844, deviceScaleFactor: 1.5, mobile: true })
 
   // 3) 로그인 상태 심기
   await cdp.send('Page.navigate', { url: WEB + '/' })
